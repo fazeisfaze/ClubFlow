@@ -77,8 +77,8 @@
   color: #edf4fb;
 }
 
-html { min-width: 320px; background: var(--university-paper); }
-body { min-width: 320px; min-height: 100vh; margin: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+html { background: var(--university-paper); }
+body { min-height: 100vh; margin: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 button, input, select, textarea { font: inherit; }
 button, a, summary { min-height: 2.75rem; }
 button, summary { min-width: 2.75rem; }

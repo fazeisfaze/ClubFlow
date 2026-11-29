@@ -118,13 +118,12 @@ function Timetable({
       <table className="w-full text-left">
         <thead className="bg-teal-50 text-teal-900">
           <tr>
-            {['Hồ sơ', 'Giờ và phòng', ...(!locked ? ['Trạng thái'] : [])].map(
-              (label) => (
-                <th key={label} scope="col" className="p-2 sm:p-3">
-                  {label}
-                </th>
-              ),
-            )}
+            <th scope="col" className="w-3/5 p-2 sm:p-3">
+              {locked ? 'Hồ sơ' : 'Hồ sơ và trạng thái'}
+            </th>
+            <th scope="col" className="p-2 sm:p-3">
+              Giờ và phòng
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -142,6 +141,26 @@ function Timetable({
                 <span className="block break-normal font-normal">
                   {row.position}
                 </span>
+                {!locked && (
+                  <div className="mt-2 font-normal">
+                    <p
+                      className={`font-bold ${row.status === 'CONFLICT' ? 'text-red-700' : 'text-teal-800'}`}
+                    >
+                      {statuses[row.status]}
+                    </p>
+                    {row.conflicts.length > 0 ? (
+                      <ul className="text-red-700">
+                        {row.conflicts.map(({ kind, otherApplicationId }) => (
+                          <li key={`${kind}:${otherApplicationId}`}>
+                            {conflictText({ kind, otherApplicationId })}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      row.reason && <p>{row.reason}</p>
+                    )}
+                  </div>
+                )}
                 {editable && (
                   <Button
                     className="mt-2 px-2"
@@ -162,26 +181,6 @@ function Timetable({
                   <span className="block">{row.interviewer}</span>
                 )}
               </td>
-              {!locked && (
-                <td className="p-2 sm:p-3">
-                  <span
-                    className={`font-bold ${row.status === 'CONFLICT' ? 'text-red-700' : 'text-teal-800'}`}
-                  >
-                    {statuses[row.status]}
-                  </span>
-                  {row.conflicts.length > 0 ? (
-                    <ul className="text-red-700">
-                      {row.conflicts.map(({ kind, otherApplicationId }) => (
-                        <li key={`${kind}:${otherApplicationId}`}>
-                          {conflictText({ kind, otherApplicationId })}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    row.reason && <p>{row.reason}</p>
-                  )}
-                </td>
-              )}
             </tr>
           ))}
         </tbody>

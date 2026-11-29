@@ -125,6 +125,13 @@ try {
     await heading('Lịch phỏng vấn PA3').waitFor();
     await page.getByText('Trùng ứng viên: A02', { exact: true }).waitFor();
     await page.setViewportSize({ width: 360, height: 800 });
+    const conflict = await page
+      .getByText('Trùng ứng viên: A02', { exact: true })
+      .boundingBox();
+    assert.ok(
+      conflict?.height <= 48,
+      'A draft conflict should fit on two phone lines',
+    );
     const review = button('Xem xung đột A01 / A02');
     assert.ok(
       (await review.boundingBox())?.y < 800,
