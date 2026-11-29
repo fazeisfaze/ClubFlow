@@ -176,3 +176,9 @@ The assistant ran `npm test`, `npm run build`, browser checks at 360/768/1280 px
 - **Changed:** Review found that a second Executive could alter an otherwise confirmable timetable or replace PASS with FAIL before publication. The scoped mock regression reproduced both cases. Documented the preconditions at `5dbd70e`, captured the regressions at `f3dbb3e`, and fixed and rechecked them in `d91d9e0`.
 - **Kept:** Only A01 is published in the acceptance run. The same fix verifies offset club slots, explains missing rooms and updates the assessed badge after submission.
 - **Rejected:** Treating a successful single-session walkthrough as sufficient evidence for confirmation or publication. The normal browser script now checks both stale-view refusals and replaces the displayed values before retry.
+
+### 2026-11-29 — Stop round two and open a pull request
+
+- **Tool:** OpenCode, Git and GitHub CLI.
+- **Request:** Stop the second independent review, then commit and open a pull request for the current Member B branch.
+- **Changed:** Stopped the second reviewer before a verdict and recorded the review limit in `FRONTEND.md`. The first review's fixes and verification remain in the branch.

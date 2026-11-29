@@ -46,7 +46,7 @@ The three original PA2 hash routes remain available as legacy prototype screens.
 ## Product owner decisions
 
 - The [approved C1 Superdesign draft](https://p.superdesign.dev/draft/9e56b581-8df6-4364-ae12-e2b4ac1244ee) set the public campaign layout. C4, C10 and C11 used local Superdesign mockups; the attempted C4 import returned HTTP 502.
-- The owner approved the [Member B contract baseline](https://github.com/fazeisfaze/ClubFlow/pull/4), asked that Member A adapt to it after delivery and requested local-only changes. The latter two instructions are recorded in the [PA3 brief](brief.md).
+- The owner approved the [Member B contract baseline](https://github.com/fazeisfaze/ClubFlow/pull/4) and asked Member A to adapt to it after delivery. Development stayed local until the owner requested a pull request for the current branch.
 - No course product-owner decision post is cited for the remaining acceptance details; those follow the project brief and the documented contract.
 
 ## Libraries
@@ -65,3 +65,4 @@ The three original PA2 hash routes remain available as legacy prototype screens.
 
 - Member A integration: shared React Router and auth context, C3 campaign writes, C5 application submission, C6 applicant dashboard and interview times, C7 screening writes, and enforcing the confirmed lock on those writes.
 - The Apply destination preserves the campaign and position. Production authentication, persistence and CV upload are outside this local mock delivery.
+- The second independent 100x review was stopped at the owner's request before a verdict. The first round's fixes and test evidence are recorded in [the verification report](checks/pa3-member-b.md).
