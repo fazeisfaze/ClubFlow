@@ -68,7 +68,10 @@ test('PA3 mock replays contract examples in resource file order', { timeout: 160
       }));
       const [response, responseBody] = blocks[index + 1].split('\n\n');
       const actual = await send(path, { method, headers, body: requestBody });
-      assert.equal(actual.status, Number(response.split(' ')[1]), `${file}: ${line}`);
+      const expectedStatus = Number(response.split(' ')[1]);
+      if (actual.status !== expectedStatus) {
+        assert.equal(actual.status, expectedStatus, `${file}: ${line}\n${await actual.text()}`);
+      }
       if (response.includes('application/json')) {
         shape(await actual.json(), JSON.parse(responseBody.replace(/\{…\}|\[…]|"…"|…/g, '"…"')));
       } else if (response.includes('application/pdf')) {
