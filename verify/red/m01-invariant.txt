@@ -1,0 +1,35 @@
+FAIL
+m01-invariant — seeded defect: if (responseType === 'blob') return response.blob(); → if (responseType === 'blob') return response.text();
+TAP version 13
+# Subtest: M01 keeps a protected PDF binary and forwards cancellation
+not ok 1 - M01 keeps a protected PDF binary and forwards cancellation
+  ---
+  duration_ms: 23.932838
+  type: 'test'
+  location: '/tmp/opencode/tmph1_0b9tg/tests/api-transport.test.mjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'application/pdf'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'application/pdf'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/opencode/tmph1_0b9tg/tests/api-transport.test.mjs:77:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81.417949
