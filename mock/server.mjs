@@ -1,0 +1,732 @@
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
+import { isDeepStrictEqual } from 'node:util';
+import { parseMinute } from '../src/domain.js';
+import { editAssignment, generate, inspect, scheduleDto } from './schedule.mjs';
+
+const mode = process.env.MOCK_MODE || 'normal';
+const state = JSON.parse(
+  readFileSync(new URL('./data/pa3.json', import.meta.url), 'utf8'),
+);
+Object.assign(state, {
+  today: '2026-11-08',
+  confirmed: false,
+  stale: false,
+  settings: {
+    date: state.setup.date,
+    duration: state.setup.durationMinutes,
+    windowStart: '09:00',
+    windowEnd: '11:00',
+  },
+  assessments: new Map(),
+  results: new Map(),
+});
+
+const routes = [];
+function route(method, path, roles, handler) {
+  const re = new RegExp(
+    `^/api${path.replaceAll('.', '\\.').replace(/:\w+/g, '([^/]+)')}$`,
+  );
+  routes.push({ method, re, roles, handler });
+}
+
+function fail(status, code, message, fields = {}, details = {}) {
+  throw { status, error: { code, message, fields, details } };
+}
+
+function invalid(fields) {
+  fail(
+    400,
+    'VALIDATION_ERROR',
+    'Please correct the highlighted fields.',
+    fields,
+  );
+}
+
+function missing() {
+  fail(404, 'NOT_FOUND', 'Resource not found.');
+}
+
+function conflict(message, details) {
+  fail(409, 'STATE_CONFLICT', message, {}, details);
+}
+
+function unlocked() {
+  if (state.confirmed) conflict('The schedule is already confirmed.');
+}
+
+function campaign(id) {
+  if (id !== state.campaign.id) missing();
+  return state.campaign;
+}
+
+function app(id) {
+  const application = state.applications.find((item) => item.id === id);
+  if (!application) missing();
+  return application;
+}
+
+function tokenFor(account) {
+  return `demo-${account.id}`;
+}
+
+function userFor(req) {
+  return state.accounts.find(
+    (person) => req.headers.authorization === `Bearer ${tokenFor(person)}`,
+  );
+}
+
+async function body(req) {
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of req) {
+    bytes += chunk.length;
+    if (bytes > 64 * 1024) invalid({ body: 'Request is too large.' });
+    chunks.push(chunk);
+  }
+  let value;
+  try {
+    value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    invalid({ body: 'Send a JSON object.' });
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    invalid({ body: 'Send a JSON object.' });
+  return value;
+}
+
+const success = (value, status = 200, type = 'application/json') => ({
+  status,
+  type,
+  value,
+});
+
+route('POST', '/auth/login', null, async ({ req }) => {
+  const { email, password } = await body(req);
+  const fields = {};
+  if (
+    typeof email !== 'string' ||
+    !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
+    email.length > 254
+  ) {
+    fields.email = 'Enter a valid email address.';
+  }
+  if (typeof password !== 'string' || !password.length || password.length > 128)
+    fields.password = 'Enter a password.';
+  if (Object.keys(fields).length) invalid(fields);
+  const account = state.accounts.find(
+    ({ handle }) =>
+      email.toLowerCase() === `${handle}@clubflow.test` &&
+      password === `${handle}-demo`,
+  );
+  if (!account)
+    fail(401, 'UNAUTHENTICATED', 'The demo credentials are incorrect.');
+  const { id, name, role } = account;
+  return success({ token: tokenFor(account), user: { id, name, role } });
+});
+
+route('GET', '/campaigns/published', null, () => {
+  const {
+    id,
+    name,
+    club,
+    description,
+    opensAt,
+    closesAt,
+    instructions,
+    departments,
+  } = state.campaign;
+  return success({
+    campaign:
+      state.campaign.state === 'Published'
+        ? {
+            id,
+            name,
+            club,
+            description,
+            opensAt,
+            closesAt,
+            instructions,
+            departments,
+            acceptingApplications:
+              opensAt <= state.today && state.today <= closesAt,
+          }
+        : null,
+  });
+});
+
+const executive = ['executive'];
+const interviewer = ['interviewer'];
+const applicant = ['applicant'];
+function setupDto() {
+  return {
+    setup: state.setup,
+    locked: state.confirmed,
+    roomCatalogue: state.rooms.map(({ id, name }) => ({ id, name })),
+    interviewerCatalogue: state.interviewers.map(({ id, name }) => ({
+      id,
+      name,
+    })),
+  };
+}
+
+const isDuration = (value) => [15, 20, 30].includes(value);
+const isDate = (value) =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  Number.isFinite(Date.parse(value)) &&
+  new Date(value).toISOString().startsWith(`${value}T`);
+const isTime = (value) =>
+  typeof value === 'string' && Number.isFinite(parseMinute(value));
+
+function validIds(values, allowed) {
+  return (
+    Array.isArray(values) &&
+    new Set(values).size === values.length &&
+    values.every((id) => allowed.has(id))
+  );
+}
+
+function validateSetup(setup) {
+  const { date, durationMinutes, slots, selectedRoomIds, interviewers } = setup;
+  const fields = {};
+  if (!isDate(date) || date <= state.campaign.closesAt)
+    fields.date = 'Choose a date after applications close.';
+  if (!isDuration(durationMinutes))
+    fields.durationMinutes = 'Choose 15, 20, or 30 minutes.';
+  if (!validIds(selectedRoomIds, new Set(state.rooms.map((room) => room.id))))
+    fields.selectedRoomIds = 'Choose rooms from the catalogue.';
+  const slotIds = new Set();
+  if (!Array.isArray(slots)) fields.slots = 'Provide the list of slots.';
+  else
+    slots.forEach((slot, index) => {
+      if (
+        !slot ||
+        typeof slot.id !== 'string' ||
+        !slot.id ||
+        slotIds.has(slot.id)
+      )
+        fields[`slots[${index}].id`] = 'Use a unique slot ID.';
+      else slotIds.add(slot.id);
+      if (!isTime(slot?.start))
+        fields[`slots[${index}].start`] = 'Choose a valid start time.';
+      if (
+        !isTime(slot?.end) ||
+        parseMinute(slot.end) - parseMinute(slot.start) !== durationMinutes
+      ) {
+        fields[`slots[${index}].end`] =
+          'End time must match the selected duration.';
+      }
+    });
+  const positionIds = new Set(
+    state.campaign.departments.flatMap((department) =>
+      department.positions.map((position) => position.id),
+    ),
+  );
+  const knownInterviewers = new Set(
+    state.interviewers.map((person) => person.id),
+  );
+  if (!Array.isArray(interviewers))
+    fields.interviewers = 'Provide interviewer assignments.';
+  else
+    interviewers.forEach((person, index) => {
+      if (!knownInterviewers.delete(person?.id))
+        fields[`interviewers[${index}].id`] =
+          'Choose a unique known interviewer.';
+      if (!validIds(person?.positionIds, positionIds))
+        fields[`interviewers[${index}].positionIds`] =
+          'Choose existing positions.';
+      if (!validIds(person?.slotIds, slotIds))
+        fields[`interviewers[${index}].slotIds`] =
+          'Choose slots from this setup.';
+    });
+  if (Object.keys(fields).length) invalid(fields);
+}
+
+route(
+  'GET',
+  '/campaigns/:id/interview-setup',
+  executive,
+  ({ params: [id] }) => {
+    campaign(id);
+    return success(setupDto());
+  },
+);
+
+route(
+  'PUT',
+  '/campaigns/:id/interview-setup',
+  executive,
+  async ({ params: [id], req }) => {
+    campaign(id);
+    unlocked();
+    const raw = await body(req);
+    unlocked();
+    validateSetup(raw);
+    const { date, durationMinutes, slots, selectedRoomIds, interviewers } = raw;
+    const next = {
+      date,
+      durationMinutes,
+      selectedRoomIds,
+      slots: slots.map(({ id: slotId, start, end }) => ({
+        id: slotId,
+        start,
+        end,
+      })),
+      interviewers: interviewers.map(
+        ({ id: personId, positionIds, slotIds }) => ({
+          id: personId,
+          positionIds,
+          slotIds,
+        }),
+      ),
+    };
+    const existing = new Set(slots.map((slot) => slot.id));
+    if (
+      state.applications.some((record) =>
+        record.slotIds?.some((slotId) => !existing.has(slotId)),
+      )
+    ) {
+      conflict('This setup removes a slot already selected on an application.');
+    }
+    if (!isDeepStrictEqual(next, state.setup)) state.stale = true;
+    state.setup = next;
+    return success(setupDto());
+  },
+);
+
+route(
+  'GET',
+  '/campaigns/:id/slots',
+  [...executive, ...applicant],
+  ({ params: [id] }) => {
+    campaign(id);
+    const { date, durationMinutes, slots } = state.setup;
+    return success({ date, durationMinutes, slots });
+  },
+);
+
+route(
+  'POST',
+  '/campaigns/:id/schedule/generate',
+  executive,
+  async ({ params: [id], req }) => {
+    campaign(id);
+    unlocked();
+    const { date, windowStart, windowEnd, durationMinutes } = await body(req);
+    unlocked();
+    const fields = {};
+    if (!isDate(date) || date !== state.setup.date)
+      fields.date = 'Choose the configured date after closure.';
+    if (!isDuration(durationMinutes))
+      fields.durationMinutes = 'Choose 15, 20, or 30 minutes.';
+    else if (durationMinutes !== state.setup.durationMinutes)
+      fields.durationMinutes = 'Use the campaign duration.';
+    if (!isTime(windowStart)) fields.windowStart = 'Choose a valid start time.';
+    if (
+      !isTime(windowEnd) ||
+      windowEnd <= windowStart ||
+      (isDuration(durationMinutes) &&
+        parseMinute(windowEnd) - parseMinute(windowStart) < durationMinutes)
+    ) {
+      fields.windowEnd = 'Choose an end time that fits an interview.';
+    }
+    if (Object.keys(fields).length) invalid(fields);
+    if (!state.applications.some((record) => record.status === 'Shortlisted'))
+      conflict('No shortlisted applications.');
+    generate(state, {
+      date,
+      windowStart,
+      windowEnd,
+      duration: durationMinutes,
+    });
+    return success(scheduleDto(state));
+  },
+);
+
+route('GET', '/campaigns/:id/schedule', executive, ({ params: [id] }) => {
+  campaign(id);
+  return success(scheduleDto(state));
+});
+
+route(
+  'PATCH',
+  '/schedules/:id/assignments/:assignmentId',
+  executive,
+  async ({ params: [id, assignmentId], req }) => {
+    if (id !== 'S01') missing();
+    const values = await body(req);
+    unlocked();
+    if (state.stale) conflict('Regenerate this draft before editing.');
+    if (
+      !inspect(state).assignments.some(
+        (assignment) => assignment.id === assignmentId,
+      )
+    )
+      missing();
+    const fields = {};
+    if (!isTime(values.start)) fields.start = 'Choose a valid start time.';
+    if (
+      !state.interviewers.some((person) => person.id === values.interviewerId)
+    )
+      fields.interviewerId = 'Choose an interviewer.';
+    if (!state.rooms.some((room) => room.id === values.roomId))
+      fields.roomId = 'Choose a room.';
+    if (Object.keys(fields).length) invalid(fields);
+    editAssignment(state, assignmentId, values);
+    return success(scheduleDto(state));
+  },
+);
+
+route('POST', '/campaigns/:id/schedule/save', executive, ({ params: [id] }) => {
+  campaign(id);
+  unlocked();
+  if (state.stale) conflict('Regenerate this draft before saving.');
+  return success(scheduleDto(state));
+});
+
+route(
+  'POST',
+  '/campaigns/:id/schedule/confirm',
+  executive,
+  ({ params: [id] }) => {
+    campaign(id);
+    unlocked();
+    const review = inspect(state);
+    if (state.stale || !review.allowed) {
+      const rowBlockers = scheduleDto(state, review)
+        .assignments.filter(
+          ({ status }) => status === 'UNASSIGNED' || status === 'CONFLICT',
+        )
+        .map((row) => ({
+          applicationId: row.applicationId,
+          reason:
+            row.status === 'CONFLICT'
+              ? row.conflicts
+                  .map(
+                    ({ kind, otherApplicationId }) =>
+                      `Overlaps ${otherApplicationId} for the same ${kind}.`,
+                  )
+                  .join(' ')
+              : !row.start
+                ? 'No interview assigned.'
+                : row.reason,
+        }));
+      const global = review.reasons.filter(
+        (reason) => !reason.startsWith('Mỗi hồ sơ Shortlisted'),
+      );
+      if (state.stale)
+        global.push('Regenerate this draft after changing interview setup.');
+      conflict('The schedule is not ready to confirm.', {
+        blockers: [
+          ...rowBlockers,
+          ...global.map((reason) => ({ applicationId: null, reason })),
+        ],
+      });
+    }
+    state.assignments = review.assignments;
+    state.confirmed = true;
+    return success(scheduleDto(state));
+  },
+);
+
+route('GET', '/campaigns/:id/schedule.csv', executive, ({ params: [id] }) => {
+  campaign(id);
+  const columns = [
+    'applicationId',
+    'applicant',
+    'position',
+    'date',
+    'start',
+    'end',
+    'interviewer',
+    'room',
+    'status',
+  ];
+  const rows = mode === 'empty' ? [] : scheduleDto(state).assignments;
+  const csv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+  return success(
+    [
+      columns.join(','),
+      ...rows.map((row) =>
+        columns
+          .map((column) =>
+            csv(column === 'date' ? state.settings.date : row[column]),
+          )
+          .join(','),
+      ),
+    ].join('\r\n'),
+    200,
+    'text/csv; charset=utf-8',
+  );
+});
+
+function confirmedRows() {
+  return state.confirmed ? scheduleDto(state).assignments : [];
+}
+
+function assigned(user, id) {
+  const row = confirmedRows().find(
+    (item) => item.id === id && item.interviewerId === user.resourceId,
+  );
+  if (!row) missing();
+  return row;
+}
+
+function interviewDto(row) {
+  const {
+    id,
+    applicationId,
+    applicant,
+    positionId,
+    position,
+    start,
+    end,
+    room,
+  } = row;
+  return {
+    id,
+    applicationId,
+    applicant,
+    positionId,
+    position,
+    start,
+    end,
+    room,
+    date: state.settings.date,
+    completed: state.settings.date < state.today,
+    assessed: state.assessments.has(id),
+  };
+}
+
+route('GET', '/interviews/mine', interviewer, ({ user }) =>
+  success({
+    interviews: confirmedRows()
+      .filter((row) => row.interviewerId === user.resourceId)
+      .map(interviewDto),
+  }),
+);
+
+route('GET', '/interviews/:id', interviewer, ({ user, params: [id] }) => {
+  const row = assigned(user, id);
+  return success({
+    ...interviewDto(row),
+    cvPath: `/api/applications/${row.applicationId}/cv`,
+    assessment: state.assessments.get(id) ?? null,
+  });
+});
+
+route(
+  'GET',
+  '/applications/:id/cv',
+  [...executive, ...applicant, ...interviewer],
+  ({ user, params: [id] }) => {
+    const record = app(id);
+    if (
+      (user.role === 'applicant' && record.applicantId !== user.resourceId) ||
+      (user.role === 'interviewer' &&
+        !confirmedRows().some(
+          (row) =>
+            row.applicationId === id && row.interviewerId === user.resourceId,
+        ))
+    )
+      missing();
+    return success(
+      readFileSync(new URL('./data/sample-cv.pdf', import.meta.url)),
+      200,
+      'application/pdf',
+    );
+  },
+);
+
+route(
+  'POST',
+  '/interviews/:id/assessment',
+  interviewer,
+  async ({ user, params: [id], req }) => {
+    const row = assigned(user, id);
+    const { feedback } = await body(req);
+    if (
+      typeof feedback !== 'string' ||
+      !feedback.trim() ||
+      feedback.trim().length > 2000
+    )
+      invalid({ feedback: 'Enter between 1 and 2000 characters.' });
+    if (!interviewDto(row).completed || state.assessments.has(id))
+      conflict('This interview cannot accept another assessment.');
+    const assessment = {
+      id: `assessment-${id}`,
+      assignmentId: id,
+      applicationId: row.applicationId,
+      feedback: feedback.trim(),
+      submittedAt: timestamp(),
+    };
+    state.assessments.set(id, assessment);
+    return success(assessment, 201);
+  },
+);
+
+function timestamp() {
+  return `${state.today}T09:00:00+07:00`;
+}
+
+route('GET', '/campaigns/:id/results', executive, ({ params: [id] }) => {
+  campaign(id);
+  return success({
+    applications: confirmedRows().map((row) => {
+      const assessment = state.assessments.get(row.id);
+      return {
+        applicationId: row.applicationId,
+        applicant: row.applicant,
+        position: row.position,
+        assessment: assessment
+          ? {
+              feedback: assessment.feedback,
+              submittedAt: assessment.submittedAt,
+            }
+          : null,
+        result: state.results.get(row.applicationId) ?? null,
+      };
+    }),
+  });
+});
+
+route(
+  'PATCH',
+  '/applications/:id/result',
+  executive,
+  async ({ params: [id], req }) => {
+    app(id);
+    const { decision } = await body(req);
+    if (!['PASS', 'FAIL'].includes(decision))
+      invalid({ decision: 'Choose PASS or FAIL.' });
+    if (
+      ![...state.assessments.values()].some(
+        (assessment) => assessment.applicationId === id,
+      ) ||
+      state.results.get(id)?.publishedAt
+    )
+      conflict('This application cannot accept a result change.');
+    const result = { applicationId: id, decision, publishedAt: null };
+    state.results.set(id, result);
+    return success(result);
+  },
+);
+
+route(
+  'POST',
+  '/campaigns/:id/results/publish',
+  executive,
+  async ({ params: [id], req }) => {
+    campaign(id);
+    const { applicationId } = await body(req);
+    if (typeof applicationId !== 'string' || !applicationId)
+      invalid({ applicationId: 'Choose an application.' });
+    app(applicationId);
+    const result = state.results.get(applicationId);
+    if (!result) conflict('Record a decision before publishing.');
+    result.publishedAt ??= timestamp();
+    return success(result);
+  },
+);
+
+route(
+  'GET',
+  '/applications/:id/result',
+  [...executive, ...applicant],
+  ({ user, params: [id] }) => {
+    const record = app(id);
+    if (user.role === 'applicant' && record.applicantId !== user.resourceId)
+      missing();
+    const result = state.results.get(id);
+    return success({
+      result:
+        user.role === 'executive' || result?.publishedAt
+          ? (result ?? null)
+          : null,
+    });
+  },
+);
+
+route('GET', '/notifications', applicant, ({ user }) =>
+  success({
+    notifications: [...state.results.values()]
+      .filter(
+        (result) =>
+          result.publishedAt &&
+          app(result.applicationId).applicantId === user.resourceId,
+      )
+      .sort(
+        (a, b) =>
+          b.publishedAt.localeCompare(a.publishedAt) ||
+          b.applicationId.localeCompare(a.applicationId),
+      )
+      .map((result) => ({
+        id: `notice-${result.applicationId}`,
+        positionId: app(result.applicationId).positionId,
+        ...result,
+      })),
+  }),
+);
+
+function emptyLists(value) {
+  if (Array.isArray(value)) return [];
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, emptyLists(item)]),
+    );
+  }
+  return value;
+}
+
+createServer(async (req, res) => {
+  const path = (req.url || '/').split('?')[0];
+  let response;
+  try {
+    await delay(mode === 'slow' ? 2000 : 150);
+    if (
+      mode === 'error' &&
+      !(req.method === 'POST' && path === '/api/auth/login')
+    ) {
+      fail(500, 'MOCK_ERROR', 'The mock API is temporarily unavailable.');
+    }
+    const entry = routes.find(
+      ({ method, re }) => req.method === method && re.test(path),
+    );
+    if (!entry) missing();
+    const user = userFor(req);
+    if (entry.roles && !user)
+      fail(401, 'UNAUTHENTICATED', 'Sign in to continue.');
+    if (entry.roles && !entry.roles.includes(user.role))
+      fail(403, 'FORBIDDEN', 'This role cannot use that resource.');
+    response = await entry.handler({
+      req,
+      user,
+      params: path.match(entry.re).slice(1),
+    });
+  } catch (failure) {
+    response = success(
+      {
+        error: failure?.error ?? {
+          code: 'MOCK_ERROR',
+          message: 'The mock could not handle this request.',
+          fields: {},
+          details: {},
+        },
+      },
+      failure?.status ?? 500,
+    );
+  }
+  const json = response.type === 'application/json';
+  const outgoing =
+    mode === 'empty' && json ? emptyLists(response.value) : response.value;
+  res.writeHead(response.status, {
+    'Content-Type': response.type,
+    'Cache-Control': 'no-store',
+  });
+  res.end(json ? JSON.stringify(outgoing) : outgoing);
+  console.log(`${req.method} ${path} ${response.status}`);
+}).listen(Number(process.env.PORT ?? 3001), function ready() {
+  console.log(`ClubFlow mock listening on ${this.address().port}`);
+});

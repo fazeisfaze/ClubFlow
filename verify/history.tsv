@@ -17,3 +17,44 @@ ts	id	event	commit	hash	note	result
 2026-11-29T10:26:33Z	m01-postcondition	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
 2026-11-29T10:26:33Z	m01-invariant	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
 2026-11-29T10:26:33Z	m01-liveness	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:35:36Z	pa3-mock-state	add	fe5d6ae	e95d2db96eed97b7	Replay exposes the confirmed schedule state.	unchecked
+2026-11-29T10:35:37Z	pa3-mock-transition	add	fe5d6ae	f2eecb5c054cb62b	Confirmation locks subsequent draft writes.	unchecked
+2026-11-29T10:35:38Z	pa3-mock-precondition	add	fe5d6ae	f2eecb5c054cb62b	A draft that still contains blockers is not confirmable.	unchecked
+2026-11-29T10:35:40Z	pa3-mock-postcondition	add	fe5d6ae	e95d2db96eed97b7	Both conflict rows identify the overlapping application and resource.	unchecked
+2026-11-29T10:35:43Z	pa3-mock-invariant	add	fe5d6ae	f2eecb5c054cb62b	Publication notices never appear for another applicant.	unchecked
+2026-11-29T10:35:46Z	pa3-mock-liveness	add	fe5d6ae	f2eecb5c054cb62b	A valid demo token survives a mock mode restart.	unchecked
+2026-11-29T10:35:49Z	pa3-mock-system	add	fe5d6ae	78784671f3646995	The schedule-to-result flow releases only published application outcomes.	unchecked
+2026-11-29T10:35:49Z	waived-mock-data-pa3-json	waive	fe5d6ae		Static fictional seed data; behavior exercised by HTTP replay and role-scoped flow.	waived
+2026-11-29T10:35:49Z	m01-state	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:35:49Z	m01-transition	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:35:49Z	m01-precondition	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:35:49Z	m01-postcondition	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:35:49Z	m01-invariant	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:35:49Z	m01-liveness	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:35:50Z	pa3-mock-state	run	fe5d6ae	e95d2db96eed97b7	exit 0, 4.3 s	holds
+2026-11-29T10:35:54Z	pa3-mock-transition	run	fe5d6ae	f2eecb5c054cb62b	exit 0, 3.6 s	holds
+2026-11-29T10:35:57Z	pa3-mock-precondition	run	fe5d6ae	f2eecb5c054cb62b	exit 0, 3.6 s	holds
+2026-11-29T10:36:01Z	pa3-mock-postcondition	run	fe5d6ae	e95d2db96eed97b7	exit 0, 4.3 s	holds
+2026-11-29T10:36:05Z	pa3-mock-invariant	run	fe5d6ae	f2eecb5c054cb62b	exit 0, 3.6 s	holds
+2026-11-29T10:36:09Z	pa3-mock-liveness	run	fe5d6ae	f2eecb5c054cb62b	exit 0, 3 s	holds
+2026-11-29T10:36:12Z	pa3-mock-system	run	fe5d6ae	78784671f3646995	exit 0, 3.6 s	holds
+2026-11-29T10:36:49Z	m01-state	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:36:49Z	m01-transition	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:36:49Z	m01-precondition	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:36:49Z	m01-postcondition	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:36:49Z	m01-invariant	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:36:49Z	m01-liveness	run	fe5d6ae	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:36:49Z	pa3-mock-state	run	fe5d6ae	72df5f8c1a5d0027	exit 0, 4.3 s	holds
+2026-11-29T10:36:54Z	pa3-mock-transition	run	fe5d6ae	e69d5ed82b40554d	exit 0, 3.6 s	holds
+2026-11-29T10:36:57Z	pa3-mock-precondition	run	fe5d6ae	e69d5ed82b40554d	exit 0, 3.6 s	holds
+2026-11-29T10:37:01Z	pa3-mock-postcondition	run	fe5d6ae	72df5f8c1a5d0027	exit 0, 4.3 s	holds
+2026-11-29T10:37:05Z	pa3-mock-invariant	run	fe5d6ae	e69d5ed82b40554d	exit 0, 3.6 s	holds
+2026-11-29T10:37:09Z	pa3-mock-liveness	run	fe5d6ae	e69d5ed82b40554d	exit 0, 3 s	holds
+2026-11-29T10:37:12Z	pa3-mock-system	run	fe5d6ae	05605d141765b834	exit 0, 3.6 s	holds
+2026-11-29T10:37:15Z	pa3-mock-state	sync	fe5d6ae	72df5f8c1a5d0027	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
+2026-11-29T10:37:16Z	pa3-mock-transition	sync	fe5d6ae	e69d5ed82b40554d	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
+2026-11-29T10:37:16Z	pa3-mock-precondition	sync	fe5d6ae	e69d5ed82b40554d	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
+2026-11-29T10:37:16Z	pa3-mock-postcondition	sync	fe5d6ae	72df5f8c1a5d0027	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
+2026-11-29T10:37:16Z	pa3-mock-invariant	sync	fe5d6ae	e69d5ed82b40554d	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
+2026-11-29T10:37:16Z	pa3-mock-liveness	sync	fe5d6ae	e69d5ed82b40554d	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
+2026-11-29T10:37:16Z	pa3-mock-system	sync	fe5d6ae	05605d141765b834	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
