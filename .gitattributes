@@ -1,0 +1,2 @@
+# Vite preserves line endings from the HTML entry point in dist/index.html.
+/index.html text eol=lf
