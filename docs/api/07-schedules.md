@@ -64,7 +64,7 @@ PATCH /api/schedules/S01/assignments/I02
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"start":"09:40","interviewerId":"interviewer-bao","roomId":"room-c102"}
+{"start":"09:20","interviewerId":"interviewer-bao","roomId":"room-c101"}
 ```
 
 ```http
@@ -137,3 +137,4 @@ applicationId,applicant,position,date,start,end,interviewer,room,status
 ## Changes
 
 - 2026-11-29 — Proposed draft, edit, save, confirm and export resources.
+- 2026-11-29 — Changed the A02 repair example to 09:20 in C101. At 09:40 in C102 it still overlapped A03, so the documented successful confirmation was unreachable.
