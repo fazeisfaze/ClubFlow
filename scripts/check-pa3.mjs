@@ -5,24 +5,52 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
-const mock = spawn(process.execPath, ['mock/server.mjs'], {
-  env: { ...process.env, PORT: '0', MOCK_MODE: 'normal' }, stdio: ['ignore', 'pipe', 'inherit'],
-});
-const stopped = once(mock, 'close');
+const mode = process.env.MOCK_MODE || 'normal';
+let mock;
+let stopped;
+async function startMock(selectedMode, port = '0') {
+  mock = spawn(process.execPath, ['mock/server.mjs'], {
+    env: { ...process.env, PORT: port, MOCK_MODE: selectedMode },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  stopped = once(mock, 'close');
+  const output = await Promise.race([
+    once(mock.stdout, 'data').then(([data]) => String(data)),
+    stopped.then(() => ''),
+  ]);
+  const found = output.match(/listening on (\d+)/)?.[1];
+  assert.ok(found, 'Mock startup failed');
+  return found;
+}
+async function stopMock() {
+  mock?.kill();
+  await stopped;
+}
 let server;
 let browser;
 try {
-  const output = await Promise.race([once(mock.stdout, 'data').then(([data]) => String(data)), stopped.then(() => '')]);
-  const port = output.match(/listening on (\d+)/)?.[1];
-  assert.ok(port, 'Mock startup failed');
-  server = await preview({ preview: { host: '127.0.0.1', port: 0, proxy: { '/api': `http://127.0.0.1:${port}` } } });
+  const port = await startMock(mode);
+  server = await preview({
+    preview: {
+      host: '127.0.0.1',
+      port: 0,
+      proxy: { '/api': `http://127.0.0.1:${port}` },
+    },
+  });
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-  browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE, args: ['--mute-audio'] });
+  browser = await chromium.launch({
+    executablePath: process.env.BROWSER_EXECUTABLE,
+    args: ['--mute-audio'],
+  });
   const page = await browser.newPage({ acceptDownloads: true });
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.route('**/*', (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  await page.route('**/*', (route) =>
+    new URL(route.request().url()).origin === origin
+      ? route.continue()
+      : route.abort(),
+  );
   const button = (name) => page.getByRole('button', { name, exact: true });
   const heading = (name) => page.getByRole('heading', { name, exact: true });
   const open = (route) => page.goto(`${origin}/#/${route}`);
@@ -34,87 +62,182 @@ try {
     await page.waitForURL(`${origin}/#/${destination}`);
   }
 
-  await open('pa3/schedule');
-  await heading('Đăng nhập').waitFor();
-  await signIn('exec', 'pa3/setup');
-  await heading('Thiết lập phỏng vấn').waitFor();
-  await page.getByLabel('Phòng C101', { exact: true }).waitFor();
-  await button('Lưu thiết lập').click();
-  await page.getByText('Đã lưu thiết lập.').waitFor();
-  await open('pa3/schedule');
-  await heading('Lịch phỏng vấn PA3').waitFor();
-  await page.getByText('Trùng ứng viên: A02', { exact: true }).waitFor();
-  await button('Xác nhận lịch').click();
-  await page.getByText('Overlaps A02 for the same applicant.', { exact: false }).waitFor();
-  for (const [id, start, room] of [['A02', '09:20', 'room-c101'], ['A04', '10:00', 'room-c102']]) {
-    await button(`Sửa ${id}`).click();
-    await page.getByLabel('Giờ bắt đầu').fill(start);
-    await page.getByLabel('Người phỏng vấn').selectOption('interviewer-bao');
-    await page.getByLabel('Phòng', { exact: true }).selectOption(room);
-    await button('Cập nhật lượt').click();
-    await button('Cập nhật lượt').waitFor({ state: 'hidden' });
-  }
-  await button('Lưu bản nháp').click();
-  await page.getByText('Đã lưu bản nháp.').waitFor();
-  await button('Xác nhận lịch').click();
-  await page.getByText('Lịch đã xác nhận.', { exact: true }).waitFor();
-  assert.equal(await button('Sửa A02').count(), 0);
-  const downloaded = page.waitForEvent('download');
-  await button('Tải CSV').click();
-  assert.equal((await downloaded).suggestedFilename(), 'clubflow-schedule.csv');
-
-  await mkdir('.cache/browser-check', { recursive: true });
-  async function capture(route, title, key) {
-    await open(route);
-    await heading(title).waitFor();
-    await page.locator('main article, main table, main form').first().waitFor();
-    for (const width of [360, 768, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${key}: overflow at ${width}`);
-      await page.screenshot({ path: `.cache/browser-check/pa3-${key}-${width}.png`, fullPage: true });
-      await writeFile(`.cache/browser-check/pa3-${key}-${width}.html`, await page.content());
+  if (mode === 'slow') {
+    const visiting = open('public');
+    await page.getByRole('status').getByText('Đang tải chiến dịch…').waitFor();
+    await visiting;
+    await heading('Tuyển thành viên Câu lạc bộ 2026').waitFor();
+  } else if (mode === 'empty') {
+    await signIn('exec', 'pa3/setup');
+    await page.getByText('Chưa có phòng trong danh mục.').waitFor();
+    await open('pa3/schedule');
+    await page.getByText('Chưa có lượt phỏng vấn.').waitFor();
+  } else if (mode === 'error') {
+    await signIn('exec', 'pa3/setup');
+    await page.getByRole('alert').getByText('Chưa tải được dữ liệu.').waitFor();
+    await stopMock();
+    await startMock('normal', port);
+    await button('Thử lại').click();
+    await page.getByLabel('Phòng C101', { exact: true }).waitFor();
+    assert.match(page.url(), /#\/pa3\/setup$/);
+  } else if (process.env.PA3_CHECK === 'generate') {
+    await signIn('exec', 'pa3/setup');
+    await page.getByLabel('Phòng C102', { exact: true }).uncheck();
+    const linh = page.getByRole('group', { name: 'Thu Linh' });
+    await linh.getByLabel('Communications', { exact: true }).uncheck();
+    await button('Lưu thiết lập').click();
+    await page.getByText('Đã lưu thiết lập.').waitFor();
+    await page.reload();
+    const room = page.getByLabel('Phòng C102', { exact: true });
+    await room.waitFor();
+    assert.equal(await room.isChecked(), false);
+    assert.equal(
+      await linh.getByLabel('Communications', { exact: true }).isChecked(),
+      false,
+    );
+    await open('pa3/schedule');
+    await page.getByText(/Thiết lập đã đổi/).waitFor();
+    await page.getByLabel('Kết thúc khung').fill('08:00');
+    await button('Tạo bản nháp').click();
+    await page
+      .getByText('Choose an end time that fits an interview.')
+      .waitFor();
+    assert.equal(await page.getByLabel('Kết thúc khung').inputValue(), '08:00');
+    await page.getByLabel('Kết thúc khung').fill('11:00');
+    await button('Tạo bản nháp').click();
+    await page.getByText('Đã tạo bản nháp.').waitFor();
+    assert.equal(await page.locator('tbody tr').count(), 5);
+    assert.equal(await page.getByText(/A06 ·/).count(), 0);
+    assert.equal(
+      await page.getByText('Phòng C102', { exact: true }).count(),
+      0,
+    );
+  } else {
+    await open('pa3/schedule');
+    await heading('Đăng nhập').waitFor();
+    await signIn('exec', 'pa3/setup');
+    await heading('Thiết lập phỏng vấn').waitFor();
+    await page.getByLabel('Phòng C101', { exact: true }).waitFor();
+    await button('Lưu thiết lập').click();
+    await page.getByText('Đã lưu thiết lập.').waitFor();
+    await open('pa3/schedule');
+    await heading('Lịch phỏng vấn PA3').waitFor();
+    await page.getByText('Trùng ứng viên: A02', { exact: true }).waitFor();
+    await button('Xác nhận lịch').click();
+    await page
+      .getByText('Overlaps A02 for the same applicant.', { exact: false })
+      .waitFor();
+    for (const [id, start, room] of [
+      ['A02', '09:20', 'room-c101'],
+      ['A04', '10:00', 'room-c102'],
+    ]) {
+      await button(`Sửa ${id}`).click();
+      await page.getByLabel('Giờ bắt đầu').fill(start);
+      await page.getByLabel('Người phỏng vấn').selectOption('interviewer-bao');
+      await page.getByLabel('Phòng', { exact: true }).selectOption(room);
+      await button('Cập nhật lượt').click();
+      await button('Cập nhật lượt').waitFor({ state: 'hidden' });
     }
-  }
-  await capture('pa3/setup', 'Thiết lập phỏng vấn', 'setup');
-  await capture('pa3/schedule', 'Lịch phỏng vấn PA3', 'schedule');
-  await button('Đăng xuất').click();
-  await signIn('int-content', 'pa3/interviews');
-  await capture('pa3/interviews', 'Lịch phỏng vấn được giao', 'interviews');
-  assert.equal(await page.getByText(/A02 ·/).count(), 0);
-  await page.getByRole('link', { name: /A01 ·/ }).click();
-  await page.getByLabel('Nhận xét').fill('Có ví dụ phù hợp và phản hồi rõ ràng.');
-  await button('Gửi đánh giá').click();
-  await page.getByText('Có ví dụ phù hợp và phản hồi rõ ràng.').waitFor();
+    await button('Lưu bản nháp').click();
+    await page.getByText('Đã lưu bản nháp.').waitFor();
+    await button('Xác nhận lịch').click();
+    await page.getByText('Lịch đã xác nhận.', { exact: true }).waitFor();
+    assert.equal(await button('Sửa A02').count(), 0);
+    const downloaded = page.waitForEvent('download');
+    await button('Tải CSV').click();
+    assert.equal(
+      (await downloaded).suggestedFilename(),
+      'clubflow-schedule.csv',
+    );
 
-  await button('Đăng xuất').click();
-  await signIn('int-comms', 'pa3/interviews');
-  await page.getByRole('link', { name: /A02 ·/ }).click();
-  await page.getByLabel('Nhận xét').fill('Đánh giá riêng cho Communications.');
-  await button('Gửi đánh giá').click();
-  await page.getByText('Đánh giá riêng cho Communications.').waitFor();
-  await button('Đăng xuất').click();
-  await signIn('exec', 'pa3/results');
-  for (const [id, value] of [['A01', 'PASS'], ['A02', 'FAIL']]) {
-    await page.getByLabel(`Quyết định ${id}`).selectOption(value);
-    await button(`Lưu ${id}`).click();
-    await button(`Công bố ${id}`).waitFor();
+    await mkdir('.cache/browser-check', { recursive: true });
+    async function capture(route, title, key) {
+      await open(route);
+      await heading(title).waitFor();
+      await page
+        .locator('main article, main table, main form')
+        .first()
+        .waitFor();
+      for (const width of [360, 768, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          `${key}: overflow at ${width}`,
+        );
+        await page.screenshot({
+          path: `.cache/browser-check/pa3-${key}-${width}.png`,
+          fullPage: true,
+        });
+        await writeFile(
+          `.cache/browser-check/pa3-${key}-${width}.html`,
+          await page.content(),
+        );
+      }
+    }
+    await capture('pa3/setup', 'Thiết lập phỏng vấn', 'setup');
+    await capture('pa3/schedule', 'Lịch phỏng vấn PA3', 'schedule');
+    await button('Đăng xuất').click();
+    await signIn('int-content', 'pa3/interviews');
+    await capture('pa3/interviews', 'Lịch phỏng vấn được giao', 'interviews');
+    assert.equal(await page.getByText(/A02 ·/).count(), 0);
+    await page.getByRole('link', { name: /A01 ·/ }).click();
+    const cv = page.waitForEvent('download');
+    await button('Tải CV mẫu').click();
+    assert.equal((await cv).suggestedFilename(), 'CV-A01.pdf');
+    await page
+      .getByLabel('Nhận xét')
+      .fill('Có ví dụ phù hợp và phản hồi rõ ràng.');
+    await button('Gửi đánh giá').click();
+    await page.getByText('Có ví dụ phù hợp và phản hồi rõ ràng.').waitFor();
+
+    await button('Đăng xuất').click();
+    await signIn('int-comms', 'pa3/interviews');
+    await open('pa3/interviews/I01');
+    await page.getByText('Không tìm thấy buổi phỏng vấn được giao.').waitFor();
+    await open('pa3/schedule');
+    await page
+      .getByText('Vai trò của bạn không có quyền mở trang này.')
+      .waitFor();
+    await open('pa3/interviews');
+    await page.getByRole('link', { name: /A02 ·/ }).click();
+    await page
+      .getByLabel('Nhận xét')
+      .fill('Đánh giá riêng cho Communications.');
+    await button('Gửi đánh giá').click();
+    await page.getByText('Đánh giá riêng cho Communications.').waitFor();
+    await button('Đăng xuất').click();
+    await signIn('exec', 'pa3/results');
+    for (const [id, value] of [
+      ['A01', 'PASS'],
+      ['A02', 'FAIL'],
+    ]) {
+      await page.getByLabel(`Quyết định ${id}`).selectOption(value);
+      await button(`Lưu ${id}`).click();
+      await button(`Công bố ${id}`).waitFor();
+    }
+    await button('Công bố A01').click();
+    await page.getByText('Đã công bố A01.', { exact: true }).waitFor();
+    await capture('pa3/results', 'Kết quả tuyển thành viên', 'results');
+    await button('Đăng xuất').click();
+    await signIn('studenta', 'pa3/notifications');
+    await capture('pa3/notifications', 'Thông báo của tôi', 'notifications');
+    assert.equal(await page.getByText(/A02 ·/).count(), 0);
+    await page.getByRole('link', { name: 'Mở hồ sơ A01' }).click();
+    await page.getByText('Đạt', { exact: true }).waitFor();
+    await open('pa3/result/A02');
+    await page.getByText('Chưa công bố kết quả.').waitFor();
+    await button('Đăng xuất').click();
+    await signIn('studentb', 'pa3/notifications');
+    await page.getByText('Bạn chưa có thông báo.').waitFor();
+    await open('pa3/result/A01');
+    await page.getByText('Không tìm thấy hồ sơ.').waitFor();
   }
-  await button('Công bố A01').click();
-  await page.getByText('Đã công bố A01.', { exact: true }).waitFor();
-  await capture('pa3/results', 'Kết quả tuyển thành viên', 'results');
-  await button('Đăng xuất').click();
-  await signIn('studenta', 'pa3/notifications');
-  await capture('pa3/notifications', 'Thông báo của tôi', 'notifications');
-  assert.equal(await page.getByText(/A02 ·/).count(), 0);
-  await page.getByRole('link', { name: 'Mở hồ sơ A01' }).click();
-  await page.getByText('Đạt', { exact: true }).waitFor();
-  await open('pa3/result/A02');
-  await page.getByText('Chưa công bố kết quả.').waitFor();
   assert.deepEqual(errors, []);
-  console.log('PA3: setup, schedule repair/lock/CSV, scoped assessments and A01-only publication passed.');
+  console.log(`PA3 browser check passed: ${process.env.PA3_CHECK || mode}.`);
 } finally {
   await browser?.close();
   if (server) await new Promise((done) => server.httpServer.close(done));
-  mock.kill();
-  await stopped;
+  await stopMock();
 }

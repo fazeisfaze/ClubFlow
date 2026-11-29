@@ -55,6 +55,7 @@ export default function PublicCampaign() {
       <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-4">
         <span aria-hidden="true" className="university-brand-mark grid h-9 w-9 place-items-center rounded-xl bg-teal-800 font-display text-lg font-extrabold text-white">C</span>
         <span className="font-display text-xl font-extrabold text-slate-900">ClubFlow</span>
+        <a href="#/signin" className={`${actionClass} ml-auto no-underline`}>Đăng nhập</a>
       </div>
     </header>
     <main className="mx-auto max-w-5xl px-5 py-8 sm:py-10">

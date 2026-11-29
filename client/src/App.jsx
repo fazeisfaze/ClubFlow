@@ -4,6 +4,7 @@ import CampaignPage from './components/CampaignPage.jsx';
 import ApplicationsPage from './components/ApplicationsPage.jsx';
 import SchedulePage from './components/SchedulePage.jsx';
 import PublicCampaign from './features/public-campaign/PublicCampaign.jsx';
+import Workspace from './features/pa3/Workspace.jsx';
 import { createInitialState, hydrateState } from './data.js';
 import { readThemePreference, saveThemePreference, toggleTheme } from './theme.js';
 
@@ -19,6 +20,7 @@ function loadInitialState() {
 
 function readRoute() {
   const route = window.location.hash.replace(/^#\/?/, '');
+  if (/^(pa3\/|signin(?:\?|$)|apply(?:\?|$))/.test(route)) return route;
   return ['campaign', 'applications', 'schedule', 'public'].includes(route) ? route : 'campaign';
 }
 
@@ -36,7 +38,7 @@ export default function App() {
 
   useEffect(() => {
     const titles = { campaign: 'Create Recruitment Campaign', applications: 'Application Review', schedule: 'Interview Scheduling', public: 'Chiến dịch tuyển thành viên' };
-    document.title = `${titles[screen]} · ClubFlow`;
+    if (titles[screen]) document.title = `${titles[screen]} · ClubFlow`;
   }, [screen]);
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export default function App() {
   }, [theme]);
 
   if (screen === 'public') return <PublicCampaign />;
+  if (screen.startsWith('pa3/') || /^(signin|apply)(?:\?|$)/.test(screen)) return <Workspace route={screen} />;
 
   function setCampaign(update) {
     setState((current) => {

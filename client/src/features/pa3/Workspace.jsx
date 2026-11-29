@@ -1,0 +1,252 @@
+import React, { useState } from 'react';
+import {
+  Button,
+  ButtonLink,
+  Card,
+  PageHeading,
+} from '../../components/Shared.jsx';
+import { request } from '../../lib/api/request.mjs';
+import {
+  ActionMessage,
+  Input,
+  Resource,
+  resourceId,
+  useAction,
+  useResource,
+} from './shared.jsx';
+import Setup from './Setup.jsx';
+import Schedule from './Schedule.jsx';
+import Interviews from './Interviews.jsx';
+import Results from './Results.jsx';
+import Notifications from './Notifications.jsx';
+
+const sessionKey = 'clubflow-pa3-session';
+const roleHomes = {
+  executive: '/pa3/setup',
+  interviewer: '/pa3/interviews',
+  applicant: '/pa3/notifications',
+};
+const routes = {
+  setup: {
+    title: 'Thiết lập phỏng vấn',
+    label: 'Thiết lập',
+    description: 'Chọn khung giờ, người phụ trách và phòng trước khi tạo lịch.',
+    role: 'executive',
+    page: Setup,
+    campaign: true,
+  },
+  schedule: {
+    title: 'Lịch phỏng vấn PA3',
+    label: 'Xếp lịch',
+    description: 'Kiểm tra từng hồ sơ và xử lý xung đột trước khi xác nhận.',
+    role: 'executive',
+    page: Schedule,
+    campaign: true,
+  },
+  results: {
+    title: 'Kết quả tuyển thành viên',
+    label: 'Kết quả',
+    description: 'Quyết định chỉ hiển thị cho ứng viên sau khi được công bố.',
+    role: 'executive',
+    page: Results,
+    campaign: true,
+  },
+  interviews: {
+    title: 'Lịch phỏng vấn được giao',
+    label: 'Lịch của tôi',
+    role: 'interviewer',
+    page: Interviews,
+  },
+  notifications: {
+    title: 'Thông báo của tôi',
+    label: 'Thông báo',
+    role: 'applicant',
+    page: Notifications,
+  },
+  result: { title: 'Kết quả hồ sơ', role: 'applicant', page: Notifications },
+};
+
+function readSession() {
+  try {
+    const session = JSON.parse(sessionStorage.getItem(sessionKey));
+    return session?.token && Object.hasOwn(roleHomes, session.user?.role)
+      ? session
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function SignIn({ onSignIn }) {
+  const action = useAction();
+  const fields = action.error?.fields;
+  function submit(event) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    action.run(async () =>
+      onSignIn(
+        await request('/api/auth/login', { method: 'POST', body: data }),
+      ),
+    );
+  }
+  return (
+    <Card className="max-w-lg">
+      <form className="space-y-4 p-5" onSubmit={submit}>
+        <Input
+          id="email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="username"
+          error={fields?.email}
+          required
+        />
+        <Input
+          id="password"
+          name="password"
+          label="Mật khẩu"
+          type="password"
+          autoComplete="current-password"
+          error={fields?.password}
+          required
+        />
+        <Button type="submit" disabled={action.busy}>
+          Đăng nhập
+        </Button>
+        <ActionMessage action={action} />
+      </form>
+    </Card>
+  );
+}
+
+function CampaignPage({ Page, token, detail, title }) {
+  const resource = useResource('/api/campaigns/published');
+  return (
+    <Resource resource={resource}>
+      {({ campaign }) =>
+        campaign ? (
+          <Page
+            campaign={campaign}
+            base={`/api/campaigns/${resourceId(campaign.id)}`}
+            token={token}
+            detail={detail}
+            title={title}
+          />
+        ) : (
+          <p>Hiện chưa có chiến dịch được công bố.</p>
+        )
+      }
+    </Resource>
+  );
+}
+
+export default function Workspace({ route }) {
+  const [session, setSession] = useState(readSession);
+  const [path, search] = route.split('?');
+  const [, key, detail] = path.split('/');
+  const config =
+    Object.hasOwn(routes, key) && path.startsWith('pa3/') ? routes[key] : null;
+  const role = session?.user.role;
+  const signingIn = path === 'signin' || !session;
+  const title = signingIn
+    ? 'Đăng nhập'
+    : (config?.title ??
+      (path === 'apply' ? 'Ứng tuyển' : 'Không tìm thấy trang'));
+  React.useEffect(() => {
+    document.title = `${title} · ClubFlow`;
+  }, [title]);
+
+  function signIn(value) {
+    const returnTo =
+      new URLSearchParams(search).get('returnTo') || (config ? `/${path}` : '');
+    const match = /^\/pa3\/([a-z]+)(?:\/[A-Za-z0-9_-]+)?$/.exec(returnTo);
+    const authorized =
+      (match &&
+        Object.hasOwn(routes, match[1]) &&
+        routes[match[1]].role === value.user.role) ||
+      (value.user.role === 'applicant' && returnTo.startsWith('/apply?'));
+    sessionStorage.setItem(sessionKey, JSON.stringify(value));
+    setSession(value);
+    window.location.hash = authorized ? returnTo : roleHomes[value.user.role];
+  }
+  function signOut() {
+    sessionStorage.removeItem(sessionKey);
+    setSession(null);
+    window.location.hash = '/public';
+  }
+
+  const Page = config?.page;
+  return (
+    <div className="university-page min-h-dvh text-slate-800">
+      <header className="university-header border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+          <ButtonLink href="#/public" variant="quiet">
+            ClubFlow
+          </ButtonLink>
+          {session && (
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-bold">{session.user.name}</span>
+              <Button variant="secondary" type="button" onClick={signOut}>
+                Đăng xuất
+              </Button>
+            </div>
+          )}
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-5 py-7">
+        {session && (
+          <nav
+            aria-label="Trang theo vai trò"
+            className="mb-5 flex flex-wrap gap-2"
+          >
+            {Object.entries(routes)
+              .filter(([id, item]) => item.role === role && id !== 'result')
+              .map(([id, item]) => (
+                <ButtonLink
+                  key={id}
+                  variant={key === id ? 'primary' : 'secondary'}
+                  href={`#/pa3/${id}`}
+                >
+                  {item.label}
+                </ButtonLink>
+              ))}
+          </nav>
+        )}
+        <PageHeading
+          eyebrow={signingIn ? 'Tài khoản mẫu' : 'ClubFlow · Tuyển thành viên'}
+          title={title}
+          description={
+            signingIn
+              ? 'Đăng nhập để tiếp tục với vai trò được cấp.'
+              : config?.description
+          }
+        />
+        {signingIn ? (
+          <SignIn key={route} onSignIn={signIn} />
+        ) : config && role !== config.role ? (
+          <p role="alert">Vai trò của bạn không có quyền mở trang này.</p>
+        ) : config?.campaign ? (
+          <CampaignPage
+            key={`${key}:${session.token}`}
+            Page={Page}
+            token={session.token}
+            detail={detail}
+            title={title}
+          />
+        ) : Page ? (
+          <Page
+            key={`${key}:${session.token}`}
+            token={session.token}
+            detail={detail}
+          />
+        ) : (
+          <p>
+            {path === 'apply'
+              ? 'Màn hình gửi hồ sơ sẽ được kết nối trong phần của thành viên A.'
+              : 'Đường dẫn không tồn tại.'}
+          </p>
+        )}
+      </main>
+    </div>
+  );
+}
