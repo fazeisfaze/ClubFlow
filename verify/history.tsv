@@ -204,3 +204,14 @@ ts	id	event	commit	hash	note	result
 2026-11-29T11:09:26Z	pa3-ui-system	sync	9e5afb0	6c867a86187221e3	The localized blocker, two-line conflict text, keyboard editor focus and read-only summary pass the original browser properties.	holds
 2026-11-29T11:09:26Z	pa3-ui-precondition	sync	9e5afb0	2e255ab23460e803	The localized blocker, two-line conflict text, keyboard editor focus and read-only summary pass the original browser properties.	holds
 2026-11-29T11:09:26Z	pa3-ui-invariant	sync	9e5afb0	2e255ab23460e803	The localized blocker, two-line conflict text, keyboard editor focus and read-only summary pass the original browser properties.	holds
+2026-11-29T11:10:05Z	waived-client-src-components-applicationspage-jsx	waive	a5fb01a		This legacy source was relocated byte-for-byte; the existing domain, theme and built browser checks were rerun at the new path.	waived
+2026-11-29T11:10:05Z	waived-client-src-components-campaignpage-jsx	waive	a5fb01a		This legacy source was relocated byte-for-byte; the existing domain, theme and built browser checks were rerun at the new path.	waived
+2026-11-29T11:10:05Z	waived-client-src-components-schedulepage-jsx	waive	a5fb01a		This legacy source was relocated byte-for-byte; the existing domain, theme and built browser checks were rerun at the new path.	waived
+2026-11-29T11:10:05Z	waived-client-src-components-shared-jsx	waive	a5fb01a		This legacy source was relocated byte-for-byte; the existing domain, theme and built browser checks were rerun at the new path.	waived
+2026-11-29T11:10:05Z	waived-client-src-components-shell-jsx	waive	a5fb01a		This legacy source was relocated byte-for-byte; the existing domain, theme and built browser checks were rerun at the new path.	waived
+2026-11-29T11:10:05Z	waived-client-src-data-js	waive	a5fb01a		This legacy source was relocated byte-for-byte; the existing domain, theme and built browser checks were rerun at the new path.	waived
+2026-11-29T11:10:05Z	waived-client-src-domain-js	waive	a5fb01a		This legacy source was relocated byte-for-byte; the existing domain, theme and built browser checks were rerun at the new path.	waived
+2026-11-29T11:10:05Z	waived-client-src-theme-js	waive	a5fb01a		This legacy source was relocated byte-for-byte; the existing domain, theme and built browser checks were rerun at the new path.	waived
+2026-11-29T11:10:05Z	waived-client-src-main-jsx	waive	a5fb01a		This legacy source was relocated byte-for-byte; the existing domain, theme and built browser checks were rerun at the new path.	waived
+2026-11-29T11:10:05Z	waived-scripts-check-pa3-mjs	waive	a5fb01a		These browser verification scripts exercise app properties and are not part of the shipped runtime.	waived
+2026-11-29T11:10:05Z	waived-scripts-check-public-campaign-mjs	waive	a5fb01a		These browser verification scripts exercise app properties and are not part of the shipped runtime.	waived
