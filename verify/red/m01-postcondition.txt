@@ -1,0 +1,59 @@
+FAIL
+m01-postcondition — seeded defect: this.fields = error.fields || {}; → this.fields = {};
+TAP version 13
+# Subtest: M01 retains a JSON field error and does not repeat a failed request
+not ok 1 - M01 retains a JSON field error and does not repeat a failed request
+  ---
+  duration_ms: 22.168237
+  type: 'test'
+  location: '/tmp/opencode/tmp1ypxsolv/tests/api-transport.test.mjs:52:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      Comparison {
+        code: 'VALIDATION_ERROR',
+        details: {
+          hint: 'Example'
+        },
+    +   fields: {},
+    -   fields: {
+    -     name: 'Required'
+    -   },
+        status: 400
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    status: 400
+    code: 'VALIDATION_ERROR'
+    fields:
+      name: 'Required'
+    details:
+      hint: 'Example'
+  actual:
+  error: 'Check the fields.'
+  stack: |-
+    request (file:///tmp/opencode/tmp1ypxsolv/client/src/lib/api/request.mjs:51:29)
+    async waitForActual (node:assert:615:5)
+    async strict.rejects (node:assert:738:25)
+    async TestContext.<anonymous> (file:///tmp/opencode/tmp1ypxsolv/tests/api-transport.test.mjs:61:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///tmp/opencode/tmp1ypxsolv/tests/api-transport.test.mjs:61:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75.250064

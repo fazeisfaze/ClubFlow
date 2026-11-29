@@ -1,0 +1,19 @@
+ts	id	event	commit	hash	note	result
+2026-11-29T10:26:22Z	m01-state	add	2dc4fcc	d447e1066e2dba63	A JSON success preserves an empty nested list.	unchecked
+2026-11-29T10:26:22Z	m01-state	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:23Z	m01-transition	add	2dc4fcc	d447e1066e2dba63	A FormData payload keeps its browser-managed content type and receives no token when signed out.	unchecked
+2026-11-29T10:26:23Z	m01-transition	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:23Z	m01-precondition	add	2dc4fcc	d447e1066e2dba63	An off-origin or out-of-prefix path never reaches fetch.	unchecked
+2026-11-29T10:26:23Z	m01-precondition	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:23Z	m01-postcondition	add	2dc4fcc	d447e1066e2dba63	A 400 retains structured field errors without retrying a write.	unchecked
+2026-11-29T10:26:23Z	m01-postcondition	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:24Z	m01-invariant	add	2dc4fcc	d447e1066e2dba63	An authenticated binary download preserves its response media type and bytes.	unchecked
+2026-11-29T10:26:24Z	m01-invariant	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:24Z	m01-liveness	add	2dc4fcc	d447e1066e2dba63	When fetch becomes available after an HTTP failure, an explicit retry on the same session succeeds.	unchecked
+2026-11-29T10:26:24Z	m01-liveness	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:32Z	m01-state	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:32Z	m01-transition	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:32Z	m01-precondition	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:33Z	m01-postcondition	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:33Z	m01-invariant	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:26:33Z	m01-liveness	run	2dc4fcc	d447e1066e2dba63	exit 0, 0.1 s	holds
