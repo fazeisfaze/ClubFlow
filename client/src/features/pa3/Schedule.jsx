@@ -213,7 +213,16 @@ function ScheduleBoard({ initial, setup, base, token }) {
 
   function change(url, message, body, method = 'POST') {
     action.run(async () => {
-      setSchedule(await request(url, { method, token, body }));
+      try {
+        setSchedule(await request(url, { method, token, body }));
+      } catch (error) {
+        if (!error.details?.currentSchedule) throw error;
+        setSchedule(error.details.currentSchedule);
+        setSelected(null);
+        throw new Error(
+          'Lịch đã thay đổi. Kiểm tra bản mới trước khi xác nhận lại.',
+        );
+      }
       setSelected(null);
     }, message);
   }
@@ -362,7 +371,11 @@ function ScheduleBoard({ initial, setup, base, token }) {
               <Button
                 type="button"
                 disabled={!editable}
-                onClick={() => change(`${path}/confirm`)}
+                onClick={() =>
+                  change(`${path}/confirm`, undefined, {
+                    revision: schedule.revision,
+                  })
+                }
               >
                 Xác nhận lịch
               </Button>

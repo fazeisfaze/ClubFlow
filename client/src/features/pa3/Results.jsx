@@ -15,6 +15,27 @@ function ResultRow({ row, base, token }) {
   const [result, setResult] = useState(row.result);
   const [decision, setDecision] = useState(row.result?.decision ?? '');
   const action = useAction();
+  function publish() {
+    action.run(async () => {
+      try {
+        setResult(
+          await request(`${base}/results/publish`, {
+            method: 'POST',
+            token,
+            body: { applicationId: id, expectedDecision: decision },
+          }),
+        );
+      } catch (error) {
+        const current = error.details?.currentResult;
+        if (!current) throw error;
+        setResult(current);
+        setDecision(current.decision);
+        throw new Error(
+          'Quyết định đã thay đổi. Kiểm tra lại trước khi công bố.',
+        );
+      }
+    });
+  }
 
   return (
     <article className="university-card rounded-2xl border border-slate-200 bg-white p-5">
@@ -29,7 +50,10 @@ function ResultRow({ row, base, token }) {
             <strong>Đánh giá:</strong> {row.assessment.feedback}
           </p>
           {result?.publishedAt ? (
-            <p className="font-bold">Đã công bố {id}.</p>
+            <div className="font-bold">
+              <p>Đã công bố {id}.</p>
+              <p>{result.decision === 'PASS' ? 'Đạt' : 'Không đạt'}</p>
+            </div>
           ) : (
             <>
               <form
@@ -73,17 +97,7 @@ function ResultRow({ row, base, token }) {
                       type="button"
                       variant="secondary"
                       disabled={action.busy}
-                      onClick={() =>
-                        action.run(async () =>
-                          setResult(
-                            await request(`${base}/results/publish`, {
-                              method: 'POST',
-                              token,
-                              body: { applicationId: id },
-                            }),
-                          ),
-                        )
-                      }
+                      onClick={publish}
                     >
                       Công bố {id}
                     </Button>

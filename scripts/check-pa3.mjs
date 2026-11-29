@@ -54,6 +54,18 @@ try {
   const button = (name) => page.getByRole('button', { name, exact: true });
   const heading = (name) => page.getByRole('heading', { name, exact: true });
   const open = (route) => page.goto(`${origin}/#/${route}`);
+  async function editFromOtherView(path, data) {
+    const login = await page.request.post(`${origin}/api/auth/login`, {
+      data: { email: 'exec@clubflow.test', password: 'exec-demo' },
+    });
+    assert.equal(login.status(), 200);
+    const { token } = await login.json();
+    const updated = await page.request.patch(`${origin}/api${path}`, {
+      data,
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(updated.status(), 200);
+  }
   async function signIn(handle, destination) {
     await open(`signin?returnTo=${encodeURIComponent(`/${destination}`)}`);
     await page.getByLabel('Email').fill(`${handle}@clubflow.test`);
@@ -168,6 +180,23 @@ try {
     await page
       .getByText('Đã xếp đủ lượt. Xác nhận sẽ kiểm tra lịch lần cuối.')
       .waitFor();
+    await editFromOtherView('/schedules/S01/assignments/I01', {
+      start: '09:00',
+      interviewerId: 'interviewer-mai',
+      roomId: 'room-c102',
+    });
+    await button('Xác nhận lịch').click();
+    await page
+      .getByText('Lịch đã thay đổi. Kiểm tra bản mới trước khi xác nhận lại.')
+      .waitFor();
+    assert.match(
+      await page.getByRole('row').filter({ hasText: 'A01 ·' }).innerText(),
+      /C102/,
+    );
+    await button('Sửa A01').click();
+    await page.getByLabel('Phòng', { exact: true }).selectOption('room-c101');
+    await button('Cập nhật lượt').click();
+    await button('Cập nhật lượt').waitFor({ state: 'hidden' });
     await button('Xác nhận lịch').click();
     await page.getByText('Lịch đã xác nhận.', { exact: true }).waitFor();
     await page.getByText('Xem lịch đã chốt hoặc tải bản CSV.').waitFor();
@@ -227,7 +256,11 @@ try {
       .fill('Có ví dụ phù hợp và phản hồi rõ ràng.');
     await button('Gửi đánh giá').click();
     await page.getByText('Có ví dụ phù hợp và phản hồi rõ ràng.').waitFor();
-    await page.locator('article').filter({ hasText: 'A01 ·' }).getByText('Đã đánh giá', { exact: true }).waitFor();
+    await page
+      .locator('article')
+      .filter({ hasText: 'A01 ·' })
+      .getByText('Đã đánh giá', { exact: true })
+      .waitFor();
 
     await button('Đăng xuất').click();
     await signIn('int-comms', 'pa3/interviews');
@@ -254,6 +287,14 @@ try {
       await button(`Lưu ${id}`).click();
       await button(`Công bố ${id}`).waitFor();
     }
+    await editFromOtherView('/applications/A01/result', { decision: 'FAIL' });
+    await button('Công bố A01').click();
+    await page
+      .getByText('Quyết định đã thay đổi. Kiểm tra lại trước khi công bố.')
+      .waitFor();
+    assert.equal(await page.getByLabel('Quyết định A01').inputValue(), 'FAIL');
+    await page.getByLabel('Quyết định A01').selectOption('PASS');
+    await button('Lưu A01').click();
     await button('Công bố A01').click();
     await page.getByText('Đã công bố A01.', { exact: true }).waitFor();
     await capture('pa3/results', 'Kết quả tuyển thành viên', 'results');

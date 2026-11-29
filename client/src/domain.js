@@ -103,7 +103,7 @@ export function reviewSchedule({ applications, assignments, settings, draftSetti
     const end = parseMinute(assignment.end);
     const reasons = [];
     if (matches.length > 1) reasons.push('Hồ sơ đang có nhiều hơn một lượt phỏng vấn.');
-    if (!assignment.start || !assignment.end || !interviewer || !room) reasons.push('Chưa gán đủ giờ, người phỏng vấn và phòng.');
+    if (!assignment.start || !assignment.end || !interviewer || !room) reasons.push(assignment.generationReason || 'Chưa gán đủ giờ, người phỏng vấn và phòng.');
     else {
       if (assignment.applicantId !== application.applicantId) reasons.push('Ứng viên không khớp với hồ sơ.');
       if (assignment.date !== settings.date) reasons.push('Ngày của lượt phỏng vấn không khớp với ngày đã chọn.');
@@ -148,21 +148,35 @@ export function hasDuplicateApplication(applications, applicantId, positionId) {
   return applications.some((application) => application.applicantId === applicantId && application.positionId === positionId);
 }
 
-export function generateSchedule({ applications, interviewers, rooms, date, duration, windowStart, windowEnd, closesAt }) {
+export function generateSchedule({ applications, interviewers, rooms, date, duration, windowStart, windowEnd, closesAt, slots }) {
   const configuration = validateScheduleSettings({ date, duration, windowStart, windowEnd }, closesAt);
   if (!configuration.valid) throw new Error(Object.values(configuration.errors).join(' '));
   const assignments = [];
+  const firstMinute = parseMinute(windowStart);
+  const lastStart = parseMinute(windowEnd) - Number(duration);
+  const startMinutes = slots
+    ? [...new Set(slots.map(({ start }) => parseMinute(start)))]
+      .filter((minute) => minute >= firstMinute && minute <= lastStart).sort((first, second) => first - second)
+    : Array.from({ length: Math.floor((lastStart - firstMinute) / Number(duration)) + 1 },
+      (_, index) => firstMinute + index * Number(duration));
+  const asTime = (value) => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
   applications.filter((application) => application.status === 'Shortlisted').forEach((application, index) => {
     let match = null;
-    for (let minute = parseMinute(windowStart); minute + Number(duration) <= parseMinute(windowEnd); minute += Number(duration)) {
-      const asTime = (value) => `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
+    const qualified = interviewers.filter((interviewer) => isQualified(interviewer, application));
+    let applicantAvailable = false;
+    let interviewerAvailable = false;
+    let roomAvailable = false;
+    for (const minute of startMinutes) {
       const start = asTime(minute);
       const end = asTime(minute + Number(duration));
       if (!isAvailable(application, date, start, end)) continue;
-      for (const interviewer of interviewers) {
-        if (!isQualified(interviewer, application) || !isAvailable(interviewer, date, start, end)) continue;
+      applicantAvailable = true;
+      for (const interviewer of qualified) {
+        if (!isAvailable(interviewer, date, start, end)) continue;
+        interviewerAvailable = true;
         for (const room of rooms) {
           if (!isAvailable(room, date, start, end)) continue;
+          roomAvailable = true;
           const candidate = { id: `I${String(index + 1).padStart(2, '0')}`, applicationId: application.id,
             applicantId: application.applicantId, applicant: application.applicant, position: application.position,
             interviewerId: interviewer.id, interviewer: interviewer.name, roomId: room.id, room: room.name,
@@ -173,10 +187,21 @@ export function generateSchedule({ applications, interviewers, rooms, date, dura
       }
       if (match) break;
     }
-    assignments.push(match || { id: `I${String(index + 1).padStart(2, '0')}`, applicationId: application.id,
+    if (match) {
+      assignments.push(match);
+      return;
+    }
+    let reason = 'Các lượt khả dụng đều xung đột với lịch đã xếp.';
+    if (!rooms.length) reason = 'Chưa chọn phòng phỏng vấn.';
+    else if (!startMinutes.length) reason = 'Không có khung giờ của câu lạc bộ trong khoảng đã chọn.';
+    else if (!applicantAvailable) reason = 'Ứng viên không rảnh trong các khung giờ đã chọn.';
+    else if (!qualified.length) reason = 'Chưa phân công người phỏng vấn cho vị trí này.';
+    else if (!interviewerAvailable) reason = 'Người phỏng vấn phụ trách không rảnh cùng lúc với ứng viên.';
+    else if (!roomAvailable) reason = 'Phòng đã chọn không khả dụng trong giờ rảnh chung.';
+    assignments.push({ id: `I${String(index + 1).padStart(2, '0')}`, applicationId: application.id,
       applicantId: application.applicantId, applicant: application.applicant, position: application.position,
       interviewerId: '', interviewer: '', roomId: '', room: '', date, start: '', end: '', status: 'Unassigned',
-      reason: 'Không có tổ hợp giờ rảnh chung, người phỏng vấn phù hợp và phòng khả dụng.', conflicts: [] });
+      reason, generationReason: reason, conflicts: [] });
   });
   return assignments;
 }

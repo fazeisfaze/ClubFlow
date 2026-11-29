@@ -76,6 +76,7 @@ export function scheduleDto(state, review = inspect(state)) {
     id: 'S01',
     campaignId: state.campaign.id,
     status: state.confirmed ? 'CONFIRMED' : 'DRAFT',
+    revision: state.revision,
     stale: state.stale,
     date: state.settings.date,
     windowStart: state.settings.windowStart,
@@ -116,10 +117,12 @@ export function generate(state, settings) {
     applications,
     interviewers,
     rooms,
+    slots: state.setup.slots,
     closesAt: state.campaign.closesAt,
   });
   state.settings = settings;
   state.stale = false;
+  state.revision += 1;
 }
 
 export function editAssignment(state, id, { start, interviewerId, roomId }) {
@@ -134,6 +137,7 @@ export function editAssignment(state, id, { start, interviewerId, roomId }) {
   );
   const updated = {
     ...row,
+    generationReason: undefined,
     start,
     end,
     date: state.settings.date,
@@ -146,4 +150,5 @@ export function editAssignment(state, id, { start, interviewerId, roomId }) {
     ...state.assignments.filter((assignment) => assignment.id !== id),
     updated,
   ];
+  state.revision += 1;
 }

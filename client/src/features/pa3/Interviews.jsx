@@ -16,7 +16,7 @@ import {
   useResource,
 } from './shared.jsx';
 
-function InterviewDetail({ data, token, path }) {
+function InterviewDetail({ data, token, path, onAssessed }) {
   const [assessment, setAssessment] = useState(data.assessment);
   const action = useAction();
   const download = useAction();
@@ -35,6 +35,7 @@ function InterviewDetail({ data, token, path }) {
           body: { feedback },
         }),
       );
+      onAssessed();
     }, 'Đã gửi đánh giá.');
   }
   return (
@@ -96,7 +97,7 @@ function InterviewDetail({ data, token, path }) {
   );
 }
 
-function Detail({ id, token }) {
+function Detail({ id, token, onAssessed }) {
   const path = `/api/interviews/${resourceId(id)}`;
   const resource = useResource(path, token);
   return (
@@ -105,7 +106,13 @@ function Detail({ id, token }) {
       missing="Không tìm thấy buổi phỏng vấn được giao."
     >
       {(data) => (
-        <InterviewDetail key={data.id} data={data} path={path} token={token} />
+        <InterviewDetail
+          key={data.id}
+          data={data}
+          path={path}
+          token={token}
+          onAssessed={onAssessed}
+        />
       )}
     </Resource>
   );
@@ -154,7 +161,7 @@ export default function Interviews({ token, detail }) {
           </Resource>
         </div>
       </Card>
-      {detail && <Detail id={detail} token={token} />}
+      {detail && <Detail id={detail} token={token} onAssessed={list.retry} />}
     </div>
   );
 }
