@@ -1,0 +1,21 @@
+frontend:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/**'
+          - 'assets/**'
+          - 'tests/**'
+          - 'scripts/browser-check.mjs'
+          - 'index.html'
+          - 'dist/**'
+          - 'package*.json'
+          - 'vite.config.js'
+backend:
+  - changed-files:
+      - any-glob-to-any-file: 'server/**'
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', 'checks/**']
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          ['.github/**', 'eslint.config.js', '.prettierrc.json']

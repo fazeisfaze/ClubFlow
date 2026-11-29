@@ -1,0 +1,31 @@
+name: Pull request policy
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  metadata:
+    name: Branch and PR title
+    runs-on: ubuntu-latest
+    env:
+      HEAD_REF: ${{ github.head_ref }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+    steps:
+      - name: Validate branch and conventional title
+        shell: bash
+        run: |
+          types='feat|fix|docs|refactor|test|chore|ci|build'
+          branch="^(${types})/[a-z0-9][a-z0-9._-]*$"
+          title="^(${types})(\([a-zA-Z0-9._/-]+\))?!?: [^[:space:]].*$"
+          if [[ ! "$HEAD_REF" =~ $branch ]]; then
+            echo '::error::Use a branch named <type>/<short-description>.'
+            exit 1
+          fi
+          if [[ ! "$PR_TITLE" =~ $title ]]; then
+            echo '::error::Use a Conventional Commits title, for example ci: verify ClubFlow.'
+            exit 1
+          fi

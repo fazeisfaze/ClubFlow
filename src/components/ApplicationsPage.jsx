@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { decideApplication } from '../domain.js';
-import { Button, ButtonLink, Card, Field, inputClass, Notice, PageHeading, Status, StatusMessage, downloadCsv, formatDate } from './Shared.jsx';
+import { Button, ButtonLink, Field, inputClass, Notice, PageHeading, Status, StatusMessage, downloadCsv, formatDate } from './Shared.jsx';
 
 const pageSize = 5;
 
