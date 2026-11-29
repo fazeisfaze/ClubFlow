@@ -15,3 +15,7 @@
   768, and 1280 px, validate rendered HTML, and update `checks/`, `screenshots/`, and `AI-LOG.md`
   with actual results.
 - Keep all submission-facing documents in English; Vietnamese is allowed in the UI.
+- For PA3, keep the production build in `client/dist/`. Use the committed endpoints in
+  `docs/api/`, relative `/api` requests and the local mock for business data. Document an
+  interface change before updating the mock and its consumers; do not invent responses for
+  missing Member A endpoints.
