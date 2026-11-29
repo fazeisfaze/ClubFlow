@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Button, Card, Notice, formatDate } from '../../components/Shared.jsx';
 import { request } from '../../lib/api/request.mjs';
 import {
@@ -30,6 +30,10 @@ function conflictText({ kind, otherApplicationId }) {
 
 function Editor({ row, setup, onSave, action }) {
   const fields = action.error?.fields;
+  const start = useRef(null);
+  useEffect(() => {
+    start.current?.focus();
+  }, []);
   return (
     <Card title={`Chỉnh lượt ${row.applicationId}`}>
       <form
@@ -41,6 +45,7 @@ function Editor({ row, setup, onSave, action }) {
       >
         <div className="grid gap-3 sm:grid-cols-3">
           <Input
+            ref={start}
             id="edit-start"
             name="start"
             label="Giờ bắt đầu"
@@ -134,7 +139,9 @@ function Timetable({
                 <span className="block">
                   {row.applicationId} · {row.applicant}
                 </span>
-                <span className="font-normal">{row.position}</span>
+                <span className="block break-normal font-normal">
+                  {row.position}
+                </span>
                 {editable && (
                   <Button
                     className="mt-2 px-2"
@@ -226,7 +233,12 @@ function ScheduleBoard({ initial, setup, base, token }) {
 
   return (
     <div className="space-y-4">
-      {locked && <Notice>Lịch đã xác nhận.</Notice>}
+      {locked && (
+        <Notice>
+          <p className="font-semibold">Lịch đã xác nhận.</p>
+          <p>Xem lịch đã chốt hoặc tải bản CSV.</p>
+        </Notice>
+      )}
       {schedule?.stale && (
         <Notice tone="amber">
           Thiết lập đã đổi. Tạo lại bản nháp trước khi chỉnh sửa hoặc xác nhận.
@@ -251,6 +263,12 @@ function ScheduleBoard({ initial, setup, base, token }) {
           </Button>
         </section>
       )}
+      {!locked &&
+        !schedule?.stale &&
+        rows.length > 0 &&
+        rows.every((item) => item.status === 'PROPOSED') && (
+          <Notice>Đã xếp đủ lượt. Xác nhận sẽ kiểm tra lịch lần cuối.</Notice>
+        )}
       {!locked && (
         <Card
           title="Tạo lịch từ hồ sơ Shortlisted"

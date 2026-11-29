@@ -146,7 +146,10 @@ try {
       ['A04', '10:00', 'room-c102'],
     ]) {
       await button(`Sửa ${id}`).click();
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'edit-start');
+      assert.equal(
+        await page.evaluate(() => document.activeElement.id),
+        'edit-start',
+      );
       await page.getByLabel('Giờ bắt đầu').fill(start);
       await page.getByLabel('Người phỏng vấn').selectOption('interviewer-bao');
       await page.getByLabel('Phòng', { exact: true }).selectOption(room);
@@ -155,7 +158,9 @@ try {
     }
     await button('Lưu bản nháp').click();
     await page.getByText('Đã lưu bản nháp.').waitFor();
-    await page.getByText('Đã xếp đủ lượt. Xác nhận sẽ kiểm tra lịch lần cuối.').waitFor();
+    await page
+      .getByText('Đã xếp đủ lượt. Xác nhận sẽ kiểm tra lịch lần cuối.')
+      .waitFor();
     await button('Xác nhận lịch').click();
     await page.getByText('Lịch đã xác nhận.', { exact: true }).waitFor();
     await page.getByText('Xem lịch đã chốt hoặc tải bản CSV.').waitFor();

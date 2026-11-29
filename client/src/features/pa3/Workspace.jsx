@@ -38,7 +38,6 @@ const routes = {
   schedule: {
     title: 'Lịch phỏng vấn PA3',
     label: 'Xếp lịch',
-    description: 'Kiểm tra từng hồ sơ và xử lý xung đột trước khi xác nhận.',
     role: 'executive',
     page: Schedule,
     campaign: true,
