@@ -161,3 +161,10 @@ The assistant ran `npm test`, `npm run build`, browser checks at 360/768/1280 px
 - Rejected: the first PA3 schedule table placed status and row actions offscreen on phones. Combined the table columns so the confirmed view shows the application, time, room and state at 360 px. Earlier Superdesign import for C4 failed with HTTP 502; local drafts informed C4, C10 and C11.
 - Checked: 35 tests, 22 HTTP example pairs, actual mock `normal`, `slow`, `empty` and `error` with recovery in the same browser session, and separate generation with an inverted-window error. The final built walkthrough repaired A02/A04, confirmed and exported, assessed A01/A02, published only A01 and tested another Applicant's access. Six primary PA3 views at 360/768/1280 and the nine legacy route/width combinations passed the browser checks; Nu reported no errors for the captured HTML. See `checks/pa3-member-b.md`.
 - Pending: Member A's submission/dashboard, campaign/screening write locks and shared auth/router integration. No additional branch was pushed, and no new PR was opened for this local pass.
+
+### 2026-11-29 — PA3 100x visual review
+
+- Tool: 100x, an independent Astra visual reviewer and Chromium. Three passes compared 360/768/1280 px captures and reran the local workflow.
+- Changed: prioritized existing conflicts over regeneration (`09dc022`), focused the edit form and explained the confirmed state (`dc00b6e`), and widened the phone conflict text (`e303254`).
+- Rejected: the initial 100x screenshot run used an unsupported Playwright `fill` argument and exposed a legacy 320 px minimum at the 280 px viewport. Corrected the screenshot step format and removed the fixed minimum width.
+- Checked: the missing conflict shortcut, missing editor focus and four-line conflict text each failed before their fixes. The built walkthrough and rendered HTML passed after the fixes.
