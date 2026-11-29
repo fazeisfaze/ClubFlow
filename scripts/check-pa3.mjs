@@ -227,6 +227,7 @@ try {
       .fill('Có ví dụ phù hợp và phản hồi rõ ràng.');
     await button('Gửi đánh giá').click();
     await page.getByText('Có ví dụ phù hợp và phản hồi rõ ràng.').waitFor();
+    await page.locator('article').filter({ hasText: 'A01 ·' }).getByText('Đã đánh giá', { exact: true }).waitFor();
 
     await button('Đăng xuất').click();
     await signIn('int-comms', 'pa3/interviews');

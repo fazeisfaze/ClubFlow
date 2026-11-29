@@ -189,7 +189,7 @@ test(
       const schedule = '/campaigns/recruitment-2026/schedule';
       const results = '/campaigns/recruitment-2026/results/publish';
       const assessment = { feedback: 'Nội dung đánh giá mẫu.' };
-      const blocked = await call(exec, 'POST', `${schedule}/confirm`);
+      const blocked = await call(exec, 'POST', `${schedule}/confirm`, { revision: 1 });
       assert.equal(blocked.status, 409);
       assert.deepEqual(
         (await blocked.json()).error.details.blockers.map(
@@ -216,10 +216,17 @@ test(
           200,
         );
       }
-      assert.equal(
-        (await call(exec, 'POST', `${schedule}/confirm`)).status,
-        200,
-      );
+      const { revision } = await (await call(exec, 'GET', schedule)).json();
+      const changed = await call(exec, 'PATCH', '/schedules/S01/assignments/I01', {
+        start: '09:00', roomId: 'room-c102', interviewerId: 'interviewer-mai',
+      });
+      assert.equal(changed.status, 200);
+      const stale = await call(exec, 'POST', `${schedule}/confirm`, { revision });
+      assert.equal(stale.status, 409, 'an unseen room edit must not be confirmed');
+      const { currentSchedule } = (await stale.json()).error.details;
+      assert.equal(currentSchedule.status, 'DRAFT');
+      assert.equal(currentSchedule.assignments.find((row) => row.applicationId === 'A01').roomId, 'room-c102');
+      assert.equal((await call(exec, 'POST', `${schedule}/confirm`, { revision: currentSchedule.revision })).status, 200);
       assert.equal((await call(exec, 'POST', `${schedule}/save`)).status, 409);
       assert.equal(
         (await call(comms, 'GET', '/applications/A01/cv')).status,
@@ -272,14 +279,17 @@ test(
         await (await call(studentA, 'GET', '/applications/A01/result')).json(),
         { result: null },
       );
-      assert.equal(
-        (await call(exec, 'POST', results, { applicationId: 'A01' })).status,
-        200,
-      );
-      assert.equal(
-        (await call(exec, 'POST', results, { applicationId: 'A01' })).status,
-        200,
-      );
+      await call(exec, 'PATCH', '/applications/A01/result', { decision: 'FAIL' });
+      const publish = { applicationId: 'A01', expectedDecision: 'PASS' };
+      const outdated = await call(exec, 'POST', results, publish);
+      assert.equal(outdated.status, 409, 'a decision other than the reviewed one must not be published');
+      assert.deepEqual((await outdated.json()).error.details.currentResult, {
+        applicationId: 'A01', decision: 'FAIL', publishedAt: null,
+      });
+      assert.deepEqual(await (await call(studentA, 'GET', '/notifications')).json(), { notifications: [] });
+      assert.equal((await call(exec, 'PATCH', '/applications/A01/result', { decision: 'PASS' })).status, 200);
+      assert.equal((await call(exec, 'POST', results, publish)).status, 200);
+      assert.equal((await call(exec, 'POST', results, publish)).status, 200);
       assert.equal(
         (await call(studentB, 'GET', '/applications/A01/result')).status,
         404,
@@ -304,3 +314,29 @@ test(
       );
     }),
 );
+
+test('PA3 generates from offset club slots and explains missing selected rooms', { timeout: 10000 }, () =>
+  withMock('normal', async (send) => {
+    const token = await login(send, 'exec');
+    const base = '/api/campaigns/recruitment-2026';
+    const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+    const { setup } = await (await send(`${base}/interview-setup`, { headers })).json();
+    setup.slots = [{ id: 'offset', start: '09:10', end: '09:30' }];
+    setup.interviewers = setup.interviewers.map((item) => ({ ...item, slotIds: ['offset'] }));
+    const save = () => send(`${base}/interview-setup`, { method: 'PUT', headers, body: JSON.stringify(setup) });
+    async function a01() {
+      const response = await send(`${base}/schedule/generate`, {
+        method: 'POST', headers,
+        body: JSON.stringify({ date: setup.date, durationMinutes: 20, windowStart: '09:00', windowEnd: '11:00' }),
+      });
+      assert.equal(response.status, 200);
+      return (await response.json()).assignments.find((row) => row.applicationId === 'A01');
+    }
+    assert.equal((await save()).status, 200);
+    assert.equal((await a01()).start, '09:10');
+    setup.selectedRoomIds = [];
+    assert.equal((await save()).status, 200);
+    const unassigned = await a01();
+    assert.equal(unassigned.status, 'UNASSIGNED');
+    assert.equal(unassigned.reason, 'Chưa chọn phòng phỏng vấn.');
+  }));
