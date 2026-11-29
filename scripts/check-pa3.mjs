@@ -113,6 +113,7 @@ try {
       0,
     );
   } else {
+    await mkdir('.cache/browser-check', { recursive: true });
     await open('pa3/schedule');
     await heading('Đăng nhập').waitFor();
     await signIn('exec', 'pa3/setup');
@@ -125,14 +126,21 @@ try {
     await page.getByText('Trùng ứng viên: A02', { exact: true }).waitFor();
     await page.setViewportSize({ width: 360, height: 800 });
     const review = button('Xem xung đột A01 / A02');
-    assert.ok((await review.boundingBox())?.y < 800, 'Conflict shortcut must appear on the first phone screen');
+    assert.ok(
+      (await review.boundingBox())?.y < 800,
+      'Conflict shortcut must appear on the first phone screen',
+    );
     await review.click();
-    assert.match(await page.evaluate(() => document.activeElement.textContent), /A01/);
+    assert.match(
+      await page.evaluate(() => document.activeElement.textContent),
+      /A01/,
+    );
     await page.setViewportSize({ width: 1280, height: 900 });
     await button('Xác nhận lịch').click();
     await page
       .getByText('A01 · Trùng ứng viên: A02', { exact: true })
       .waitFor();
+    await capture(null, 'Lịch phỏng vấn PA3', 'schedule-blocked');
     for (const [id, start, room] of [
       ['A02', '09:20', 'room-c101'],
       ['A04', '10:00', 'room-c102'],
@@ -149,7 +157,14 @@ try {
     await button('Xác nhận lịch').click();
     await page.getByText('Lịch đã xác nhận.', { exact: true }).waitFor();
     assert.equal(await button('Sửa A02').count(), 0);
-    assert.equal(await page.getByRole('columnheader', { name: 'Trạng thái' }).count(), 0);
+    assert.equal(
+      await page.getByRole('columnheader', { name: 'Trạng thái' }).count(),
+      0,
+    );
+    assert.match(
+      await page.getByRole('row').filter({ hasText: 'A02 ·' }).innerText(),
+      /09:20–09:40/,
+    );
     const downloaded = page.waitForEvent('download');
     await button('Tải CSV').click();
     assert.equal(
@@ -157,9 +172,8 @@ try {
       'clubflow-schedule.csv',
     );
 
-    await mkdir('.cache/browser-check', { recursive: true });
     async function capture(route, title, key) {
-      await open(route);
+      if (route) await open(route);
       await heading(title).waitFor();
       await page
         .locator('main article, main table, main form')

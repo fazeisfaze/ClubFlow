@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Button, Card, Notice, formatDate } from '../../components/Shared.jsx';
 import { request } from '../../lib/api/request.mjs';
 import {
@@ -23,6 +23,10 @@ const resources = {
   room: 'phòng',
   interviewer: 'người phỏng vấn',
 };
+
+function conflictText({ kind, otherApplicationId }) {
+  return `Trùng ${resources[kind]}: ${otherApplicationId}`;
+}
 
 function Editor({ row, setup, onSave, action }) {
   const fields = action.error?.fields;
@@ -90,7 +94,14 @@ function Editor({ row, setup, onSave, action }) {
   );
 }
 
-function Timetable({ rows, editable, onEdit }) {
+function Timetable({
+  rows,
+  locked,
+  editable,
+  onEdit,
+  conflictTarget,
+  firstConflictId,
+}) {
   if (rows.length === 0) return <p className="p-5">Chưa có lượt phỏng vấn.</p>;
   return (
     <div
@@ -102,16 +113,23 @@ function Timetable({ rows, editable, onEdit }) {
       <table className="w-full text-left">
         <thead className="bg-teal-50 text-teal-900">
           <tr>
-            {['Hồ sơ', 'Giờ và phòng', 'Trạng thái'].map((label) => (
-              <th key={label} scope="col" className="p-2 sm:p-3">
-                {label}
-              </th>
-            ))}
+            {['Hồ sơ', 'Giờ và phòng', ...(!locked ? ['Trạng thái'] : [])].map(
+              (label) => (
+                <th key={label} scope="col" className="p-2 sm:p-3">
+                  {label}
+                </th>
+              ),
+            )}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-b border-slate-200 align-top">
+            <tr
+              key={row.id}
+              className="border-b border-slate-200 align-top"
+              ref={row.id === firstConflictId ? conflictTarget : undefined}
+              tabIndex={row.id === firstConflictId ? -1 : undefined}
+            >
               <th scope="row" className="p-2 sm:p-3">
                 <span className="block">
                   {row.applicationId} · {row.applicant}
@@ -137,24 +155,26 @@ function Timetable({ rows, editable, onEdit }) {
                   <span className="block">{row.interviewer}</span>
                 )}
               </td>
-              <td className="p-2 sm:p-3">
-                <span
-                  className={`font-bold ${row.status === 'CONFLICT' ? 'text-red-700' : 'text-teal-800'}`}
-                >
-                  {statuses[row.status]}
-                </span>
-                {row.conflicts.length > 0 ? (
-                  <ul className="text-red-700">
-                    {row.conflicts.map(({ kind, otherApplicationId }) => (
-                      <li key={`${kind}:${otherApplicationId}`}>
-                        Trùng {resources[kind]}: {otherApplicationId}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  row.reason && <p>{row.reason}</p>
-                )}
-              </td>
+              {!locked && (
+                <td className="p-2 sm:p-3">
+                  <span
+                    className={`font-bold ${row.status === 'CONFLICT' ? 'text-red-700' : 'text-teal-800'}`}
+                  >
+                    {statuses[row.status]}
+                  </span>
+                  {row.conflicts.length > 0 ? (
+                    <ul className="text-red-700">
+                      {row.conflicts.map(({ kind, otherApplicationId }) => (
+                        <li key={`${kind}:${otherApplicationId}`}>
+                          {conflictText({ kind, otherApplicationId })}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    row.reason && <p>{row.reason}</p>
+                  )}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
@@ -169,10 +189,21 @@ function ScheduleBoard({ initial, setup, base, token }) {
   const action = useAction();
   const fields = action.error?.fields;
   const rows = schedule?.assignments ?? [];
+  const conflictTarget = useRef(null);
+  const conflicting = rows.filter((item) => item.status === 'CONFLICT');
+  const blockers = action.error?.details?.blockers ?? [];
   const locked = schedule?.status === 'CONFIRMED' || setup.locked;
   const editable = !locked && !schedule?.stale && !action.busy;
   const row = rows.find((item) => item.id === selected);
   const path = `${base}/schedule`;
+
+  function describeBlocker(applicationId, reason) {
+    const blocked = rows.find((item) => item.applicationId === applicationId);
+    if (blocked?.conflicts.length)
+      return blocked.conflicts.map(conflictText).join(' · ');
+    if (blocked && !blocked.start) return 'Chưa xếp lịch phỏng vấn.';
+    return reason;
+  }
 
   function change(url, message, body, method = 'POST') {
     action.run(async () => {
@@ -200,6 +231,25 @@ function ScheduleBoard({ initial, setup, base, token }) {
         <Notice tone="amber">
           Thiết lập đã đổi. Tạo lại bản nháp trước khi chỉnh sửa hoặc xác nhận.
         </Notice>
+      )}
+      {!locked && !schedule?.stale && conflicting.length > 0 && (
+        <section
+          aria-label="Xung đột cần sửa"
+          className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"
+        >
+          <p className="font-semibold">
+            Sửa các lượt trùng trước khi xác nhận lịch.
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            className="mt-2 text-left"
+            onClick={() => conflictTarget.current?.focus()}
+          >
+            Xem xung đột{' '}
+            {conflicting.map(({ applicationId }) => applicationId).join(' / ')}
+          </Button>
+        </section>
       )}
       {!locked && (
         <Card
@@ -257,8 +307,11 @@ function ScheduleBoard({ initial, setup, base, token }) {
       <Card title="Lịch theo hồ sơ">
         <Timetable
           rows={rows}
+          locked={locked}
           editable={!locked && !schedule?.stale}
           onEdit={setSelected}
+          conflictTarget={conflictTarget}
+          firstConflictId={conflicting[0]?.id}
         />
       </Card>
       {row && !locked && (
@@ -315,18 +368,23 @@ function ScheduleBoard({ initial, setup, base, token }) {
           </Button>
         </div>
       )}
-      <ActionMessage action={action} />
-      {action.error?.details?.blockers?.length > 0 && (
-        <ul className="list-disc space-y-1 pl-5 text-red-700">
-          {action.error.details.blockers.map(
-            ({ applicationId, reason }, index) => (
+      {blockers.length === 0 ? (
+        <ActionMessage action={action} />
+      ) : (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-white p-4 text-red-700"
+        >
+          <p className="font-bold">Chưa thể xác nhận lịch.</p>
+          <ul className="list-disc space-y-1 pl-5">
+            {blockers.map(({ applicationId, reason }, index) => (
               <li key={index}>
                 {applicationId && `${applicationId} · `}
-                {reason}
+                {describeBlocker(applicationId, reason)}
               </li>
-            ),
-          )}
-        </ul>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );
