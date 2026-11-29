@@ -2,21 +2,23 @@
 
 The browser checks use Chromium, the Vite production preview serving `client/dist/`, and the actual Node mock. The PA3 browser scripts block requests to other origins. Previous PA2 verification records are separate.
 
-| Spec | Evidence |
-|---|---|
-| M01 — transport | `tests/api-transport.test.mjs`: relative URLs, Bearer auth, JSON, multipart, errors, downloads and retry. |
-| M06 — public campaign | `scripts/check-public-campaign.mjs`: public projection, position in Apply destination, loading, empty and Retry. The submission screen is a pending handoff. |
-| M07 — interviewer assignment | `PA3_CHECK=generate node scripts/check-pa3.mjs`: a changed position mapping persists through reload. |
-| M08 — availability | Normal browser run saves the fixture's configured date, duration and slots. The generation run checks that changed setup makes the draft stale. |
-| M09 — room selection | Generation run removes C102, reloads the setup, and checks the new draft does not use C102. Empty mode shows the room catalogue empty state. |
-| M16 — generation | Generation run verifies rejection of an inverted window with the input preserved, then exactly five shortlisted rows and no A06. |
-| M17 — conflict validation | Normal run shows the A01/A02 applicant overlap. HTTP replay checks the initial A01/A02/A04 blockers; root domain tests cover resource conflicts. |
-| M18 — draft editing | Normal run repairs A02/A04, saves the returned draft and downloads its CSV after confirmation. |
-| M19 — confirmation | Normal and HTTP runs block the invalid draft, confirm the repair and hide schedule edit controls on reload; the mock test rejects further draft saves. A's campaign/screening lock and Applicant schedule integration remain pending. |
-| M20 — assigned interviews | Normal run opens only assigned interviews and downloads A01's PDF. Another interviewer gets the not-found view for A01. |
-| M21 — assessment | Normal run submits A01 and A02 independently. HTTP tests reject repeat and wrong-interviewer submissions. |
-| M22 — results | Normal run records separate decisions, publishes A01, and verifies A02 is still unpublished. Applicant interview times on A's dashboard remain pending. |
-| M23 — notifications | Normal run follows the A01 notice and verifies Student B cannot access it. HTTP tests verify repeat publication does not duplicate notices. |
+The acceptance numbers below match the [Specify module index](../specs/PA3-member-B.md). The shared browser sequence first appeared at `13f68a2` and ran end to end at `9c6a7d6`; that pair is shared evidence and does not establish a separate failing run for every scenario. The mock contract replay was added in `687f965` before implementation in `d413e17`. Formal Member A review is still pending; the merged contract and transport PRs and the independent code review are separate records.
+
+| Module | Acceptance evidence and limits | Implementation history |
+|---|---|---|
+| M01 — transport | 1: relative URL, Bearer token and nested API data in `tests/api-transport.test.mjs`. 2: structured 400 without write retry; same-session restart and Retry in the PA3 error-mode browser check. | `2dc4fcc` RED; `a238b52` GREEN |
+| M06 — public campaign | 1: public API projection and position preserved in Apply URL. 2: loading, Retry and empty positions in `scripts/check-public-campaign.mjs`; draft-only mode and application submission are not exercised there. | `816afc0` RED; `382aa9a` GREEN |
+| M07 — interviewer assignment | 1: the generation browser check verifies Thu Linh's edited position mapping after reload. 2: mock validates unknown IDs; a specific UI regression for that error is not recorded. | `64bd7ba`, shared browser sequence |
+| M08 — availability | 1: saved fixture date, duration and slots, and HTTP offset-slot generation. 2: stale draft after setup change, and inverted generation window with the input retained. Applicant availability selection and the specific 25-minute setup form case remain unverified. | `64bd7ba`; `f3dbb3e` RED and `d91d9e0` GREEN for offset slots |
+| M09 — room selection | 1: generation browser check unselects C102, reloads and generates without it. 2: empty catalogue in the empty-mode check; no selected room produces `UNASSIGNED` with a room-specific reason in `tests/pa3-mock.test.mjs`. | `64bd7ba`; `d91d9e0` covers the missing-room reason |
+| M16 — generation | 1: five shortlisted rows, no A06, and A01 begins at configured 09:10 in the offset-slot HTTP test. 2: explicit missing-room reason in that test and inverted-window rejection in the generation browser check. Other no-availability scenarios are covered at domain level in `tests/clubflow.test.mjs`. | `bb0ab6a`; `f3dbb3e` RED, `d91d9e0` GREEN |
+| M17 — conflict validation | 1: A01/A02 counterpart IDs and the initial blockers in normal browser/HTTP replay; domain tests exercise applicant, interviewer and room conflicts. 2: adjacency and qualification checked at domain level. | `bb0ab6a`; UI regressions `c40a72a` → `dc00b6e` |
+| M18 — draft editing | 1: normal browser check repairs A02/A04, saves, confirms and downloads CSV; HTTP replay checks returned rows. 2: resource overlap checked at domain level; draft CSV content and failed-save retention are not asserted separately in the browser. | `bb0ab6a`, shared browser sequence |
+| M19 — confirmation | 1: normal/HTTP flows confirm the repair, revisit the read-only schedule, reject subsequent writes and reject a simultaneous room change with the updated draft. 2: replay names A01/A02/A04; domain tests cover closed, reviewed and stale gates. Applicant interview times and locks on A's mutations remain pending. | `bb0ab6a`; `f3dbb3e` RED, `d91d9e0` GREEN |
+| M20 — assigned interviews | 1: normal browser opens both interviewers' assigned lists and downloads A01's PDF. 2: browser denies the unrelated interview; HTTP denies the unrelated CV and the CV before confirmation. | `d2fbc67`, shared browser sequence |
+| M21 — assessment | 1: browser submits A01 and A02 independently, updates the list badge and reads feedback as Executive. 2: HTTP rejects repeat and wrong-interviewer submission; the browser sequence does not exercise the future-date case. | `d2fbc67`; `f3dbb3e` RED, `d91d9e0` GREEN for list refresh |
+| M22 — results | 1: browser saves separate decisions, refreshes an outdated decision and publishes only A01. 2: HTTP refuses stale publication without creating a notice, and the browser/HTTP checks keep A02's decision private. Interview times on Member A's dashboard remain pending. | `934d9d6`; `f3dbb3e` RED, `d91d9e0` GREEN |
+| M23 — notifications | 1–3: normal browser links the notice to A01, omits A02 and isolates Student B; HTTP repeats publication and checks there is still only one notice. | `934d9d6`, shared browser sequence |
 
 ## Reproduce
 
@@ -28,4 +30,4 @@ Three independent visual passes identified hard-to-find conflict actions, biling
 
 The signed `100x shots` run covered 15 viewports, from 280 px to 3440 px, with three schedule states per viewport. It reported zero broken or weak items across 3,780 inspected elements. See `.100x/shots/final/matrix.md`. This supplemental matrix covers sign-in and the seeded conflict workflow; the broader six-screen evidence is the Playwright matrix above.
 
-The property ledger has 26 passing sampled checks, with seeded-failure output in `verify/red/`. The coverage check separately identifies byte-identical PA2 relocations and browser verification scripts; those files are not claimed as new runtime properties.
+The updated build passed 36 Node tests (including replay of 22 HTTP examples), lint, format checks, the nine PA2 route/width combinations, C1 and all PA3 browser modes. Nu HTML Checker reported no errors in the generated captures. The [property ledger](../verify/ledger.tsv) records 27 passing sampled checks, with failure output under `verify/red/`, including the newly tested offset slot. Waivers identify the remaining byte-identical PA2 relocations, static fixture data and test scripts.

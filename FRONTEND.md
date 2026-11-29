@@ -41,7 +41,13 @@ The paths in the last column are relative to `/api`. Executive pages also read t
 | `/#/pa3/notifications` | C11 · Applicant | `GET /notifications`, `GET /campaigns/published`. Before publication, the list explains that there are no notices. |
 | `/#/pa3/result/A01` | C11 · Owning applicant | `GET /applications/A01/result`. Shows the published result or a pending message. |
 
-The three original PA2 hash routes remain available as legacy prototype screens. They use PA2 state and are separate from the PA3 mock-backed workflow. The PA3 sign-in is an integration seam until Member A wires the shared auth/router. The Apply destination preserves campaign and position but has no submission form yet. Applicant interview times on the application dashboard, campaign/screening writes and locks through those writes still depend on Member A's endpoints. No production auth, persistence or CV upload is provided.
+The three original PA2 hash routes remain available as legacy prototype screens. They use PA2 state and are separate from the PA3 mock-backed workflow.
+
+## Product owner decisions
+
+- The [approved C1 Superdesign draft](https://p.superdesign.dev/draft/9e56b581-8df6-4364-ae12-e2b4ac1244ee) set the public campaign layout. C4, C10 and C11 used local Superdesign mockups; the attempted C4 import returned HTTP 502.
+- The owner approved the [Member B contract baseline](https://github.com/fazeisfaze/ClubFlow/pull/4), asked that Member A adapt to it after delivery and requested local-only changes. The latter two instructions are recorded in the [PA3 brief](brief.md).
+- No course product-owner decision post is cited for the remaining acceptance details; those follow the project brief and the documented contract.
 
 ## Libraries
 
@@ -52,5 +58,10 @@ The three original PA2 hash routes remain available as legacy prototype screens.
 ## Review and demo
 
 - [API contract](docs/api/README.md), [Specify delivery index](specs/PA3-member-B.md), [browser/HTTP evidence](checks/pa3-member-b.md).
-- [Approved C1 Superdesign draft](https://p.superdesign.dev/draft/9e56b581-8df6-4364-ae12-e2b4ac1244ee). C4, C10 and C11 used local Superdesign mockups; the attempted C4 import returned HTTP 502 before the work was switched to local-only. No additional canvas approval is recorded.
 - From a fresh mock, attempt to confirm the seeded draft. Move A02 to 09:20 with Quốc Bảo/C101 and assign A04 to 10:00 with Quốc Bảo/C102. Save and confirm. Sign in as the assigned interviewers and assess A01 and A02. As Executive, record PASS for A01 and FAIL for A02; publish only A01. Student A sees the A01 notice and result; A02 still says its result has not been published. Student B cannot access A01.
+- If another Executive changes the displayed timetable or decision, the mock rejects the stale confirmation or publication. The screen shows the updated value for review before retrying.
+
+## Not done
+
+- Member A integration: shared React Router and auth context, C3 campaign writes, C5 application submission, C6 applicant dashboard and interview times, C7 screening writes, and enforcing the confirmed lock on those writes.
+- The Apply destination preserves the campaign and position. Production authentication, persistence and CV upload are outside this local mock delivery.

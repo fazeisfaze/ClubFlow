@@ -168,3 +168,11 @@ The assistant ran `npm test`, `npm run build`, browser checks at 360/768/1280 px
 - Changed: prioritized existing conflicts over regeneration (`09dc022`), focused the edit form and explained the confirmed state (`dc00b6e`), and widened the phone conflict text (`e303254`).
 - Rejected: the initial 100x screenshot run used an unsupported Playwright `fill` argument and exposed a legacy 320 px minimum at the 280 px viewport. Corrected the screenshot step format and removed the fixed minimum width.
 - Checked: the missing conflict shortcut, missing editor focus and four-line conflict text each failed before their fixes. The built walkthrough and rendered HTML passed after the fixes.
+
+### 2026-11-29 — Continue the local 100x review
+
+- **Tool:** OpenCode, 100x independent review and Playwright.
+- **Request:** Continue the existing local-only Member B run.
+- **Changed:** Review found that a second Executive could alter an otherwise confirmable timetable or replace PASS with FAIL before publication. The scoped mock regression reproduced both cases. Documented the preconditions at `5dbd70e`, captured the regressions at `f3dbb3e`, and fixed and rechecked them in `d91d9e0`.
+- **Kept:** Only A01 is published in the acceptance run. The same fix verifies offset club slots, explains missing rooms and updates the assessed badge after submission.
+- **Rejected:** Treating a successful single-session walkthrough as sufficient evidence for confirmation or publication. The normal browser script now checks both stale-view refusals and replaces the displayed values before retry.
