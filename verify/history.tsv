@@ -102,3 +102,105 @@ ts	id	event	commit	hash	note	result
 2026-11-29T10:48:52Z	m06-postcondition	sync	382aa9a	0d50e1146f5d8f50	PA3 migration relocated the identical route and scheduling domain; browser and HTTP replay reran successfully.	holds
 2026-11-29T10:48:52Z	m06-invariant	sync	382aa9a	0d50e1146f5d8f50	PA3 migration relocated the identical route and scheduling domain; browser and HTTP replay reran successfully.	holds
 2026-11-29T10:48:52Z	m06-liveness	sync	382aa9a	0d50e1146f5d8f50	PA3 migration relocated the identical route and scheduling domain; browser and HTTP replay reran successfully.	holds
+2026-11-29T10:55:50Z	pa3-ui-state	add	13f68a2	66c5c2476db26d58	A saved selection survives reload.	unchecked
+2026-11-29T10:55:50Z	pa3-ui-transition	add	13f68a2	38775dbb9e71b473	Successful writes replace the displayed schedule.	unchecked
+2026-11-29T10:55:50Z	pa3-ui-precondition	add	13f68a2	da1a71373e8fd225	Protected direct entry requires sign-in.	unchecked
+2026-11-29T10:55:50Z	pa3-ui-postcondition	add	13f68a2	b70686e1b07e519a	Publishing an application uses the selected application ID.	unchecked
+2026-11-29T10:55:50Z	pa3-ui-invariant	add	13f68a2	da1a71373e8fd225	The workspace denies routes restricted to another role.	unchecked
+2026-11-29T10:55:50Z	pa3-ui-liveness	add	13f68a2	577dd45b92143752	Retry recovers in the same session after restarting the mock in normal mode.	unchecked
+2026-11-29T10:55:50Z	pa3-ui-system	add	13f68a2	0abba294f06ee0c2	A notice links to the correct application and unpublished results stay hidden.	unchecked
+2026-11-29T10:57:10Z	m01-state	run	13f68a2	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:57:10Z	m01-transition	run	13f68a2	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:57:10Z	m01-precondition	run	13f68a2	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:57:11Z	m01-postcondition	run	13f68a2	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:57:11Z	m01-invariant	run	13f68a2	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:57:11Z	m01-liveness	run	13f68a2	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T10:57:11Z	pa3-mock-state	run	13f68a2	da9599557fab7b0c	exit 0, 4.3 s	holds
+2026-11-29T10:57:15Z	pa3-mock-transition	run	13f68a2	77ff40770f711f52	exit 0, 3.6 s	holds
+2026-11-29T10:57:19Z	pa3-mock-precondition	run	13f68a2	77ff40770f711f52	exit 0, 3.6 s	holds
+2026-11-29T10:57:22Z	pa3-mock-postcondition	run	13f68a2	da9599557fab7b0c	exit 0, 4.3 s	holds
+2026-11-29T10:57:27Z	pa3-mock-invariant	run	13f68a2	77ff40770f711f52	exit 0, 3.6 s	holds
+2026-11-29T10:57:30Z	pa3-mock-liveness	run	13f68a2	77ff40770f711f52	exit 0, 3 s	holds
+2026-11-29T10:57:33Z	pa3-mock-system	run	13f68a2	e196d909d58f97f9	exit 0, 3.6 s	holds
+2026-11-29T10:57:37Z	m06-state	run	13f68a2	990701972757a25d	exit 0, 1.1 s	holds
+2026-11-29T10:57:38Z	m06-transition	run	13f68a2	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T10:57:39Z	m06-precondition	run	13f68a2	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T10:57:41Z	m06-postcondition	run	13f68a2	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T10:57:42Z	m06-invariant	run	13f68a2	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T10:57:43Z	m06-liveness	run	13f68a2	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T10:57:44Z	pa3-ui-state	run	13f68a2	66c5c2476db26d58	exit 0, 4.3 s	holds
+2026-11-29T10:57:48Z	pa3-ui-transition	run	13f68a2	24fff5e3a855d316	exit 0, 12.5 s	holds
+2026-11-29T10:58:01Z	pa3-ui-precondition	run	13f68a2	85a336cf51f9a0f2	exit 0, 12.4 s	holds
+2026-11-29T10:58:13Z	pa3-ui-postcondition	run	13f68a2	b70686e1b07e519a	exit 0, 12.5 s	holds
+2026-11-29T10:58:26Z	pa3-ui-invariant	run	9c6a7d6	85a336cf51f9a0f2	exit 0, 12.3 s	holds
+2026-11-29T10:58:38Z	pa3-ui-liveness	run	9c6a7d6	577dd45b92143752	exit 0, 2 s	holds
+2026-11-29T10:58:40Z	pa3-ui-system	run	9c6a7d6	8eaabd4a8da589b6	exit 0, 12.5 s	holds
+2026-11-29T10:58:53Z	m06-state	sync	9c6a7d6	990701972757a25d	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:53Z	m06-transition	sync	9c6a7d6	990701972757a25d	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:53Z	m06-precondition	sync	9c6a7d6	990701972757a25d	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:53Z	m06-postcondition	sync	9c6a7d6	990701972757a25d	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:53Z	m06-invariant	sync	9c6a7d6	990701972757a25d	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:53Z	m06-liveness	sync	9c6a7d6	990701972757a25d	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:53Z	pa3-ui-state	sync	9c6a7d6	66c5c2476db26d58	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:53Z	pa3-ui-transition	sync	9c6a7d6	24fff5e3a855d316	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:54Z	pa3-ui-precondition	sync	9c6a7d6	85a336cf51f9a0f2	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:54Z	pa3-ui-postcondition	sync	9c6a7d6	b70686e1b07e519a	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:54Z	pa3-ui-invariant	sync	9c6a7d6	85a336cf51f9a0f2	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:54Z	pa3-ui-liveness	sync	9c6a7d6	577dd45b92143752	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T10:58:54Z	pa3-ui-system	sync	9c6a7d6	8eaabd4a8da589b6	Reran built-browser assertions after the role workspace wiring and responsive layout.	holds
+2026-11-29T11:05:15Z	m01-state	run	dc00b6e	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:05:15Z	m01-transition	run	dc00b6e	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:05:15Z	m01-precondition	run	dc00b6e	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:05:15Z	m01-postcondition	run	dc00b6e	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:05:15Z	m01-invariant	run	dc00b6e	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:05:15Z	m01-liveness	run	dc00b6e	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:05:15Z	pa3-mock-state	run	dc00b6e	da9599557fab7b0c	exit 0, 4.3 s	holds
+2026-11-29T11:05:20Z	pa3-mock-transition	run	dc00b6e	77ff40770f711f52	exit 0, 3.6 s	holds
+2026-11-29T11:05:23Z	pa3-mock-precondition	run	dc00b6e	77ff40770f711f52	exit 0, 3.6 s	holds
+2026-11-29T11:05:27Z	pa3-mock-postcondition	run	dc00b6e	da9599557fab7b0c	exit 0, 4.3 s	holds
+2026-11-29T11:05:31Z	pa3-mock-invariant	run	dc00b6e	77ff40770f711f52	exit 0, 3.6 s	holds
+2026-11-29T11:05:35Z	pa3-mock-liveness	run	dc00b6e	77ff40770f711f52	exit 0, 3.1 s	holds
+2026-11-29T11:05:38Z	pa3-mock-system	run	dc00b6e	e196d909d58f97f9	exit 0, 3.6 s	holds
+2026-11-29T11:05:41Z	m06-state	run	dc00b6e	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T11:05:43Z	m06-transition	run	dc00b6e	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T11:05:44Z	m06-precondition	run	dc00b6e	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T11:05:45Z	m06-postcondition	run	dc00b6e	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T11:05:46Z	m06-invariant	run	dc00b6e	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T11:05:47Z	m06-liveness	run	dc00b6e	990701972757a25d	exit 0, 1.2 s	holds
+2026-11-29T11:05:49Z	pa3-ui-state	run	dc00b6e	66c5c2476db26d58	exit 0, 4.3 s	holds
+2026-11-29T11:05:53Z	pa3-ui-transition	run	dc00b6e	a385197ff564a20f	exit 0, 13.2 s	holds
+2026-11-29T11:06:06Z	pa3-ui-precondition	run	dc00b6e	2e255ab23460e803	exit 0, 13.3 s	holds
+2026-11-29T11:06:19Z	pa3-ui-postcondition	run	dc00b6e	b70686e1b07e519a	exit 0, 13.2 s	holds
+2026-11-29T11:06:33Z	pa3-ui-invariant	run	dc00b6e	2e255ab23460e803	exit 0, 13.4 s	holds
+2026-11-29T11:06:46Z	pa3-ui-liveness	run	dc00b6e	577dd45b92143752	exit 0, 2.1 s	holds
+2026-11-29T11:06:48Z	pa3-ui-system	run	dc00b6e	8dd89788c045f7fb	exit 1, 2.9 s	broken
+2026-11-29T11:07:39Z	m01-state	run	e303254	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:07:39Z	m01-transition	run	e303254	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:07:39Z	m01-precondition	run	e303254	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:07:39Z	m01-postcondition	run	e303254	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:07:40Z	m01-invariant	run	e303254	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:07:40Z	m01-liveness	run	e303254	d447e1066e2dba63	exit 0, 0.1 s	holds
+2026-11-29T11:07:40Z	pa3-mock-state	run	e303254	da9599557fab7b0c	exit 0, 4.3 s	holds
+2026-11-29T11:07:44Z	pa3-mock-transition	run	e303254	77ff40770f711f52	exit 0, 3.6 s	holds
+2026-11-29T11:07:48Z	pa3-mock-precondition	run	e303254	77ff40770f711f52	exit 0, 3.6 s	holds
+2026-11-29T11:07:51Z	pa3-mock-postcondition	run	e303254	da9599557fab7b0c	exit 0, 4.3 s	holds
+2026-11-29T11:07:56Z	pa3-mock-invariant	run	e303254	77ff40770f711f52	exit 0, 3.7 s	holds
+2026-11-29T11:07:59Z	pa3-mock-liveness	run	7865a54	77ff40770f711f52	exit 0, 3.1 s	holds
+2026-11-29T11:08:02Z	pa3-mock-system	run	7865a54	e196d909d58f97f9	exit 0, 3.6 s	holds
+2026-11-29T11:08:06Z	m06-state	run	7865a54	990701972757a25d	exit 0, 1.4 s	holds
+2026-11-29T11:08:07Z	m06-transition	run	7865a54	990701972757a25d	exit 0, 1.3 s	holds
+2026-11-29T11:08:09Z	m06-precondition	run	7865a54	990701972757a25d	exit 0, 1.4 s	holds
+2026-11-29T11:08:10Z	m06-postcondition	run	7865a54	990701972757a25d	exit 0, 1.4 s	holds
+2026-11-29T11:08:11Z	m06-invariant	run	7865a54	990701972757a25d	exit 0, 1.4 s	holds
+2026-11-29T11:08:13Z	m06-liveness	run	7865a54	990701972757a25d	exit 0, 1.4 s	holds
+2026-11-29T11:08:14Z	pa3-ui-state	run	7865a54	66c5c2476db26d58	exit 0, 4.4 s	holds
+2026-11-29T11:08:19Z	pa3-ui-transition	run	7865a54	a6c810633c43436b	exit 0, 13.4 s	holds
+2026-11-29T11:08:32Z	pa3-ui-precondition	run	7865a54	2e255ab23460e803	exit 0, 12.9 s	holds
+2026-11-29T11:08:45Z	pa3-ui-postcondition	run	9e5afb0	b70686e1b07e519a	exit 0, 12.8 s	holds
+2026-11-29T11:08:58Z	pa3-ui-invariant	run	9e5afb0	2e255ab23460e803	exit 0, 13.1 s	holds
+2026-11-29T11:09:11Z	pa3-ui-liveness	run	9e5afb0	577dd45b92143752	exit 0, 2 s	holds
+2026-11-29T11:09:13Z	pa3-ui-system	run	9e5afb0	6c867a86187221e3	exit 0, 13.1 s	holds
+2026-11-29T11:09:26Z	pa3-ui-transition	sync	9e5afb0	a6c810633c43436b	The localized blocker, two-line conflict text, keyboard editor focus and read-only summary pass the original browser properties.	holds
+2026-11-29T11:09:26Z	pa3-ui-system	sync	9e5afb0	6c867a86187221e3	The localized blocker, two-line conflict text, keyboard editor focus and read-only summary pass the original browser properties.	holds
+2026-11-29T11:09:26Z	pa3-ui-precondition	sync	9e5afb0	2e255ab23460e803	The localized blocker, two-line conflict text, keyboard editor focus and read-only summary pass the original browser properties.	holds
+2026-11-29T11:09:26Z	pa3-ui-invariant	sync	9e5afb0	2e255ab23460e803	The localized blocker, two-line conflict text, keyboard editor focus and read-only summary pass the original browser properties.	holds

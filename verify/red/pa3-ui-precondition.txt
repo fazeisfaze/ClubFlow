@@ -1,0 +1,15 @@
+FAIL
+Seeded defect: path === 'signin' || !session -> path === 'signin'
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('heading', { name: 'Đăng nhập', exact: true }) to be visible[22m
+
+    at /tmp/opencode/tmp37s0kf1v/scripts/check-pa3.mjs:111:32 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.1
