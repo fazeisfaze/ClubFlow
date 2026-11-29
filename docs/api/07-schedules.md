@@ -1,0 +1,139 @@
+# Executive interview schedule
+
+All routes in this resource are Executive only. Campaign paths use the campaign ID; the edit path uses the schedule ID and an assignment ID belonging to that schedule. There are no query parameters. All endpoints may return `401`, `403`, `404` and `500`. Mutations may return `409 STATE_CONFLICT` when the schedule is confirmed. Confirmed interviews are exposed through role-scoped projections.
+
+The schedule DTO is `{id:string,campaignId:string,status:"DRAFT"|"CONFIRMED",stale:boolean,date:string,windowStart:string,windowEnd:string,durationMinutes:15|20|30,assignments:Assignment[]}`. `Assignment` has string `id`, `applicationId`, `applicantId`, `applicant`, `positionId`, `position`, nullable string `interviewerId`, `interviewer`, `roomId`, `room`, `start`, `end`, status `PROPOSED|UNASSIGNED|CONFLICT|CONFIRMED`, nullable string `reason`, and `conflicts` (array of `{kind:"applicant"|"interviewer"|"room",otherApplicationId:string}`). Summaries derive from the assignments array, including in empty mode. Availability may cover an interview via adjacent eligible intervals without a gap. Initial fixture rows may be off the slot grid to demonstrate the documented overlap, but must fit the underlying availability.
+
+## `POST /api/campaigns/:id/schedule/generate`
+
+Requires JSON `date` (ISO date after closure and matching setup), `windowStart` and `windowEnd` (`HH:mm`, ordered and long enough for a slot), and `durationMinutes` (15/20/30, matching the campaign’s current setup). `200`: schedule DTO. Visit shortlisted applications in ascending application ID and use first allowed start time, qualified and available interviewer, and available selected room, sorting equal choices by ID. If no combination works, keep an Unassigned row with reason. Fixed mock responses are permitted if they honor the scenario. `400` for malformed settings; `409` for no shortlisted records or locked schedule. The example leaves the seeded draft intact for the confirmation walkthrough.
+
+```http
+POST /api/campaigns/recruitment-2026/schedule/generate
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":25}
+```
+
+```http
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{"error":{"code":"VALIDATION_ERROR","message":"Please correct the highlighted fields.","fields":{"durationMinutes":"Choose 15, 20, or 30 minutes."},"details":{}}}
+```
+
+## `GET /api/campaigns/:id/schedule`
+
+No body. `200`: current schedule DTO, or `404` if there is no draft or confirmed schedule.
+
+```http
+GET /api/campaigns/recruitment-2026/schedule
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+```
+
+## `POST /api/campaigns/:id/schedule/confirm`
+
+No body. `200`: confirmed schedule DTO. `409`: `details.blockers` contains `{applicationId:string|null,reason:string}` entries for conflicts, unscheduled or invalid rows, stale settings, open applications, incomplete screening or absent eligible applications. Recheck validity at confirmation; lock campaign, screening and schedule writes and make only personal confirmed assignments visible to others. Does not publish results. This initial request exercises refusal.
+
+```http
+POST /api/campaigns/recruitment-2026/schedule/confirm
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+
+{"error":{"code":"STATE_CONFLICT","message":"The schedule is not ready to confirm.","fields":{},"details":{"blockers":[{"applicationId":"A01","reason":"Overlaps A02 for the same applicant."},{"applicationId":"A02","reason":"Overlaps A01 for the same applicant."},{"applicationId":"A04","reason":"No interview assigned."}]}}}
+```
+
+## `PATCH /api/schedules/:id/assignments/:assignmentId`
+
+JSON requires `start` (`HH:mm`), `interviewerId` and `roomId` (existing IDs); duration is inherited, not edited per row. `400` for bad fields; `409` for stale or confirmed schedule. `200` returns updated working draft DTO, including both sides of new overlaps. An existing but unqualified or unavailable resource leaves the assignment Unassigned with specific reason; an actual conflicting time on an otherwise eligible resource returns Conflict. No public visibility changes.
+
+```http
+PATCH /api/schedules/S01/assignments/I02
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"start":"09:40","interviewerId":"interviewer-bao","roomId":"room-c102"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+```
+
+```http
+PATCH /api/schedules/S01/assignments/I04
+Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"start":"10:00","interviewerId":"interviewer-bao","roomId":"room-c102"}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+```
+
+## `POST /api/campaigns/:id/schedule/save`
+
+No body. `200` returns schedule DTO and keeps the working draft on the mock for later viewing; does not confirm. `409` for a stale or confirmed schedule.
+
+```http
+POST /api/campaigns/recruitment-2026/schedule/save
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+```
+
+```http
+POST /api/campaigns/recruitment-2026/schedule/confirm
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":"S01","campaignId":"recruitment-2026","status":"CONFIRMED","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+```
+
+## `GET /api/campaigns/:id/schedule.csv`
+
+No body. `200` returns UTF-8 `text/csv` with a header, then one row per assignment in the displayed timetable; empty mode returns just the header.
+
+```http
+GET /api/campaigns/recruitment-2026/schedule.csv
+Authorization: Bearer {{token:exec}}
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/csv; charset=utf-8
+
+applicationId,applicant,position,date,start,end,interviewer,room,status
+…
+```
+
+## Changes
+
+- 2026-11-29 — Proposed draft, edit, save, confirm and export resources.
