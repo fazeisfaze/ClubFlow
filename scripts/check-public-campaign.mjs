@@ -44,28 +44,41 @@ try {
         assert.match(decodeURIComponent(await link.getAttribute('href')), /positionId=communications/);
         assert.ok((await link.boundingBox()).height >= 44);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.equal(new URL(page.url()).hash, '#/public');
         assert.equal(await page.getByText('Ban điều hành · Executive').count(), 0);
         await page.screenshot({ path: `.cache/browser-check/public-campaign-${width}.png`, fullPage: true });
         await writeFile(`.cache/browser-check/public-campaign-${width}.html`, await page.content());
       }
 
       let calls = 0;
+      const held = Promise.withResolvers();
       await page.route('**/api/campaigns/published', (route) => {
         calls++;
-        if (calls === 1) return route.fulfill({
-          status: 500, json: { error: { code: 'MOCK_ERROR', message: 'Unavailable', fields: {}, details: {} } },
-        });
+        if (calls === 1) {
+          held.resolve(route);
+          return;
+        }
         return route.fulfill({
           json: { campaign: { id: 'demo', name: 'Chiến dịch không có vị trí', departments: [],
             opensAt: '2026-10-01', closesAt: '2026-10-30' } },
         });
       });
-      await page.reload();
-      await page.getByRole('alert').waitFor();
-      await page.getByRole('button', { name: 'Thử lại' }).click();
-      await page.getByText('Chưa có vị trí tuyển dụng.').waitFor();
+      const initialRequest = page.waitForRequest('**/api/campaigns/published', { timeout: 4000 });
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await initialRequest;
+      const heldRoute = await held.promise;
+      try {
+        await page.getByRole('status').waitFor({ timeout: 4000 });
+      } finally {
+        await heldRoute.fulfill({
+          status: 500, json: { error: { code: 'MOCK_ERROR', message: 'Unavailable', fields: {}, details: {} } },
+        });
+      }
+      await page.getByRole('alert').waitFor({ timeout: 4000 });
+      await page.getByRole('button', { name: 'Thử lại' }).click({ timeout: 4000 });
+      await page.getByText('Chưa có vị trí tuyển dụng.').waitFor({ timeout: 4000 });
       assert.equal(calls, 2);
-      console.log('C1: three viewports, public-only view, role handoff and error/Retry/empty checks passed.');
+      console.log('C1: three viewports, public-only view, Apply destination, loading, Retry and empty checks passed.');
     } finally {
       await browser.close();
     }

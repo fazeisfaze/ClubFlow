@@ -58,3 +58,15 @@ ts	id	event	commit	hash	note	result
 2026-11-29T10:37:16Z	pa3-mock-invariant	sync	fe5d6ae	e69d5ed82b40554d	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
 2026-11-29T10:37:16Z	pa3-mock-liveness	sync	fe5d6ae	e69d5ed82b40554d	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
 2026-11-29T10:37:16Z	pa3-mock-system	sync	fe5d6ae	05605d141765b834	Prettier formatting only; replay and seeded failure evidence retain the same checks.	holds
+2026-11-29T10:45:57Z	m06-state	add	816afc0	64a8357e9edd4c57	Empty position lists have an explicit message.	unchecked
+2026-11-29T10:45:57Z	m06-transition	add	816afc0	64a8357e9edd4c57	A pending public read exposes loading.	unchecked
+2026-11-29T10:45:57Z	m06-precondition	add	816afc0	64a8357e9edd4c57	Direct public access works without Executive navigation.	unchecked
+2026-11-29T10:45:57Z	m06-postcondition	add	816afc0	64a8357e9edd4c57	Apply retains the selected position.	unchecked
+2026-11-29T10:45:57Z	m06-invariant	add	816afc0	64a8357e9edd4c57	Anonymous pages do not display the Executive identity.	unchecked
+2026-11-29T10:45:57Z	m06-liveness	add	816afc0	64a8357e9edd4c57	Retry recovers from a failed campaign load.	unchecked
+2026-11-29T10:45:58Z	m06-state	run	816afc0	64a8357e9edd4c57	exit 0, 1.1 s	holds
+2026-11-29T10:45:59Z	m06-transition	run	816afc0	64a8357e9edd4c57	exit 0, 1.1 s	holds
+2026-11-29T10:46:00Z	m06-precondition	run	816afc0	64a8357e9edd4c57	exit 0, 1.1 s	holds
+2026-11-29T10:46:01Z	m06-postcondition	run	816afc0	64a8357e9edd4c57	exit 0, 1.2 s	holds
+2026-11-29T10:46:02Z	m06-invariant	run	816afc0	64a8357e9edd4c57	exit 0, 1.1 s	holds
+2026-11-29T10:46:04Z	m06-liveness	run	816afc0	64a8357e9edd4c57	exit 0, 1.2 s	holds

@@ -1,0 +1,20 @@
+FAIL
+Seeded defect: { campaignId, positionId } -> { campaignId, positionId: "lost" }
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /positionId=communications/. Input:
+
+'#/signin?returnTo=/apply?campaignId=recruitment-2026&positionId=lost'
+
+    at file:///tmp/opencode/tmp0xkks1os/scripts/check-public-campaign.mjs:44:16 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '#/signin?returnTo=/apply?campaignId=recruitment-2026&positionId=lost',
+  expected: /positionId=communications/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v26.13.1

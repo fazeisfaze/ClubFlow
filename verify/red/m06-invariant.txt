@@ -1,0 +1,20 @@
+FAIL
+Seeded defect: <span className="font-display text-xl font-extrabold text-slate-900">ClubFlow</span> -> <span>Ban điều hành · Executive</span>
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///tmp/opencode/tmpyxpe58n_/scripts/check-public-campaign.mjs:48:16 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.1

@@ -3,6 +3,7 @@ import Shell from './components/Shell.jsx';
 import CampaignPage from './components/CampaignPage.jsx';
 import ApplicationsPage from './components/ApplicationsPage.jsx';
 import SchedulePage from './components/SchedulePage.jsx';
+import PublicCampaign from '../client/src/features/public-campaign/PublicCampaign.jsx';
 import { createInitialState, hydrateState } from './data.js';
 import { readThemePreference, saveThemePreference, toggleTheme } from './theme.js';
 
@@ -18,7 +19,7 @@ function loadInitialState() {
 
 function readRoute() {
   const route = window.location.hash.replace(/^#\/?/, '');
-  return ['campaign', 'applications', 'schedule'].includes(route) ? route : 'campaign';
+  return ['campaign', 'applications', 'schedule', 'public'].includes(route) ? route : 'campaign';
 }
 
 export default function App() {
@@ -34,7 +35,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const titles = { campaign: 'Create Recruitment Campaign', applications: 'Application Review', schedule: 'Interview Scheduling' };
+    const titles = { campaign: 'Create Recruitment Campaign', applications: 'Application Review', schedule: 'Interview Scheduling', public: 'Chiến dịch tuyển thành viên' };
     document.title = `${titles[screen]} · ClubFlow`;
   }, [screen]);
 
@@ -48,6 +49,8 @@ export default function App() {
     if (themeColor) themeColor.content = theme === 'dark' ? '#101a28' : '#142b47';
     saveThemePreference(theme);
   }, [theme]);
+
+  if (screen === 'public') return <PublicCampaign />;
 
   function setCampaign(update) {
     setState((current) => {
