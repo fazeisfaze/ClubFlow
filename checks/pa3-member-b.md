@@ -27,3 +27,5 @@ Screenshots for the six primary PA3 views and the blocked draft are under [`scre
 Three independent visual passes identified hard-to-find conflict actions, bilingual rejection copy, outdated read-only guidance and narrow conflict text. The browser now checks the 360 px shortcut and focus, Vietnamese blockers, no more than two lines for the seeded overlap message, editor focus and retained confirmed times. Local review notes are in `.100x/loops/`.
 
 The signed `100x shots` run covered 15 viewports, from 280 px to 3440 px, with three schedule states per viewport. It reported zero broken or weak items across 3,780 inspected elements. See `.100x/shots/final/matrix.md`. This supplemental matrix covers sign-in and the seeded conflict workflow; the broader six-screen evidence is the Playwright matrix above.
+
+The property ledger has 26 passing sampled checks, with seeded-failure output in `verify/red/`. The coverage check separately identifies byte-identical PA2 relocations and browser verification scripts; those files are not claimed as new runtime properties.
