@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { parseMinute } from '../src/domain.js';
+import { parseMinute } from '../client/src/domain.js';
 import { editAssignment, generate, inspect, scheduleDto } from './schedule.mjs';
 
 const mode = process.env.MOCK_MODE || 'normal';

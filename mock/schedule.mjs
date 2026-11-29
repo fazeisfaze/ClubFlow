@@ -2,7 +2,7 @@ import {
   generateSchedule,
   parseMinute,
   reviewSchedule,
-} from '../src/domain.js';
+} from '../client/src/domain.js';
 
 function availability(date, slots) {
   const windows = [];

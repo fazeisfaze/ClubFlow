@@ -9,3 +9,4 @@ This server implements the merged B contract and its demo login/CV seams. Member
 ## Changes
 
 - 2026-11-29 — Added the Node-only mock, seed, protected sample PDF, scheduling adapter and HTTP contract replay.
+- 2026-11-29 — Updated the local module imports after moving the React prototype into `client/`; the HTTP contract is unchanged.

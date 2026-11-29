@@ -6,9 +6,9 @@ const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('screen-to-screen navigation is exposed as hash-route links, not buttons', async () => {
   const [campaign, applications, schedule] = await Promise.all([
-    read('src/components/CampaignPage.jsx'),
-    read('src/components/ApplicationsPage.jsx'),
-    read('src/components/SchedulePage.jsx'),
+    read('client/src/components/CampaignPage.jsx'),
+    read('client/src/components/ApplicationsPage.jsx'),
+    read('client/src/components/SchedulePage.jsx'),
   ]);
 
   assert.match(campaign, /<ButtonLink[^>]*href="#\/applications"/);
@@ -18,13 +18,13 @@ test('screen-to-screen navigation is exposed as hash-route links, not buttons', 
 });
 
 test('application search and filter controls have visible labels', async () => {
-  const applications = await read('src/components/ApplicationsPage.jsx');
+  const applications = await read('client/src/components/ApplicationsPage.jsx');
 
   assert.equal((applications.match(/className="filter-label/g) || []).length, 3);
 });
 
 test('small slate and status text meet WCAG AA contrast on their backgrounds', async () => {
-  const css = await read('assets/css/styles.css');
+  const css = await read('client/assets/css/styles.css');
   const slate = css.match(/--color-slate-400:\s*(#[0-9a-f]{6})/i)?.[1];
   const paper = css.match(/--university-paper:\s*(#[0-9a-f]{6})/i)?.[1];
   const unassigned = css.match(/\.status-unassigned\s*\{\s*background:\s*(#[0-9a-f]{6});\s*color:\s*(#[0-9a-f]{6});/i);

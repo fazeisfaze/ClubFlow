@@ -3,7 +3,7 @@ import Shell from './components/Shell.jsx';
 import CampaignPage from './components/CampaignPage.jsx';
 import ApplicationsPage from './components/ApplicationsPage.jsx';
 import SchedulePage from './components/SchedulePage.jsx';
-import PublicCampaign from '../client/src/features/public-campaign/PublicCampaign.jsx';
+import PublicCampaign from './features/public-campaign/PublicCampaign.jsx';
 import { createInitialState, hydrateState } from './data.js';
 import { readThemePreference, saveThemePreference, toggleTheme } from './theme.js';
 
