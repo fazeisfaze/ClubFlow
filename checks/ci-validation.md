@@ -1,7 +1,10 @@
 # Local CI validation
 
-Recorded 2026-11-29 for the CI and test foundation. GitHub-hosted jobs and branch protection
-have yet to be verified.
+Recorded 2026-11-29 for the CI and test foundation. Branch protection has yet to be verified.
+
+[The first hosted frontend job](https://github.com/fazeisfaze/ClubFlow/actions/runs/46247628456/job/141298271251)
+failed at browser installation because the pinned Playwright version does not support the
+default Ubuntu 26.04 runner. The frontend job now requests Ubuntu 24.04.
 
 | Check | Observed result |
 | --- | --- |
