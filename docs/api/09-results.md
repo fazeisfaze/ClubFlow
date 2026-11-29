@@ -39,14 +39,14 @@ Content-Type: application/json
 
 ## `POST /api/campaigns/:id/results/publish`
 
-Executive. JSON requires `applicationId` (existing string in this campaign). `200`: published `Result`; records one in-app notification for its applicant. Same publication retried returns the existing result without an additional notice. `400` for bad body; `404` for an ID outside the campaign; `409` for no recorded decision.
+Executive. JSON requires `applicationId` (existing string in this campaign) and `expectedDecision` (`PASS` or `FAIL`, as last reviewed). `200`: published `Result`; records one in-app notification for its applicant. A retry with the same decision returns the existing result without an additional notice. `400` for bad body; `404` for an ID outside the campaign; `409` for no recorded decision or a decision that differs from the expected value. A mismatch returns `details.currentResult` and makes no changes.
 
 ```http
 POST /api/campaigns/recruitment-2026/results/publish
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"applicationId":"A01"}
+{"applicationId":"A01","expectedDecision":"PASS"}
 ```
 
 ```http
@@ -75,3 +75,4 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-29 — Proposed per-application recording, publication and visibility.
+- 2026-11-29 — Publication requires the decision the Executive reviewed.
