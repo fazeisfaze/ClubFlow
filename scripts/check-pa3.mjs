@@ -79,19 +79,32 @@ try {
     await page.getByRole('status').getByText('Đang tải chiến dịch…').waitFor();
     await visiting;
     await heading('Tuyển thành viên Câu lạc bộ 2026').waitFor();
+    await signIn('studenta', 'pa3/mine');
+    await page.getByRole('status').getByText('Đang tải dữ liệu…').waitFor();
+    await page.getByText('Mã hồ sơ A01', { exact: true }).waitFor();
   } else if (mode === 'empty') {
     await signIn('exec', 'pa3/setup');
     await page.getByText('Chưa có phòng trong danh mục.').waitFor();
     await open('pa3/schedule');
     await page.getByText('Chưa có lượt phỏng vấn.').waitFor();
+    await open('pa3/review');
+    await page.getByText('0 hồ sơ phù hợp').waitFor();
+    await page.getByText('Chiến dịch chưa có hồ sơ.').waitFor();
+    await button('Đăng xuất').click();
+    await signIn('studenta', 'pa3/mine');
+    await page.getByText('Bạn chưa nộp hồ sơ nào.').waitFor();
   } else if (mode === 'error') {
     await signIn('exec', 'pa3/setup');
+    await page.getByRole('alert').getByText('Chưa tải được dữ liệu.').waitFor();
+    await open('pa3/review');
     await page.getByRole('alert').getByText('Chưa tải được dữ liệu.').waitFor();
     await stopMock();
     await startMock('normal', port);
     await button('Thử lại').click();
+    await page.getByText('6 hồ sơ phù hợp').waitFor();
+    assert.match(page.url(), /#\/pa3\/review$/);
+    await open('pa3/setup');
     await page.getByLabel('Phòng C101', { exact: true }).waitFor();
-    assert.match(page.url(), /#\/pa3\/setup$/);
   } else if (process.env.PA3_CHECK === 'generate') {
     await signIn('exec', 'pa3/setup');
     await page.getByLabel('Phòng C102', { exact: true }).uncheck();

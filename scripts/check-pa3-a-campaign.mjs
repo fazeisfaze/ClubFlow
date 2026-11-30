@@ -1,9 +1,58 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+
+const evidenceDir = '.cache/pa3-integrated';
+const htmlFiles = [];
+const require = createRequire(import.meta.url);
+
+async function capture(page, screen) {
+  await mkdir(evidenceDir, { recursive: true });
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    assert.equal(clientWidth, width);
+    assert.ok(scrollWidth <= clientWidth, `${screen} overflows at ${width}px`);
+    assert.equal(await page.locator('h1').count(), 1, screen);
+    if (width === 360) {
+      const shortTargets = await page
+        .locator('button, a[href]')
+        .evaluateAll((nodes) =>
+          nodes
+            .filter((node) => {
+              const height = node.offsetHeight;
+              return height > 0 && height < 44;
+            })
+            .map((node) => node.textContent.trim()),
+        );
+      assert.deepEqual(
+        shortTargets,
+        [],
+        `${screen} has tap targets below 44 px`,
+      );
+    }
+    const path = `${evidenceDir}/${screen}-${width}`;
+    await page.screenshot({ path: `${path}.png`, fullPage: true });
+    await writeFile(`${path}.html`, await page.content());
+    htmlFiles.push(`${path}.html`);
+  }
+  await page.setViewportSize({ width: 360, height: 900 });
+}
+
+async function fillApplication(page) {
+  await page.getByLabel('Họ và tên').fill('An Nguyễn');
+  await page.getByLabel('Mã sinh viên').fill('DEMO-001');
+  await page.getByLabel('Email liên hệ').fill('studenta@clubflow.test');
+  await page.getByLabel('Lý do ứng tuyển').fill('I want to help the club.');
+  await page.getByRole('checkbox', { name: '09:00–09:20' }).check();
+}
 
 const mock = spawn(process.execPath, ['mock/server.mjs'], {
   env: { ...process.env, PORT: '0', MOCK_MODE: 'normal' },
@@ -79,6 +128,12 @@ try {
         .fill('Edit articles');
       await page.getByLabel('Requirements').fill('Writing skills');
       await page.getByLabel('Quota').fill('2');
+      await page.getByRole('button', { name: 'Add position' }).click();
+      const designer = page.getByRole('group', { name: 'Position 2' });
+      await designer.getByLabel('Position title').fill('Designer');
+      await designer.getByLabel('Description').fill('Design club posters');
+      await designer.getByLabel('Requirements').fill('Design skills');
+      await designer.getByLabel('Quota').fill('1');
       await page.getByRole('button', { name: 'Publish Campaign' }).click();
       await page.getByText('Campaign published.').waitFor();
       const editorUrl = page.url();
@@ -97,6 +152,7 @@ try {
       await mai.getByRole('checkbox', { name: '09:00 – 09:20' }).check();
       await page.getByRole('button', { name: 'Lưu thiết lập' }).click();
       await page.getByText('Đã lưu thiết lập.').waitFor();
+      await capture(page, 'setup');
       await page.goto(editorUrl);
       await page.getByRole('link', { name: 'Public campaign' }).click();
       await page
@@ -107,20 +163,19 @@ try {
       });
       await applicant.goto(`${origin}/#/public`);
       await applicant
+        .locator('article')
+        .filter({
+          has: applicant.getByRole('heading', { name: 'Editor', exact: true }),
+        })
         .getByRole('link', { name: 'Đăng nhập để ứng tuyển' })
         .click();
+      await applicant.getByLabel('Email').waitFor();
+      await capture(applicant, 'signin');
       await applicant.getByLabel('Email').fill('studenta@clubflow.test');
       await applicant.locator('#password').fill('studenta-demo');
       await applicant.locator('form button[type=submit]').click();
-      await applicant.getByLabel('Họ và tên').fill('An Nguyễn');
-      await applicant.getByLabel('Mã sinh viên').fill('DEMO-001');
-      await applicant
-        .getByLabel('Email liên hệ')
-        .fill('studenta@clubflow.test');
-      await applicant
-        .getByLabel('Lý do ứng tuyển')
-        .fill('I want to help the club.');
-      await applicant.getByRole('checkbox', { name: '09:00–09:20' }).check();
+      await fillApplication(applicant);
+      const applyUrl = applicant.url();
       await applicant.getByLabel('CV mẫu').setInputFiles({
         name: 'notes.txt',
         mimeType: 'text/plain',
@@ -130,6 +185,7 @@ try {
       await applicant
         .getByText('Chọn tệp PDF với dung lượng tối đa 5 MB.')
         .waitFor();
+      await capture(applicant, 'apply');
       assert.equal(
         await applicant.getByLabel('Họ và tên').inputValue(),
         'An Nguyễn',
@@ -150,11 +206,83 @@ try {
       ).get('applicationId');
       await applicant.reload();
       await applicant.getByRole('heading', { name: 'Editor' }).waitFor();
+      await applicant.goto(applyUrl);
+      await fillApplication(applicant);
+      await applicant
+        .getByLabel('CV mẫu')
+        .setInputFiles('mock/data/sample-cv.pdf');
+      await applicant.getByRole('button', { name: 'Gửi hồ sơ' }).click();
+      await applicant.getByText('Hồ sơ đã nộp cho vị trí này.').waitFor();
+      assert.equal(
+        new URLSearchParams(applicant.url().split('?')[1]).get('applicationId'),
+        submittedId,
+      );
+      await applicant.goto(`${origin}/#/public`);
+      await applicant
+        .locator('article')
+        .filter({ hasText: 'Designer' })
+        .getByRole('link', { name: 'Ứng tuyển' })
+        .click();
+      await fillApplication(applicant);
+      await applicant
+        .getByLabel('CV mẫu')
+        .setInputFiles('mock/data/sample-cv.pdf');
+      await applicant.getByRole('button', { name: 'Gửi hồ sơ' }).click();
+      await applicant.getByText('Đã gửi hồ sơ.').waitFor();
+      const siblingId = new URLSearchParams(applicant.url().split('?')[1]).get(
+        'applicationId',
+      );
+      assert.notEqual(siblingId, submittedId);
+      const lateApplicant = await browser.newPage({
+        viewport: { width: 360, height: 900 },
+      });
+      await lateApplicant.goto(applyUrl);
+      await lateApplicant.getByLabel('Email').fill('studentb@clubflow.test');
+      await lateApplicant.locator('#password').fill('studentb-demo');
+      await lateApplicant.locator('form button[type=submit]').click();
+      await fillApplication(lateApplicant);
+      await lateApplicant.getByLabel('Họ và tên').fill('Bảo Trần');
+      await lateApplicant.getByLabel('Mã sinh viên').fill('DEMO-002');
+      await lateApplicant
+        .getByLabel('Email liên hệ')
+        .fill('studentb@clubflow.test');
+      await lateApplicant
+        .getByLabel('CV mẫu')
+        .setInputFiles('mock/data/sample-cv.pdf');
       await page.goto(editorUrl);
       await page.getByRole('button', { name: 'Close applications' }).click();
       await page.getByText('Applications closed.').waitFor();
+      await lateApplicant.getByRole('button', { name: 'Gửi hồ sơ' }).click();
+      await lateApplicant
+        .getByText('This campaign is no longer accepting applications.')
+        .waitFor();
+      assert.equal(
+        await lateApplicant.getByLabel('Họ và tên').inputValue(),
+        'Bảo Trần',
+      );
+      assert.ok(
+        await lateApplicant
+          .getByRole('checkbox', { name: '09:00–09:20' })
+          .isChecked(),
+      );
+      assert.equal(
+        await lateApplicant
+          .locator('#cv')
+          .evaluate((input) => input.files[0].name),
+        'sample-cv.pdf',
+      );
+      await lateApplicant.close();
       await page.getByRole('link', { name: 'Duyệt hồ sơ' }).click();
       await page.getByLabel('Tìm hồ sơ').fill('DEMO-001');
+      await page.getByText('2 hồ sơ phù hợp').waitFor();
+      await capture(page, 'review');
+      await page.getByLabel('Vị trí').selectOption({ label: 'Designer' });
+      await page.getByText('1 hồ sơ phù hợp').waitFor();
+      await page.getByRole('button', { name: 'Xem hồ sơ An Nguyễn' }).click();
+      await page.getByRole('button', { name: 'Reject', exact: true }).click();
+      await page.getByText('Đã loại hồ sơ.').waitFor();
+      await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+      await page.getByLabel('Vị trí').selectOption({ label: 'Editor' });
       await page.getByText('1 hồ sơ phù hợp').waitFor();
       await page.getByRole('button', { name: 'Xem hồ sơ An Nguyễn' }).click();
       await page
@@ -162,6 +290,7 @@ try {
         .fill('Relevant editorial experience.');
       await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
       await page.getByText('Đã lưu ghi chú.').waitFor();
+      await capture(page, 'review-detail');
       await page.getByRole('button', { name: 'Shortlist' }).click();
       await page.getByText('Đã đưa vào danh sách phỏng vấn.').waitFor();
       await page.getByRole('button', { name: 'Đóng', exact: true }).click();
@@ -170,11 +299,30 @@ try {
       const csv = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Xuất CSV hồ sơ' }).click();
       assert.equal((await csv).suggestedFilename(), 'application-review.csv');
+      const token = await page.evaluate(
+        () => JSON.parse(sessionStorage.getItem('clubflow-pa3-session')).token,
+      );
+      const seedUrl = `${origin}/api/campaigns/recruitment-2026/schedule`;
+      const headers = { Authorization: `Bearer ${token}` };
+      const beforeSeed = await (
+        await page.request.get(seedUrl, { headers })
+      ).json();
       await page.getByRole('link', { name: 'Xếp lịch' }).click();
       await page.getByRole('button', { name: 'Tạo bản nháp' }).click();
       await page.getByText('Đã tạo bản nháp.').waitFor({ timeout: 5000 });
+      assert.equal(
+        await page.getByText(siblingId, { exact: false }).count(),
+        0,
+      );
+      await page.getByRole('button', { name: 'Lưu bản nháp' }).click();
+      await page.getByText('Đã lưu bản nháp.').waitFor();
       await page.getByRole('button', { name: 'Xác nhận lịch' }).click();
       await page.getByText('Lịch đã xác nhận.', { exact: true }).waitFor();
+      assert.deepEqual(
+        await (await page.request.get(seedUrl, { headers })).json(),
+        beforeSeed,
+      );
+      await capture(page, 'confirmed-schedule');
       await applicant.reload();
       await applicant.getByText(/Phỏng vấn ngày .*09:00–09:20/).waitFor();
       await applicant.getByText('Chưa công bố kết quả.').first().waitFor();
@@ -200,6 +348,7 @@ try {
         .fill('Clear editorial experience.');
       await interviewer.getByRole('button', { name: 'Gửi đánh giá' }).click();
       await interviewer.getByText('Đánh giá đã gửi').waitFor();
+      await capture(interviewer, 'interview');
       await interviewer.close();
       await page.getByRole('link', { name: 'Kết quả' }).click();
       await page.getByLabel(`Quyết định ${submittedId}`).selectOption('PASS');
@@ -208,38 +357,55 @@ try {
         .getByRole('button', { name: `Công bố ${submittedId}` })
         .click();
       await page.getByText(`Đã công bố ${submittedId}.`).waitFor();
+      await capture(page, 'results');
       await applicant.getByRole('link', { name: 'Thông báo' }).click();
+      await applicant
+        .getByRole('link', { name: `Mở hồ sơ ${submittedId}` })
+        .waitFor();
+      assert.equal(
+        await applicant
+          .getByRole('link', { name: `Mở hồ sơ ${siblingId}` })
+          .count(),
+        0,
+      );
+      await capture(applicant, 'notifications');
       await applicant
         .getByRole('link', { name: `Mở hồ sơ ${submittedId}` })
         .click();
       await applicant.getByText('Đạt', { exact: true }).waitFor();
       await applicant.getByRole('link', { name: 'Hồ sơ của tôi' }).click();
       await applicant.getByText('Kết quả Đạt', { exact: true }).waitFor();
+      await capture(applicant, 'my-applications');
+      const unrelated = await page.request.post(`${origin}/api/auth/login`, {
+        data: { email: 'studentb@clubflow.test', password: 'studentb-demo' },
+      });
+      const wrongOwner = {
+        Authorization: `Bearer ${(await unrelated.json()).token}`,
+      };
+      for (const resource of ['cv', 'result']) {
+        const response = await page.request.get(
+          `${origin}/api/applications/${submittedId}/${resource}`,
+          {
+            headers: wrongOwner,
+          },
+        );
+        assert.equal(response.status(), 404, `${resource} is owner-scoped`);
+      }
       await applicant.close();
       await page.goto(editorUrl);
       await page.getByLabel('Campaign name').waitFor();
-      const output = '.cache/browser-check';
-      await mkdir(output, { recursive: true });
-      for (const width of [360, 768, 1280]) {
-        await page.setViewportSize({ width, height: 900 });
-        const { clientWidth, scrollWidth } = await page.evaluate(() => ({
-          clientWidth: document.documentElement.clientWidth,
-          scrollWidth: document.documentElement.scrollWidth,
-        }));
-        assert.equal(clientWidth, width);
-        assert.ok(
-          scrollWidth <= clientWidth,
-          `Campaign editor overflows at ${width}px`,
-        );
-        await page.screenshot({
-          path: `${output}/pa3-campaign-editor-${width}.png`,
-          fullPage: true,
-        });
-        await writeFile(
-          `${output}/pa3-campaign-editor-${width}.html`,
-          await page.content(),
-        );
-      }
+      await capture(page, 'campaign-editor');
+      execFileSync(
+        'java',
+        [
+          '-jar',
+          require.resolve('vnu-jar/build/dist/vnu.jar'),
+          '--errors-only',
+          ...htmlFiles,
+        ],
+        { stdio: 'inherit' },
+      );
+      console.log(`Validated ${htmlFiles.length} integrated rendered pages.`);
       console.log(
         'PA3 browser: new campaign through application, screening, confirmation, interview, published result and owned notice passed.',
       );
