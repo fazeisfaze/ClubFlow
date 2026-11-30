@@ -15,6 +15,7 @@ import {
   useResource,
 } from './shared.jsx';
 import Setup from './Setup.jsx';
+import CampaignEditor from './CampaignEditor.jsx';
 import Schedule from './Schedule.jsx';
 import Interviews from './Interviews.jsx';
 import Results from './Results.jsx';
@@ -27,6 +28,12 @@ const roleHomes = {
   applicant: '/pa3/notifications',
 };
 const routes = {
+  campaign: {
+    title: 'Chiến dịch tuyển thành viên',
+    label: 'Chiến dịch',
+    role: 'executive',
+    page: CampaignEditor,
+  },
   setup: {
     title: 'Thiết lập phỏng vấn',
     label: 'Thiết lập',
@@ -118,8 +125,11 @@ function SignIn({ onSignIn }) {
   );
 }
 
-function CampaignPage({ Page, token, detail, title }) {
-  const resource = useResource('/api/campaigns/published');
+function CampaignPage({ Page, token, detail, title, campaignId }) {
+  const path = campaignId
+    ? `/api/campaigns/${resourceId(campaignId)}`
+    : '/api/campaigns/published';
+  const resource = useResource(path, token);
   return (
     <Resource resource={resource}>
       {({ campaign }) =>
@@ -130,6 +140,7 @@ function CampaignPage({ Page, token, detail, title }) {
             token={token}
             detail={detail}
             title={title}
+            campaignId={campaignId}
           />
         ) : (
           <p>Hiện chưa có chiến dịch được công bố.</p>
@@ -142,6 +153,7 @@ function CampaignPage({ Page, token, detail, title }) {
 export default function Workspace({ route }) {
   const [session, setSession] = useState(readSession);
   const [path, search] = route.split('?');
+  const campaignId = new URLSearchParams(search).get('campaignId');
   const [, key, detail] = path.split('/');
   const config =
     Object.hasOwn(routes, key) && path.startsWith('pa3/') ? routes[key] : null;
@@ -157,8 +169,11 @@ export default function Workspace({ route }) {
 
   function signIn(value) {
     const returnTo =
-      new URLSearchParams(search).get('returnTo') || (config ? `/${path}` : '');
-    const match = /^\/pa3\/([a-z]+)(?:\/[A-Za-z0-9_-]+)?$/.exec(returnTo);
+      new URLSearchParams(search).get('returnTo') ||
+      (config ? `/${route}` : '');
+    const match = /^\/pa3\/([a-z]+)(?:\/[A-Za-z0-9_-]+)?$/.exec(
+      returnTo.split('?')[0],
+    );
     const authorized =
       (match &&
         Object.hasOwn(routes, match[1]) &&
@@ -204,7 +219,7 @@ export default function Workspace({ route }) {
                 <ButtonLink
                   key={id}
                   variant={key === id ? 'primary' : 'secondary'}
-                  href={`#/pa3/${id}`}
+                  href={`#/pa3/${id}${campaignId && (item.campaign || id === 'campaign') ? `?campaignId=${resourceId(campaignId)}` : ''}`}
                 >
                   {item.label}
                 </ButtonLink>
@@ -231,12 +246,14 @@ export default function Workspace({ route }) {
             token={session.token}
             detail={detail}
             title={title}
+            campaignId={campaignId}
           />
         ) : Page ? (
           <Page
             key={`${key}:${session.token}`}
             token={session.token}
             detail={detail}
+            campaignId={campaignId}
           />
         ) : (
           <p>
