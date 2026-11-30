@@ -1,3 +1,10 @@
+﻿<!--
+Sync Impact Report (2026-11-30)
+- Version 1.1.0 proposal → 1.2.0 proposal.
+- Updates routing and expands the PA3 staging workflow. No principles removed.
+- Joint team review and ratification commit pending.
+- Requester approved the 1.2.0 amendment on 2026-11-30. Member B review remains pending.
+-->
 <!--
 Sync Impact Report — merged constitution (2026-11-29)
 - Source A: constitution.md, proposed full-project 1.0.0 (primary; retained as technical authority).
@@ -21,7 +28,9 @@ Sync Impact Report — merged constitution (2026-11-29)
 
 # ClubFlow Project Constitution
 
-> **Version:** 1.1.0 (merged proposal; effective only after both team members approve and a real Git commit)  
+> **Version:** 1.2.0 (PA3 amendment proposal dated 2026-11-30; effective only after both team members approve and a real Git commit)
+
+The requester approved this amendment on 2026-11-30. See the [governance approval record](../../docs/decisions/PA3-A-integration-decisions.md#p2-governance-review) for the remaining ratification steps.
 > **Prepared / last edited:** 2026-11-29  
 > **Project:** CSC13008 / 24KTPM1 — ClubFlow  
 > **Applies to:** preserved PA#2 historical baseline; all PA#3, PA#4, PA#5, PA#6 work; all 26 module specifications (M00–M25); both developers; all AI agents and agent skills.  
@@ -68,7 +77,7 @@ The former PA#2 constitution established five enduring principles. They remain b
 |---|---|---|
 | Frontend | **React + Vite** in `client/` | No Next.js, Remix framework mode, Vue, or competing JS application framework. |
 | Styling | **Tailwind CSS** | Build/bundle stylesheet; one spacing scale and responsive design system; no second CSS framework. |
-| Routing | **React Router v7, `BrowserRouter`** | Exactly one production router strategy; deep links and reloads MUST work with an `index.html` fallback. |
+| Routing | **React Router v7, `HashRouter`** | Preserve existing hash URLs and verify direct opens and reloads from the static production build. |
 | Client data | Single `client/src/lib/api` transport; `AuthContext` + hook | API data only, relative `/api` requests, role guards; no role inferred from URL. |
 | PA#3 mock | `mock/server.mjs` using **only Node built-in modules** | No npm install for the mock, stable demo tokens, four required modes. |
 | Real backend | **Go + `github.com/go-chi/chi/v5`** in `server/` | Chi supplies HTTP routing/middleware; standard `net/http` request/response types. No Express fallback or Node proxy inside Go. |
@@ -193,7 +202,7 @@ The mock MAY use fixed scheduling fixtures; it MUST provide genuine testable Pro
 
 ## Article V — frontend usability, routing and data integrity
 
-- Production uses **one `BrowserRouter`**. All navigation uses router links or correct form submits; browser Back works; unknown routes show 404. Direct-open and reload of every documented route MUST work from the built `client/dist/`, not just during dev. The static server MUST fall back to `index.html` for non-file paths.
+- Production uses **one React Router `HashRouter`**. All navigation uses router links or correct form submits; browser Back works; unknown routes show 404. Direct-open and reload of every documented route MUST work from the built `client/dist/`, not just during dev. A move to BrowserRouter requires an approved migration rationale, server fallback and deep-link tests.
 - Authentication state (user, JWT, expiry handling) lives in **one context** accessed via hooks. Protected routes redirect to sign-in with a safe return-to path; sign-in returns to that path; sign-out clears all auth state. Cross-role routes are blocked in UI **and on Go API**. A 401 from Go clears/invalidates the session and explains sign-in is needed.
 - No main-flow business data may be hardcoded in a component (not campaigns, applicants, slots, rooms, counters, statuses, or schedules). Labels/placeholders may be static. Data screens MUST render discernible **loading, error with Retry, empty, and success** states; retries MUST not require page reload or create request storms.
 - UI mutations MUST update from authoritative API responses or refetch. Distinguish pending/error/success states and prevent double submission. Review filters persist when the drawer closes; statistics match the returned records; data for A01 MUST never overwrite A02.
@@ -201,7 +210,7 @@ The mock MAY use fixed scheduling fixtures; it MUST provide genuine testable Pro
 - Tailwind follows one spacing/type/contrast system; body text **>=16px**, normal text/buttons contrast >=4.5:1, independent tap targets >=44px; mobile-first at **360, 768, 1280px**, no horizontal clipping or hidden overflow. Tables MAY scroll inside dedicated wrappers; review drawer and list both remain readable.
 - Render valid semantic HTML: landmarks, one logical `<h1>` per screen, sensible heading levels, `<button>` for actions, links for navigation, associated `<label>` for inputs, meaningful `alt` for images, keyboard operability and visible focus. **Zero W3C HTML errors** on checked main screens. Do not mask layout failures with global `overflow-x: hidden`.
 - Tests for each feature MUST cover user-visible actions, role navigation, one error/retry/empty case, and form failure where applicable. Prefer React Testing Library queries by **role and accessible name** rather than brittle class selectors; Vitest tests MUST be real assertions, not snapshots alone.
-- Preserve the original three-screen user journey **Create Recruitment Campaign → Application Review → Interview Scheduling** within the expanded C1–C11 navigation. These are related views of **one campaign**; moving between them MUST NOT by itself invent a submission, approval or interview. After any change to fixture data, rerun consistency checks for titles, statuses, dates, identities, row totals and actual interval overlaps. This rule survives PA#2, while PA#2's filesystem navigation requirements do not apply to BrowserRouter.
+- Preserve the original three-screen user journey **Create Recruitment Campaign → Application Review → Interview Scheduling** within the expanded C1–C11 navigation. These are related views of **one campaign**; moving between them MUST NOT by itself invent a submission, approval or interview. After any change to fixture data, rerun consistency checks for titles, statuses, dates, identities, row totals and actual interval overlaps. This rule survives PA#2, while PA#2's filesystem navigation requirements do not apply to PA3 routing.
 
 ## Article VI — domain invariants: R1–R8 are server laws
 
@@ -314,7 +323,7 @@ The Go backend MUST expose `/api` on `PORT` (default/local usually 3001); no clo
 
 Both developers MAY work concurrently with signed-off interfaces and fixtures, regardless of whether an upstream feature is complete. Shared high-contention files (`docs/api/README.md`, shared errors/DTOs, migrations, `server/internal/app` wiring, `.github/workflows/`, `AGENTS.md`, this constitution) follow a **single-writer + peer approval** rule. No domain-specific code should require direct imports from another module's controller.
 
-**Branch/PR rule:** one meaningful feature/module change per PR; branch from latest green main; commits reflect actual sequence (`spec`, `contract`, `test RED`, `implementation GREEN`, `docs/evidence`, harness changes separate). Each PR MUST state module and linked C/F/R/S, interface changes, API/DB impact, tests and commands with results, security/ownership implications, what the agent changed/rejected, rollback considerations, and a review checklist. Other teammate reviews source **and tests**, validates major failure cases, and approves before merge; author owns and understands their commits. Never rewrite or split history afterward to fake chronology. Document real merge and CI evidence.
+**Branch/PR rule:** one meaningful feature/module change per PR; for PA3, branch from reviewed green staging and target staging through a peer-reviewed PR with passing CI; commits reflect actual sequence (`spec`, `contract`, `test RED`, `implementation GREEN`, `docs/evidence`, harness changes separate). Each PR MUST state module and linked C/F/R/S, interface changes, API/DB impact, tests and commands with results, security/ownership implications, what the agent changed/rejected, rollback considerations, and a review checklist. Other teammate reviews source **and tests**, validates major failure cases, and approves before merge; author owns and understands their commits. Never rewrite or split history afterward to fake chronology. Document real merge and CI evidence.
 
 **Human-only gates:** instructor exception/source verification; product-owner scope decisions; destructive migration/DB reset; final API contract/significant schema change; protected-branch merge; production uploads of real CVs; live confirmed schedule or published result affecting real people; optional feature scope; tag `final` and final submission; any code neither member can yet explain. AI agents MAY propose changes but MUST NOT perform these operations without explicit contemporaneous human approval, and MUST NOT impersonate an approver.
 
@@ -395,7 +404,7 @@ On every task, an agent MUST: (a) identify source authority and module, (b) read
 - `PA6-rubric-final-demo-and-oral.pdf`: exact final build, 11-feature main flow, backend security/error demonstrations, slide/video limits and individual explanations.
 - `Final project — milestones, features and rubrics (24KTPM1).pdf`: schedule/overall summary. If inconsistent with an individual PA rubric, the PA rubric controls.
 
-**New team stack choices in this constitution, not claims from the source documents:** Chi v5 instead of the master plan's `net/http ServeMux`; pgx/v5 retained; Testify added for Go assertion helpers; React Router v7 `BrowserRouter` selected; Tailwind chosen as the sole CSS framework; Vitest/React Testing Library chosen for client tests. The team must verify the actual lecturer Go exception covers any required build/test changes, and must preserve existing already-approved PA#3 contract/routes rather than rewriting them merely to match these recommendations.
+**New team stack choices in this constitution, not claims from the source documents:** Chi v5 instead of the master plan's `net/http ServeMux`; pgx/v5 retained; Testify added for Go assertion helpers; React Router v7 BrowserRouter in the original proposal, with HashRouter proposed for PA3 under D01; Tailwind chosen as the sole CSS framework; Vitest/React Testing Library chosen for client tests. The team must verify the actual lecturer Go exception covers any required build/test changes, and must preserve existing already-approved PA#3 contract/routes rather than rewriting them merely to match these recommendations.
 
 
 ## Legacy constitution concordance (PA#2 → project-wide)

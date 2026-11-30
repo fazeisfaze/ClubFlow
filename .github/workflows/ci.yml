@@ -3,7 +3,7 @@ name: CI
 on:
   push:
   pull_request:
-    branches: [main]
+    branches: [main, staging]
   workflow_dispatch:
 
 permissions:
@@ -32,16 +32,29 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: npm ci
+      - run: npm ci --prefix client
       - run: npm run format:check
       - run: npm run lint
       - run: npm test
+        env:
+          PA3_FULL_REPLAY: '1'
+      - run: npm run test:client
       - run: npm run build
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:browser
+      - run: node scripts/check-pa3-a-campaign.mjs
+      - run: node scripts/check-public-campaign.mjs
+      - name: Verify Member B browser flow and mock modes
+        run: |
+          for mode in normal slow error empty; do
+            MOCK_MODE="$mode" node scripts/check-pa3.mjs
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-browser-evidence
-          path: .cache/browser-check/
+          path: |
+            .cache/browser-check/
+            .cache/pa3-integrated/
           include-hidden-files: true
           if-no-files-found: error
 

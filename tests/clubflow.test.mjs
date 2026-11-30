@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as ClubFlow from '../src/domain.js';
-import { campaignDefaults, createInitialState, hydrateState, interviewerDefaults, roomDefaults } from '../src/data.js';
+import * as ClubFlow from '../client/src/domain.js';
+import { campaignDefaults, createInitialState, hydrateState, interviewerDefaults, roomDefaults } from '../client/src/data.js';
 
 function readySchedule() {
   const state = createInitialState();

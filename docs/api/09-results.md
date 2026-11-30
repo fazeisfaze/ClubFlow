@@ -1,6 +1,6 @@
 # Application results
 
-`Result`: `{applicationId:string,decision:"PASS"|"FAIL",publishedAt:string|null}`. Application paths use application IDs; the publication path takes a campaign ID. No query parameters apply. Every endpoint may return `401`, `403`, `404` or `500`. Applicants see only published results belonging to their own applications. PA3 example covers an assessed shortlisted application; treatment of screened-out applications is open for product-owner clarification.
+`Result`: `{applicationId:string,decision:"PASS"|"FAIL",publishedAt:string|null}`. Application paths use application IDs; the publication path takes a campaign ID. No query parameters apply. Every endpoint may return `401`, `403`, `404` or `500`. Applicants see only published results belonging to their own applications. Screening rejection stays visible in [My Applications](05-applications.md) and is not a Pass/Fail result. Additional rejection messaging is outside the current contract.
 
 ## `GET /api/campaigns/:id/results`
 
@@ -39,14 +39,14 @@ Content-Type: application/json
 
 ## `POST /api/campaigns/:id/results/publish`
 
-Executive. JSON requires `applicationId` (existing string in this campaign). `200`: published `Result`; records one in-app notification for its applicant. Same publication retried returns the existing result without an additional notice. `400` for bad body; `404` for an ID outside the campaign; `409` for no recorded decision.
+Executive. JSON requires `applicationId` (existing string in this campaign) and `expectedDecision` (`PASS` or `FAIL`, as last reviewed). `200`: published `Result`; records one in-app notification for its applicant. A retry with the same decision returns the existing result without an additional notice. `400` for bad body; `404` for an ID outside the campaign; `409` for no recorded decision or a decision that differs from the expected value. A mismatch returns `details.currentResult` and makes no changes.
 
 ```http
 POST /api/campaigns/recruitment-2026/results/publish
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"applicationId":"A01"}
+{"applicationId":"A01","expectedDecision":"PASS"}
 ```
 
 ```http
@@ -75,3 +75,5 @@ Content-Type: application/json
 ## Changes
 
 - 2026-11-29 — Proposed per-application recording, publication and visibility.
+- 2026-11-29 — Publication requires the decision the Executive reviewed.
+- 2026-11-30 — Clarified the distinction between screening status and an assessed recruitment result. The B result behavior and replay are unchanged.
