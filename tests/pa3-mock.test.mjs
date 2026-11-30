@@ -75,14 +75,20 @@ const baselineExamples = JSON.parse(
   ),
 );
 
-test('PA3 contract keeps the baseline assertions and pairs every draft example', () => {
-  const docs = readdirSync('docs/api').filter((name) =>
-    /^\d.*\.md$/.test(name),
-  );
-  let count = 0;
-  for (const file of docs) {
+function readContractExamples() {
+  const examples = {};
+  for (const file of readdirSync('docs/api').sort()) {
+    if (!/^\d.*\.md$/.test(file)) continue;
     const doc = readFileSync(`docs/api/${file}`, 'utf8').replace(/\r\n/g, '\n');
-    const blocks = [...doc.matchAll(/```(http|sh)\n([\s\S]*?)\n```/g)];
+    examples[file] = [...doc.matchAll(/```(http|sh)\n([\s\S]*?)\n```/g)];
+  }
+  return examples;
+}
+
+test('PA3 contract keeps the baseline assertions and pairs every draft example', () => {
+  const docs = readContractExamples();
+  let count = 0;
+  for (const [file, blocks] of Object.entries(docs)) {
     assert.equal(blocks.length % 2, 0, file);
     let baselineIndex = 0;
     const baseline = baselineExamples[file] ?? [];
@@ -107,9 +113,109 @@ test('PA3 contract keeps the baseline assertions and pairs every draft example',
     assert.equal(baselineIndex, baseline.length, file);
   }
   for (const file of Object.keys(baselineExamples))
-    assert.ok(docs.includes(file), file);
-  assert.equal(count, docs.includes('05-applications.md') ? 44 : 22);
+    assert.ok(Object.hasOwn(docs, file), file);
+  assert.equal(count, Object.hasOwn(docs, '05-applications.md') ? 44 : 22);
 });
+
+function fullReplayRequest(example, substitute) {
+  const [, language, source] = example;
+  const request = substitute(source);
+  if (language === 'sh') {
+    // Replay the documented curl form without interpreting shell code.
+    const [command, ...options] = request.split(/\s+\\\n\s*/);
+    const path = command.match(/^curl -sS -i "\$BASE_URL(\/api\/[^"]+)"$/)?.[1];
+    assert.ok(path, command);
+    const body = new FormData();
+    const headers = new Headers();
+    for (const option of options) {
+      const match = option.match(/^(-H|--form-string|-F) '([^']+)'$/);
+      assert.ok(match, option);
+      const [, flag, argument] = match;
+      if (flag === '-H') {
+        const separator = argument.indexOf(': ');
+        assert.ok(separator > 0, option);
+        headers.append(argument.slice(0, separator), argument.slice(separator + 2));
+      } else if (flag === '--form-string') {
+        const separator = argument.indexOf('=');
+        assert.ok(separator > 0, option);
+        body.append(argument.slice(0, separator), argument.slice(separator + 1));
+      } else {
+        assert.equal(argument, 'cv=@mock/data/sample-cv.pdf;type=application/pdf');
+        const pdf = new Blob([readFileSync('mock/data/sample-cv.pdf')], { type: 'application/pdf' });
+        body.append('cv', pdf, 'sample-cv.pdf');
+      }
+    }
+    return { path, method: 'POST', headers, body };
+  }
+  const [head, body] = request.split('\n\n');
+  const [line, ...headerLines] = head.split('\n');
+  const [method, path] = line.split(' ');
+  const headers = new Headers();
+  for (const entry of headerLines) {
+    const separator = entry.indexOf(': ');
+    assert.ok(separator > 0, entry);
+    headers.append(entry.slice(0, separator), entry.slice(separator + 2));
+  }
+  return { path, method, headers, body };
+}
+
+test(
+  'PA3 mock replays all 44 current contract examples',
+  { skip: process.env.PA3_FULL_REPLAY !== '1', timeout: 30000 },
+  () =>
+    withMock('normal', async (send) => {
+      const bindings = new Map();
+      for (const alias of [...Object.keys(demo), 'studentB']) {
+        bindings.set(`token:${alias}`, await login(send, alias.toLowerCase() === 'studentb' ? 'studentb' : alias));
+      }
+      const substitute = (example) =>
+        example.replace(/\{\{([^}]+)\}\}/g, (_placeholder, key) => {
+          assert.ok(bindings.has(key), `Unbound example value: ${key}`);
+          return bindings.get(key);
+        });
+      let executed = 0;
+      for (const [file, blocks] of Object.entries(readContractExamples())) {
+        for (let index = 0; index < blocks.length; index += 2) {
+          const { path, ...init } = fullReplayRequest(blocks[index], substitute);
+          const [head, expectedBody] = blocks[index + 1][2].split('\n\n');
+          const expectedType = head.match(/^Content-Type: ([^;\n]+).*$/m)?.[1];
+          const response = await send(path, init);
+          executed += 1;
+          const label = `Example ${executed} in ${file}: ${init.method} ${path}`;
+          const body = await response.text();
+          assert.equal(response.status, Number(head.split(' ')[1]), `${label}\n${body}`);
+          assert.equal(response.headers.get('content-type')?.split(';')[0], expectedType, label);
+          if (expectedType === 'application/json') {
+            const actual = JSON.parse(body);
+            if (init.method === 'POST' && path === '/api/campaigns') {
+              const department = actual.campaign?.departments?.[0];
+              bindings.set('campaignId', actual.campaign?.id);
+              bindings.set('departmentId', department?.id);
+              bindings.set('positionId', department?.positions?.[0]?.id);
+            }
+            if (response.status === 201 && path.endsWith('/applications')) {
+              bindings.set('applicationId', actual.application?.id);
+            }
+            for (const [key, id] of bindings) {
+              assert.ok(typeof id === 'string' && id.length > 0, `${label} missing ${key}`);
+            }
+            shape(actual, JSON.parse(substitute(expectedBody).replace(/\{…\}|\[…]|"…"|…/g, '"…"')));
+          } else if (expectedType === 'application/pdf') {
+            assert.match(body, /^%PDF-/, label);
+          } else if (expectedType === 'text/csv') {
+            const expectedRows = substitute(expectedBody).split('\n');
+            const actualRows = body.trimEnd().split(/\r?\n/);
+            assert.equal(actualRows[0], expectedRows[0], label);
+            if (path.includes('/applications.csv')) {
+              assert.equal(actualRows.length, 2, label);
+              assert.ok(actualRows[1].startsWith(expectedRows[1].replace(/…$/, '')), label);
+            }
+          }
+        }
+      }
+      assert.equal(executed, 44);
+    }),
+);
 
 test(
   'PA3 mock replays contract examples in resource file order',
