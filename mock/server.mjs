@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -160,10 +161,10 @@ route('GET', '/campaigns/published', null, () => {
 const executive = ['executive'];
 const interviewer = ['interviewer'];
 const applicant = ['applicant'];
-function setupDto() {
+function setupDto(setup = state.setup, locked = state.confirmed) {
   return {
-    setup: state.setup,
-    locked: state.confirmed,
+    setup,
+    locked,
     roomCatalogue: state.rooms.map(({ id, name }) => ({ id, name })),
     interviewerCatalogue: state.interviewers.map(({ id, name }) => ({
       id,
@@ -178,6 +179,112 @@ const isDate = (value) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString().startsWith(`${value}T`);
+const drafts = new Map();
+
+function draftFrom(input) {
+  const fields = {};
+  function text(record, key, limit, path = key) {
+    const value = Object.hasOwn(record, key) ? record[key] : '';
+    if (typeof value !== 'string' || value.length > limit)
+      fields[path] = `Enter up to ${limit} characters.`;
+    return value;
+  }
+  function rows(record, key, path = key) {
+    const value = Object.hasOwn(record, key) ? record[key] : [];
+    if (
+      !Array.isArray(value) ||
+      value.length > 30 ||
+      value.some((row) => !row || typeof row !== 'object' || Array.isArray(row))
+    ) {
+      fields[path] = 'Enter up to 30 valid rows.';
+      return [];
+    }
+    return value;
+  }
+  function known(record, keys, path = '') {
+    for (const key of Object.keys(record))
+      if (!keys.includes(key)) fields[`${path}${key}`] = 'Unknown field.';
+  }
+  known(input, [
+    'name',
+    'club',
+    'description',
+    'instructions',
+    'opensAt',
+    'closesAt',
+    'departments',
+  ]);
+  const draft = Object.fromEntries(
+    Object.entries({
+      name: 120,
+      club: 120,
+      description: 5000,
+      instructions: 2000,
+    }).map(([key, limit]) => [key, text(input, key, limit)]),
+  );
+  for (const key of ['opensAt', 'closesAt']) {
+    draft[key] = input[key] ?? null;
+    if (draft[key] !== null && !isDate(draft[key]))
+      fields[key] = 'Enter a valid date.';
+  }
+  draft.departments = rows(input, 'departments').map((department, index) => {
+    const path = `departments[${index}].`;
+    known(department, ['name', 'positions'], path);
+    return {
+      id: randomUUID(),
+      name: text(department, 'name', 120, `${path}name`),
+      positions: rows(department, 'positions', `${path}positions`).map(
+        (position, nested) => {
+          const prefix = `${path}positions[${nested}].`;
+          known(
+            position,
+            ['title', 'description', 'requirements', 'quota'],
+            prefix,
+          );
+          const quota = position.quota ?? null;
+          if (
+            quota !== null &&
+            (!Number.isInteger(quota) || quota < 0 || quota > 1000)
+          )
+            fields[`${prefix}quota`] = 'Enter an integer from 0 to 1000.';
+          return {
+            id: randomUUID(),
+            title: text(position, 'title', 120, `${prefix}title`),
+            description: text(
+              position,
+              'description',
+              2000,
+              `${prefix}description`,
+            ),
+            requirements: text(
+              position,
+              'requirements',
+              2000,
+              `${prefix}requirements`,
+            ),
+            quota,
+          };
+        },
+      ),
+    };
+  });
+  if (Object.keys(fields).length) invalid(fields);
+  return { ...draft, id: randomUUID(), state: 'Draft', locked: false };
+}
+
+route('POST', '/campaigns', executive, async ({ req }) => {
+  const draft = draftFrom(await body(req));
+  drafts.set(draft.id, draft);
+  return success({ campaign: draft }, 201);
+});
+
+route('GET', '/campaigns/:id', executive, ({ params: [id] }) => {
+  const draft = drafts.get(id);
+  return success({
+    campaign: draft ?? { ...campaign(id), locked: state.confirmed },
+  });
+});
+
 const isTime = (value) =>
   typeof value === 'string' && Number.isFinite(parseMinute(value));
 
@@ -250,6 +357,7 @@ route(
   '/campaigns/:id/interview-setup',
   executive,
   ({ params: [id] }) => {
+    if (drafts.has(id)) return success(setupDto(null, false));
     campaign(id);
     return success(setupDto());
   },

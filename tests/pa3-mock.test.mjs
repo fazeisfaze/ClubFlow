@@ -69,11 +69,16 @@ function shape(actual, expected) {
 
 // Preserved request/response fences from staging 5e9ae28, in resource order.
 const baselineExamples = JSON.parse(
-  readFileSync(new URL('./fixtures/pa3-member-b-replay.json', import.meta.url), 'utf8'),
+  readFileSync(
+    new URL('./fixtures/pa3-member-b-replay.json', import.meta.url),
+    'utf8',
+  ),
 );
 
 test('PA3 contract keeps the baseline assertions and pairs every draft example', () => {
-  const docs = readdirSync('docs/api').filter((name) => /^\d.*\.md$/.test(name));
+  const docs = readdirSync('docs/api').filter((name) =>
+    /^\d.*\.md$/.test(name),
+  );
   let count = 0;
   for (const file of docs) {
     const doc = readFileSync(`docs/api/${file}`, 'utf8').replace(/\r\n/g, '\n');
@@ -84,17 +89,25 @@ test('PA3 contract keeps the baseline assertions and pairs every draft example',
     for (let i = 0; i < blocks.length; i += 2) {
       const [, language, request] = blocks[i];
       const [, responseLanguage, response] = blocks[i + 1];
-      assert.match(request, language === 'sh' ? /^curl / : /^(GET|POST|PUT|PATCH) \/api\//, file);
+      assert.match(
+        request,
+        language === 'sh' ? /^curl / : /^(GET|POST|PUT|PATCH) \/api\//,
+        file,
+      );
       assert.equal(responseLanguage, 'http', file);
       assert.match(response, /^HTTP\/1\.1 [1-5]\d{2} /, file);
-      if (request === baseline[baselineIndex] && response === baseline[baselineIndex + 1]) {
+      if (
+        request === baseline[baselineIndex] &&
+        response === baseline[baselineIndex + 1]
+      ) {
         baselineIndex += 2;
       }
       count += 1;
     }
     assert.equal(baselineIndex, baseline.length, file);
   }
-  for (const file of Object.keys(baselineExamples)) assert.ok(docs.includes(file), file);
+  for (const file of Object.keys(baselineExamples))
+    assert.ok(docs.includes(file), file);
   assert.equal(count, docs.includes('05-applications.md') ? 44 : 22);
 });
 
@@ -441,11 +454,16 @@ test(
 test('Executive drafts have independent identities and empty setup', () =>
   withMock('normal', async (send) => {
     const token = await login(send, 'exec');
-    const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    };
     const ids = [];
     for (const name of ['First', 'Second']) {
       const created = await send('/api/campaigns', {
-        method: 'POST', headers, body: JSON.stringify({ name }),
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ name }),
       });
       assert.equal(created.status, 201);
       const { campaign } = await created.json();
@@ -453,11 +471,17 @@ test('Executive drafts have independent identities and empty setup', () =>
       const read = await send(`/api/campaigns/${campaign.id}`, { headers });
       assert.equal(read.status, 200);
       assert.equal((await read.json()).campaign.name, name);
-      const setup = await send(`/api/campaigns/${campaign.id}/interview-setup`, { headers });
+      const setup = await send(
+        `/api/campaigns/${campaign.id}/interview-setup`,
+        { headers },
+      );
       assert.equal(setup.status, 200);
       assert.equal((await setup.json()).setup, null);
     }
     assert.notEqual(...ids);
-    const seeded = await send('/api/campaigns/recruitment-2026/interview-setup', { headers });
+    const seeded = await send(
+      '/api/campaigns/recruitment-2026/interview-setup',
+      { headers },
+    );
     assert.equal((await seeded.json()).setup.date, '2026-11-07');
   }));

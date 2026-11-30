@@ -1,0 +1,11 @@
+# PA3 Member A implementation verification
+
+| Task | Evidence | Status |
+| --- | --- | --- |
+| T002/T003 | Local `b028a45`, 37 tests passed previously, including exact 22 B replays and 44 structural pairs | Local verification complete. Staging review remains pending. |
+| T001 | Remote staging observed at `5e9ae28beb4f9e92a469b72552cc3a118d0c2e93`. Room/date rule prepared in `docs/api/04-interview-setup.md`. | Blocked on named peer review and green contract-only staging commit. |
+| T004 onward | Start from the reviewed staging contract. Record behavioral RED and GREEN separately. | Pending |
+
+## First implementation slice
+
+The requester authorized implementation on a staging-derived feature branch before merge review. RED `fef5fd2` observed 404 instead of 201 for draft creation. GREEN verifies two distinct draft IDs, read by ID, nullable setup per draft and unchanged seeded setup. `npm test` passed 38/38 and `npm run build` passed. Publication, first setup writes, scheduling integration and A views remain pending.
