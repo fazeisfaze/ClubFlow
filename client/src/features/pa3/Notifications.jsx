@@ -25,10 +25,7 @@ function Published({ result }) {
 
 function Notices({ token }) {
   const list = useResource('/api/notifications', token);
-  const campaign = useResource('/api/campaigns/published');
-  const positions =
-    campaign.data?.campaign?.departments.flatMap((item) => item.positions) ??
-    [];
+  const applications = useResource('/api/applications/mine', token);
   return (
     <Card title="Kết quả đã công bố">
       <div className="space-y-3 p-5">
@@ -43,15 +40,17 @@ function Notices({ token }) {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
                 >
                   <div>
-                    <h3 className="font-bold">
+                    <h3 className="break-all font-bold">
                       {item.applicationId} ·{' '}
-                      {positions.find(({ id }) => id === item.positionId)
-                        ?.title ?? item.positionId}
+                      {applications.data?.applications.find(
+                        ({ id }) => id === item.applicationId,
+                      )?.position ?? item.positionId}
                     </h3>
                     <Published result={item} />
                   </div>
                   <ButtonLink
                     variant="secondary"
+                    className="max-w-full break-all"
                     href={`#/pa3/result/${resourceId(item.applicationId)}`}
                   >
                     Mở hồ sơ {item.applicationId}

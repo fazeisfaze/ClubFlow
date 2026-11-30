@@ -182,3 +182,96 @@ The assistant ran `npm test`, `npm run build`, browser checks at 360/768/1280 px
 - **Tool:** OpenCode, Git and GitHub CLI.
 - **Request:** Stop the second independent review, then commit and open a pull request for the current Member B branch.
 - **Changed:** Stopped the second reviewer before a verdict and recorded the review limit in `FRONTEND.md`. The first review's fixes and verification remain in the branch.
+
+### 30 November 2026 — Member A baseline documentation
+
+- **Tool:** Codex, Git, GitHub CLI, npm and pdftotext.
+- **Request:** Read the Member A prompt pack and prepare the appropriate Markdown.
+- **Changed:** Added the [baseline audit](checks/pa3-a-baseline.md), [decision register](docs/decisions/PA3-A-integration-decisions.md) and a translated request entry in brief.md.
+- **Rejected:** No decision was approved during this task.
+- **Checks:** Verified remote staging and CI, 36 passing tests, passing lint and a successful temporary production build. Format check flagged nine files. Browser and HTML evidence is historical.
+
+### 30 November 2026 — Member A P2 governance
+
+- **Tool** — Codex, Spec Kit template resolver and Git.
+- **Request** — Continue the Member A prompt pack after the conversation approval of D01–D05.
+- **Changed** — Drafted constitution 1.2.0, updated AGENTS.md and recorded the request and review gate. [Decision register](docs/decisions/PA3-A-integration-decisions.md)
+- **Rejected** — The first PowerShell substitution used an unsupported overload and wrote no file. Retried with a plain string replacement.
+- **Checks** — Resolved the Spec Kit constitution template and checked the Markdown diff. Application verification belongs to later phases.
+
+### 30 November 2026 — Member A P3 requirements
+
+- **Tool** — Codex, Spec Kit template and path resolvers, pdftotext, Git and Python.
+- **Request** — Record the constitution approval and continue the Member A prompt pack with P3.
+- **Changed** — Recorded the requester's approval and drafted the Member A index, 12 separate specifications and 12 requirements checklists, including the B handoffs and open integration questions. [Requirements index](specs/PA3-member-A.md) · [Approval record](docs/decisions/PA3-A-integration-decisions.md)
+- **Checks** — Resolved all 12 module paths and verified 71 relative links and 36 requirement-to-acceptance pairs. Git diff whitespace check passed. Application behavior was not tested in this documentation step.
+
+### 30 November 2026 — Member A P4 integration clarification
+
+- **Tool** — Codex, Spec Kit prerequisite resolver, Node, Git and Python.
+- **Request** — Record approval of the P3 requirements and continue to P4.
+- **Changed** — Documented options and proposed dispositions for Q01–Q04, the shared data model, the scenario matrix and replay constraints. Linked the affected requirements and recorded the P3 requester approval. [Research](specs/_crosscutting/pa3-a/research.md) · [Decision register](docs/decisions/PA3-A-integration-decisions.md)
+- **Checks** — The four existing PA3 mock tests passed. Validated 91 relative links and all P4 module requirement/acceptance references. The proposed C1–C11 walkthrough and new operations await review and implementation.
+
+### 30 November 2026 — Member A P5 contract draft
+
+- **Tool** — Codex, Git, Python and Node.
+- **Request** — Record the requester's P4 approval and continue with the P5 contract-only draft.
+- **Changed** — Documented Executive campaign and demo milestones, Applicant submission and owned list, Executive screening and review CSV, and the single-mock replay sequence. [API index](docs/api/README.md) · [Replay ledger](checks/pa3-contract-review.md)
+- **Checks** — Verified 33 distinct endpoints and 44 documented examples, including structural and JSON checks. Replayed the 22 committed B examples against the current provider with an explicit request count. The existing integrated replay failed when it skipped CRLF fences and misread a multipart response. The proposed endpoints await implementation and full replay.
+
+### 30 November 2026 — Member A P6 implementation planning
+
+- **Tool** — Codex, Spec Kit plan setup, Git and Python.
+- **Request** — Record the requester's approval of P5 and continue to P6.
+- **Changed** — Added the 12 module plans, the shared architecture and verification plan, and a quickstart. Recorded peer approval and the contract-only staging commit as implementation prerequisites. [P6 plan](specs/_crosscutting/pa3-a/plan.md) · [Quickstart](specs/_crosscutting/pa3-a/quickstart.md)
+- **Checks** — Ran Spec Kit plan setup for all 12 modules. Verified 129 relative links, 44 existing source references and 36 requirement/acceptance pairs. Git diff whitespace check passed. Runtime verification awaits implementation.
+
+### 30 November 2026 — Member A P7 execution tasks
+
+- **Tool** — Codex, Spec Kit task-template and prerequisite resolvers, Git, pdftotext and Python.
+- **Request** — Record the requester's approval of P6 and continue to P7.
+- **Changed** — Added 12 module task lists, 15 shared execution tasks, traceability and the nine-criterion rubric matrix. [Shared tasks](specs/_crosscutting/pa3-a/tasks.md) · [Rubric targets](specs/_crosscutting/pa3-a/rubric-matrix.md)
+- **Checks** — Resolved all 12 module prerequisites. Verified 95 task IDs and their dependencies, 113 relative links and all nine rubric rows. All new behavior and evidence tasks are pending.
+- **Correction** — The initial staged diff detected trailing-space Markdown hard breaks in the new documents. Replaced those hard breaks with explicit Markdown escapes before the commit.
+
+### 30 November 2026 — Member A P8 audit
+
+- **Tool** — Codex including a separate read-only review, Spec Kit analyze/checklist prerequisites, Git, GitHub CLI, pdftotext and Node.
+- **Request** — Record P7 approval and continue through P9.
+- **Changed** — Added the independent-review findings and P9 readiness checklist, and recorded the approval and entry gate. [Audit](checks/pa3-a-spec-audit.md)
+- **Checks** — Resolved all 12 module prerequisites and checked the current remote staging head and its successful CI. On the draft worktree, 35 of 36 root tests passed. The contract replay failed before reaching new behavior because its parser skipped CRLF fences and handled a multipart response as a request.
+- **Rejected** — P9 implementation did not start. The reviewed A contract is absent from staging, peer approval is pending, and playback and test-stack blockers remain open.
+
+## 2026-11-30 — P8 remediation
+
+Requester asked to correct P8 contradictions and the P9-opening checklist. Updated specs, shared/module plans/tasks, API draft, decision record, audit and checklist. Preserved constitution and original B examples. Fresh separate P8 reviewer found legacy browser CI migration and precontract inventory issues; assigned explicit corrections before router/contract merges. Static checks passed: 95 unique tasks with resolvable acyclic parsed dependencies, all 44 original B HTTP fences retained, and git diff --check. No source/test implementation, dependency install, build, PR, merge or passing runtime test claimed. P9 remains gated on actual review/staging/checker/grading evidence; historical prompt gaps stay explicit.
+
+### 2026-11-30 - Final P8 review and P9 harness preparation
+
+Tool: Codex. Request: complete the independent readiness audit and begin P9 with the B checklist incomplete.
+
+Changed: final audit and readiness checklist. Local commit b028a45 pins 22 B examples and validates the 44-pair draft inventory. npm test passed 37/37. The stock CRLF replay previously skipped all example assertions. Provider, consumer, full live replay and staging CI remain pending.
+
+### 2026-11-30 - Member A contract replay and Executive review
+
+Tool: Codex with speckit-implement. Request: resume the existing Member A branch, preserve RED–GREEN chronology and continue all executable PA3 tasks.
+
+The standalone replay checkpoint ed19bba failed at the missing Executive list. Commit 9fa2928 added the review provider and seeded completion milestone and passed the 44 contract cases, all 22 original B cases and the review regression. The full run passed 42/42. Lint, format check and build passed. Chrome verified C1/C3 and the existing B flows in the applicable modes. Nu passed 24 PA3 and nine PA2 renders. Named B review, joint D01 approval and the contract-only staging gate still block remaining dependent integration. See checks/pa3-a-execution-state.md.
+
+### 2026-11-30 — Integrated Member A and Member B flow
+
+- **Actor and tools** — Codex with speckit-implement, Git, Node, npm, Playwright, Vitest, React Testing Library, Chrome and W3C Nu.
+- **Request** — Create a branch from the existing Member A HEAD, continue without waiting for Member B review, adapt Member B where necessary, commit each feature, then push and open a PR. The original text is recorded in brief.md.
+- **Changed** — HashRouter and a shared session in a71336f, Applicant submission and owned dashboard in c295ff8, Executive review in 2d11fe4, campaign-specific schedules, interviews and results in d1a094b, and API-backed compatibility routes in 8dc6001.
+- **Checked** — The integrated browser flow followed two newly submitted positions through separate screening outcomes and one published result. The seeded flow and all four mock modes passed. Root tests passed 42/42, including both replay lanes. Five component cases passed. Nu passed 33 integrated renders and nine alias renders. See checks/pa3-integrated-verification.md.
+- **Correction** — The unknown-route assertion initially timed out against the old route fallback. HashRouter now renders a dedicated not-found view. The spacing-sensitive theme regression then failed after formatting, so its source assertion was redirected to the active shared toggle and the browser check verifies persistence after reload.
+- **Correction** — Component tests initially loaded React from both installs and threw an invalid hook error. Test dependencies now live in client and the root command delegates there. A subsequent file-input test showed the simulated list was not copied into FormData by jsdom. Apply now reads the native selected File and sets the multipart field explicitly, with both component and browser regressions.
+- **Rejected** — Replacing seeded fixtures with new demo records, claiming the lecturer's score from a local run, and copying the original PA2 screens into the active PA3 aliases.
+
+### 2026-11-30 — Member B scheduling review corrections
+
+- **Tools** — Codex with speckit-implement, Node tests, Playwright and Git.
+- **Request** — Implement the three findings raised on PR #10. The review reproduced mutable referenced slots, double booking across campaigns and an invalid closing date surviving publication.
+- **Changed** — Committed the scheduling rules in the contract first, then added HTTP regressions and provider guards for all three cases.
+- **Checked** — The failing HTTP assertions observed 200 for each prohibited write before the respective fix. Root tests passed 43/43 with both replay lanes, five component tests passed, and lint, formatting, build and the integrated walkthrough passed.

@@ -29,7 +29,16 @@ function Check({ checked, onChange, children }) {
 }
 
 function SetupForm({ initial, campaign, path, token }) {
-  const [setup, setSetup] = useState(initial.setup);
+  const [setup, setSetup] = useState(
+    () =>
+      initial.setup ?? {
+        date: '',
+        durationMinutes: 20,
+        slots: [],
+        selectedRoomIds: [],
+        interviewers: [],
+      },
+  );
   const action = useAction();
   const fields = action.error?.fields ?? {};
   const positions = campaign.departments.flatMap((item) => item.positions);
@@ -262,6 +271,7 @@ export default function Setup({ campaign, base, token }) {
     <Resource resource={resource}>
       {(initial) => (
         <SetupForm
+          key={campaign.id}
           initial={initial}
           campaign={campaign}
           path={path}

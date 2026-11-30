@@ -1,0 +1,60 @@
+{
+  "01-auth.md": [
+    "POST /api/auth/login\nContent-Type: application/json\n\n{\"email\":\"studenta@clubflow.test\",\"password\":\"studenta-demo\"}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"token\":\"…\",\"user\":{\"id\":\"u-studenta\",\"name\":\"An Nguyễn\",\"role\":\"applicant\"}}"
+  ],
+  "02-campaigns.md": [
+    "GET /api/campaigns/published",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"campaign\":{\"id\":\"recruitment-2026\",\"name\":\"Tuyển thành viên Câu lạc bộ 2026\",\"club\":\"CLB Sáng tạo Sinh viên\",\"description\":\"…\",\"opensAt\":\"2026-10-01\",\"closesAt\":\"2026-10-30\",\"instructions\":\"…\",\"acceptingApplications\":false,\"departments\":[…]}}"
+  ],
+  "04-interview-setup.md": [
+    "GET /api/campaigns/recruitment-2026/interview-setup\nAuthorization: Bearer {{token:exec}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"setup\":{…},\"roomCatalogue\":[…],\"interviewerCatalogue\":[…],\"locked\":false}",
+    "PUT /api/campaigns/recruitment-2026/interview-setup\nAuthorization: Bearer {{token:exec}}\nContent-Type: application/json\n\n{\"date\":\"2026-11-07\",\"durationMinutes\":20,\"slots\":[{\"id\":\"slot-0900\",\"start\":\"09:00\",\"end\":\"09:20\"},{\"id\":\"slot-0920\",\"start\":\"09:20\",\"end\":\"09:40\"},{\"id\":\"slot-0940\",\"start\":\"09:40\",\"end\":\"10:00\"},{\"id\":\"slot-1000\",\"start\":\"10:00\",\"end\":\"10:20\"},{\"id\":\"slot-1020\",\"start\":\"10:20\",\"end\":\"10:40\"},{\"id\":\"slot-1040\",\"start\":\"10:40\",\"end\":\"11:00\"}],\"selectedRoomIds\":[\"room-c101\",\"room-c102\"],\"interviewers\":[{\"id\":\"interviewer-mai\",\"positionIds\":[\"content-creator\"],\"slotIds\":[\"slot-0900\",\"slot-0920\",\"slot-0940\",\"slot-1000\",\"slot-1020\",\"slot-1040\"]},{\"id\":\"interviewer-bao\",\"positionIds\":[\"communications\"],\"slotIds\":[\"slot-0900\",\"slot-0920\",\"slot-0940\",\"slot-1000\",\"slot-1020\",\"slot-1040\"]},{\"id\":\"interviewer-linh\",\"positionIds\":[\"content-creator\",\"communications\"],\"slotIds\":[\"slot-0900\",\"slot-0920\",\"slot-0940\",\"slot-1000\",\"slot-1020\",\"slot-1040\"]}]}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"setup\":{…},\"roomCatalogue\":[…],\"interviewerCatalogue\":[…],\"locked\":false}",
+    "GET /api/campaigns/recruitment-2026/slots\nAuthorization: Bearer {{token:studentA}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"date\":\"2026-11-07\",\"durationMinutes\":20,\"slots\":[…]}"
+  ],
+  "07-schedules.md": [
+    "POST /api/campaigns/recruitment-2026/schedule/generate\nAuthorization: Bearer {{token:exec}}\nContent-Type: application/json\n\n{\"date\":\"2026-11-07\",\"windowStart\":\"09:00\",\"windowEnd\":\"11:00\",\"durationMinutes\":25}",
+    "HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Please correct the highlighted fields.\",\"fields\":{\"durationMinutes\":\"Choose 15, 20, or 30 minutes.\"},\"details\":{}}}",
+    "GET /api/campaigns/recruitment-2026/schedule\nAuthorization: Bearer {{token:exec}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\":\"S01\",\"campaignId\":\"recruitment-2026\",\"status\":\"DRAFT\",\"revision\":1,\"stale\":false,\"date\":\"2026-11-07\",\"windowStart\":\"09:00\",\"windowEnd\":\"11:00\",\"durationMinutes\":20,\"assignments\":[…]}",
+    "POST /api/campaigns/recruitment-2026/schedule/confirm\nAuthorization: Bearer {{token:exec}}\nContent-Type: application/json\n\n{\"revision\":1}",
+    "HTTP/1.1 409 Conflict\nContent-Type: application/json\n\n{\"error\":{\"code\":\"STATE_CONFLICT\",\"message\":\"The schedule is not ready to confirm.\",\"fields\":{},\"details\":{\"blockers\":[{\"applicationId\":\"A01\",\"reason\":\"Overlaps A02 for the same applicant.\"},{\"applicationId\":\"A02\",\"reason\":\"Overlaps A01 for the same applicant.\"},{\"applicationId\":\"A04\",\"reason\":\"No interview assigned.\"}]}}}",
+    "PATCH /api/schedules/S01/assignments/I02\nAuthorization: Bearer {{token:exec}}\nContent-Type: application/json\n\n{\"start\":\"09:20\",\"interviewerId\":\"interviewer-bao\",\"roomId\":\"room-c101\"}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\":\"S01\",\"campaignId\":\"recruitment-2026\",\"status\":\"DRAFT\",\"revision\":2,\"stale\":false,\"date\":\"2026-11-07\",\"windowStart\":\"09:00\",\"windowEnd\":\"11:00\",\"durationMinutes\":20,\"assignments\":[…]}",
+    "PATCH /api/schedules/S01/assignments/I04\nAuthorization: Bearer {{token:exec}}\nContent-Type: application/json\n\n{\"start\":\"10:00\",\"interviewerId\":\"interviewer-bao\",\"roomId\":\"room-c102\"}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\":\"S01\",\"campaignId\":\"recruitment-2026\",\"status\":\"DRAFT\",\"revision\":3,\"stale\":false,\"date\":\"2026-11-07\",\"windowStart\":\"09:00\",\"windowEnd\":\"11:00\",\"durationMinutes\":20,\"assignments\":[…]}",
+    "POST /api/campaigns/recruitment-2026/schedule/save\nAuthorization: Bearer {{token:exec}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\":\"S01\",\"campaignId\":\"recruitment-2026\",\"status\":\"DRAFT\",\"revision\":3,\"stale\":false,\"date\":\"2026-11-07\",\"windowStart\":\"09:00\",\"windowEnd\":\"11:00\",\"durationMinutes\":20,\"assignments\":[…]}",
+    "POST /api/campaigns/recruitment-2026/schedule/confirm\nAuthorization: Bearer {{token:exec}}\nContent-Type: application/json\n\n{\"revision\":3}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\":\"S01\",\"campaignId\":\"recruitment-2026\",\"status\":\"CONFIRMED\",\"revision\":3,\"stale\":false,\"date\":\"2026-11-07\",\"windowStart\":\"09:00\",\"windowEnd\":\"11:00\",\"durationMinutes\":20,\"assignments\":[…]}",
+    "GET /api/campaigns/recruitment-2026/schedule.csv\nAuthorization: Bearer {{token:exec}}",
+    "HTTP/1.1 200 OK\nContent-Type: text/csv; charset=utf-8\n\napplicationId,applicant,position,date,start,end,interviewer,room,status\n…"
+  ],
+  "08-interviews.md": [
+    "GET /api/interviews/mine\nAuthorization: Bearer {{token:int-content}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"interviews\":[…]}",
+    "GET /api/interviews/I01\nAuthorization: Bearer {{token:int-content}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\":\"I01\",\"applicationId\":\"A01\",\"applicant\":\"An Nguyễn\",\"positionId\":\"content-creator\",\"position\":\"Content Creator\",\"date\":\"2026-11-07\",\"start\":\"09:00\",\"end\":\"09:20\",\"room\":\"Phòng C101\",\"completed\":true,\"assessed\":false,\"cvPath\":\"/api/applications/A01/cv\",\"assessment\":null}",
+    "GET /api/applications/A01/cv\nAuthorization: Bearer {{token:int-content}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/pdf\n\n…",
+    "POST /api/interviews/I01/assessment\nAuthorization: Bearer {{token:int-content}}\nContent-Type: application/json\n\n{\"feedback\":\"Presented relevant examples and responded clearly.\"}",
+    "HTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":\"…\",\"assignmentId\":\"I01\",\"applicationId\":\"A01\",\"feedback\":\"Presented relevant examples and responded clearly.\",\"submittedAt\":\"…\"}"
+  ],
+  "09-results.md": [
+    "GET /api/campaigns/recruitment-2026/results\nAuthorization: Bearer {{token:exec}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"applications\":[…]}",
+    "PATCH /api/applications/A01/result\nAuthorization: Bearer {{token:exec}}\nContent-Type: application/json\n\n{\"decision\":\"PASS\"}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"applicationId\":\"A01\",\"decision\":\"PASS\",\"publishedAt\":null}",
+    "POST /api/campaigns/recruitment-2026/results/publish\nAuthorization: Bearer {{token:exec}}\nContent-Type: application/json\n\n{\"applicationId\":\"A01\",\"expectedDecision\":\"PASS\"}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"applicationId\":\"A01\",\"decision\":\"PASS\",\"publishedAt\":\"…\"}",
+    "GET /api/applications/A01/result\nAuthorization: Bearer {{token:studentA}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"result\":{\"applicationId\":\"A01\",\"decision\":\"PASS\",\"publishedAt\":\"…\"}}"
+  ],
+  "10-notifications.md": [
+    "GET /api/notifications\nAuthorization: Bearer {{token:studentA}}",
+    "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"notifications\":[{\"id\":\"…\",\"applicationId\":\"A01\",\"positionId\":\"content-creator\",\"decision\":\"PASS\",\"publishedAt\":\"…\"}]}"
+  ]
+}

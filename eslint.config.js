@@ -3,7 +3,13 @@ import react from 'eslint-plugin-react';
 
 export default [
   {
-    ignores: ['dist/**', 'client/dist/**', 'coverage/**', 'checks/**'],
+    ignores: [
+      'dist/**',
+      'client/dist/**',
+      'coverage/**',
+      'checks/**',
+      '**/.cache/**',
+    ],
   },
   {
     files: ['**/*.{js,jsx,mjs}'],

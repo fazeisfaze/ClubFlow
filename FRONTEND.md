@@ -1,4 +1,4 @@
-# ClubFlow PA3 frontend — Member B
+# ClubFlow PA3 frontend
 
 ## Team
 
@@ -31,38 +31,50 @@ The paths in the last column are relative to `/api`. Executive pages also read t
 | Route | Step and role | Endpoints and behavior |
 |---|---|---|
 | `/#/public` | C1 · Anyone | `GET /campaigns/published`. Select a position for the sign-in handoff. |
-| `/#/signin` | C2 seam · Anyone | `POST /auth/login`. Return to an allowed route or the role's default page. |
-| `/#/apply?campaignId=…&positionId=…` | C5 seam · Applicant | No endpoint yet. Preserves the selected position for Member A. |
+| `/#/signin` | C2 · Anyone | `POST /auth/login`. Return to an allowed route or the role's default page. |
+| `/#/pa3/campaign` | C3 · Executive | `POST /campaigns`, `GET/PUT /campaigns/:id`, `POST /campaigns/:id/publish`, `POST /campaigns/:id/demo/close-applications`. Save draft departments and positions, preview the campaign, publish and close submissions. |
 | `/#/pa3/setup` | C4 · Executive | `GET/PUT /campaigns/:id/interview-setup`. Configure slots, room selection, positions and interviewer availability. |
+| `/#/apply?campaignId=…&positionId=…` | C5 · Applicant | `GET /campaigns/published`, `GET /campaigns/:id/slots`, `POST /campaigns/:id/applications`. Requires an open campaign, configured availability and a sample PDF. |
+| `/#/my-applications` or `/#/pa3/mine` | C6 · Applicant | `GET /applications/mine`. Shows owned submissions, confirmed interview times and published outcomes. |
+| `/#/pa3/review` | C7 · Executive | Reads `/campaigns/:id/applications`, `/applications/:id` and `/applications/:id/cv`. Writes `/applications/:id/screening-note` and `/applications/:id/screening`. Review exports use `/campaigns/:id/applications.csv`. |
 | `/#/pa3/schedule` | C8/C9 · Executive | `GET /campaigns/:id/interview-setup`; `GET /campaigns/:id/schedule`; `POST …/schedule/{generate,save,confirm}`; `PATCH /schedules/:id/assignments/:assignmentId`; `GET …/schedule.csv`. |
 | `/#/pa3/interviews` | C10 · Interviewer | `GET /interviews/mine`. Before C9, explains why no assignments are visible. |
 | `/#/pa3/interviews/I01` | C10 · Assigned interviewer | `GET /interviews/I01`, `GET /applications/A01/cv`, `POST /interviews/I01/assessment`. Requires C9; assessment requires the completed interview. |
 | `/#/pa3/results` | C11 · Executive | `GET /campaigns/:id/results`, `PATCH /applications/:id/result`, `POST /campaigns/:id/results/publish`. Assessments are required before recording. |
-| `/#/pa3/notifications` | C11 · Applicant | `GET /notifications`, `GET /campaigns/published`. Before publication, the list explains that there are no notices. |
+| `/#/pa3/notifications` | C11 · Applicant | `GET /notifications`, `GET /applications/mine`. Before publication, the list explains that there are no notices. |
 | `/#/pa3/result/A01` | C11 · Owning applicant | `GET /applications/A01/result`. Shows the published result or a pending message. |
 
-The three original PA2 hash routes remain available as legacy prototype screens. They use PA2 state and are separate from the PA3 mock-backed workflow.
+The ordered compatibility routes `#/campaign`, `#/applications` and `#/schedule`
+lead to the Executive campaign, review and scheduling pages through the shared
+session. The public entry is `#/public`.
+
+### Demo on a fresh mock
+
+1. Sign in as Executive and create a campaign open from 2026-11-08 to 2026-11-09. Save a department with two positions, preview, then publish.
+2. Use **Interview setup** to configure 2026-11-10, a 09:00–09:20 slot, room C101 and Ngọc Mai assigned to the first position.
+3. Open the public campaign in an Applicant session. Submit two applications as Student A with the included fictional PDF and the selected slot.
+4. Close applications as Executive. Shortlist the first application and reject the second. Generate, save and confirm the interview schedule. Check My Applications for the confirmed time.
+5. Close the demo interview session from the confirmed schedule. Sign in as `int-content`, open the assigned interview and submit an assessment.
+6. Save and publish the assessed application's result as Executive. Student A can open the notice and the published outcome. The sibling application stays rejected.
+
+The [integrated browser walkthrough](scripts/check-pa3-a-campaign.mjs) uses
+this sequence. The [Member B evidence](checks/pa3-member-b.md) records the
+separate A02/A04 repair, seeded A01/A02 assessments and individual publication.
 
 ## Product owner decisions
 
 - The [approved C1 Superdesign draft](https://p.superdesign.dev/draft/9e56b581-8df6-4364-ae12-e2b4ac1244ee) set the public campaign layout. C4, C10 and C11 used local Superdesign mockups; the attempted C4 import returned HTTP 502.
 - The owner approved the [Member B contract baseline](https://github.com/fazeisfaze/ClubFlow/pull/4) and asked Member A to adapt to it after delivery. Development stayed local until the owner requested a pull request for the current branch.
+- The requester authorized joint-flow implementation and a staging-targeted PR from a new branch without waiting for Member B review. [Decision record](docs/decisions/PA3-A-integration-decisions.md)
 - No course product-owner decision post is cited for the remaining acceptance details; those follow the project brief and the documented contract.
 
 ## Libraries
 
 - React 19 and Vite render and build the app. Tailwind CSS is compiled locally.
-- The current workspace uses native hash routing and native labelled forms; no additional router or form library is installed. The shared team router remains a handoff.
-- Playwright checks the built browser flow; Node's test runner covers the transport, mock and scheduling rules.
-
-## Review and demo
-
-- [API contract](docs/api/README.md), [Specify delivery index](specs/PA3-member-B.md), [browser/HTTP evidence](checks/pa3-member-b.md).
-- From a fresh mock, attempt to confirm the seeded draft. Move A02 to 09:20 with Quốc Bảo/C101 and assign A04 to 10:00 with Quốc Bảo/C102. Save and confirm. Sign in as the assigned interviewers and assess A01 and A02. As Executive, record PASS for A01 and FAIL for A02; publish only A01. Student A sees the A01 notice and result; A02 still says its result has not been published. Student B cannot access A01.
-- If another Executive changes the displayed timetable or decision, the mock rejects the stale confirmation or publication. The screen shows the updated value for review before retrying.
+- React Router HashRouter supports direct hash routes, reload and Back. A shared React context holds the demo session. Forms use native controls and labels.
+- Playwright checks the built browser flow, and Nu validates rendered HTML. Vitest, React Testing Library and jsdom exercise component behavior. Node's test runner covers the transport, mock and scheduling rules.
 
 ## Not done
 
-- Member A integration: shared React Router and auth context, C3 campaign writes, C5 application submission, C6 applicant dashboard and interview times, C7 screening writes, and enforcing the confirmed lock on those writes.
-- The Apply destination preserves the campaign and position. Production authentication, persistence and CV upload are outside this local mock delivery.
-- The second independent 100x review was stopped at the owner's request before a verdict. The first round's fixes and test evidence are recorded in [the verification report](checks/pa3-member-b.md).
+- The mock uses demo credentials and in-memory state. It validates the upload indicators and serves a fictional PDF. Production authentication, university-account verification, durable persistence and CV storage are outside this submission.
+- The report identifies the historical evidence gaps and the verification run on this candidate. [Self-assessment](SELF_ASSESSMENT_REPORT.md)

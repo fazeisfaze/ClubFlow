@@ -42,14 +42,40 @@ export function resources(state) {
       .sort(idOrder),
     rooms: state.rooms
       .filter((room) => setup.selectedRoomIds.includes(room.id))
+      .map((room) =>
+        state.scheduleId
+          ? { ...room, availability: availability(setup.date, setup.slots) }
+          : room,
+      )
       .sort(idOrder),
-    applications: [...state.applications].sort(idOrder),
+    applications: state.applications
+      .map((application) =>
+        state.scheduleId
+          ? {
+              ...application,
+              applicant: application.studentName,
+              status: {
+                SUBMITTED: 'Submitted',
+                SHORTLISTED: 'Shortlisted',
+                REJECTED: 'Rejected',
+              }[application.screeningStatus],
+              availability: availability(
+                setup.date,
+                setup.slots.filter((slot) =>
+                  application.slotIds.includes(slot.id),
+                ),
+              ),
+            }
+          : application,
+      )
+      .sort(idOrder),
   };
 }
 
+const resourceKinds = ['applicant', 'interviewer', 'room'];
+
 function appOverlap(a, b, kind) {
   return (
-    a.id !== b.id &&
     a.date === b.date &&
     a[`${kind}Id`] &&
     a[`${kind}Id`] === b[`${kind}Id`] &&
@@ -58,8 +84,8 @@ function appOverlap(a, b, kind) {
   );
 }
 
-export function inspect(state) {
-  return reviewSchedule({
+export function inspect(state, occupied = []) {
+  const review = reviewSchedule({
     ...resources(state),
     campaign: state.campaign,
     closesAt: state.campaign.closesAt,
@@ -69,11 +95,27 @@ export function inspect(state) {
     assignments: state.assignments,
     confirmed: state.confirmed,
   });
+  let hasExternalConflict = false;
+  for (const row of review.assignments) {
+    if (row.status === 'Unassigned') continue;
+    const kinds = resourceKinds.filter((kind) =>
+      occupied.some((other) => appOverlap(row, other, kind)),
+    );
+    if (!kinds.length) continue;
+    row.status = 'Conflict';
+    row.conflicts = [...new Set([...row.conflicts, ...kinds])];
+    hasExternalConflict = true;
+  }
+  return {
+    ...review,
+    occupied,
+    allowed: review.allowed && !hasExternalConflict,
+  };
 }
 
 export function scheduleDto(state, review = inspect(state)) {
   return {
-    id: 'S01',
+    id: state.scheduleId ?? 'S01',
     campaignId: state.campaign.id,
     status: state.confirmed ? 'CONFIRMED' : 'DRAFT',
     revision: state.revision,
@@ -99,10 +141,12 @@ export function scheduleDto(state, review = inspect(state)) {
       status: row.status.toUpperCase(),
       reason: row.reason || null,
       conflicts: row.conflicts.flatMap((kind) =>
-        review.assignments
+        [
+          ...review.assignments.filter((other) => other.status === 'Conflict'),
+          ...review.occupied,
+        ]
           .filter(
-            (other) =>
-              other.status === 'Conflict' && appOverlap(row, other, kind),
+            (other) => row.id !== other.id && appOverlap(row, other, kind),
           )
           .map((other) => ({ kind, otherApplicationId: other.applicationId })),
       ),
@@ -110,7 +154,7 @@ export function scheduleDto(state, review = inspect(state)) {
   };
 }
 
-export function generate(state, settings) {
+export function generate(state, settings, occupied = []) {
   const { applications, interviewers, rooms } = resources(state);
   state.assignments = generateSchedule({
     ...settings,
@@ -119,7 +163,17 @@ export function generate(state, settings) {
     rooms,
     slots: state.setup.slots,
     closesAt: state.campaign.closesAt,
+    canAssign: (candidate) =>
+      !occupied.some((row) =>
+        resourceKinds.some((kind) => appOverlap(candidate, row, kind)),
+      ),
   });
+  if (state.scheduleId) {
+    state.assignments = state.assignments.map((row) => ({
+      ...row,
+      id: `${state.scheduleId}-${row.id}`,
+    }));
+  }
   state.settings = settings;
   state.stale = false;
   state.revision += 1;

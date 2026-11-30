@@ -1,5 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Card, Notice, formatDate } from '../../components/Shared.jsx';
+import {
+  Button,
+  ButtonLink,
+  Card,
+  Notice,
+  formatDate,
+} from '../../components/Shared.jsx';
 import { request } from '../../lib/api/request.mjs';
 import {
   ActionMessage,
@@ -135,7 +141,7 @@ function Timetable({
               tabIndex={row.id === firstConflictId ? -1 : undefined}
             >
               <th scope="row" className="p-2 sm:p-3">
-                <span className="block">
+                <span className="block break-all">
                   {row.applicationId} · {row.applicant}
                 </span>
                 <span className="block break-normal font-normal">
@@ -246,6 +252,25 @@ function ScheduleBoard({ initial, setup, base, token }) {
           <p className="font-semibold">Lịch đã xác nhận.</p>
           <p>Xem lịch đã chốt hoặc tải bản CSV.</p>
         </Notice>
+      )}
+      {locked && (
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={action.busy}
+          onClick={() =>
+            action.run(
+              () =>
+                request(`${base}/demo/complete-interviews`, {
+                  method: 'POST',
+                  token,
+                }),
+              'Đã kết thúc buổi phỏng vấn mẫu.',
+            )
+          }
+        >
+          Kết thúc phỏng vấn mẫu
+        </Button>
       )}
       {schedule?.stale && (
         <Notice tone="amber">
@@ -420,13 +445,22 @@ function ScheduleBoard({ initial, setup, base, token }) {
   );
 }
 
-export default function Schedule({ base, token }) {
+export default function Schedule({ base, token, campaign }) {
   const setup = useResource(`${base}/interview-setup`, token);
   const schedule = useResource(`${base}/schedule`, token);
   return (
     <Resource resource={setup}>
       {(data) =>
-        schedule.error?.status === 404 ? (
+        !data.setup ? (
+          <div className="space-y-3">
+            <p>Lưu thiết lập phỏng vấn trước khi tạo lịch.</p>
+            <ButtonLink
+              href={`#/pa3/setup?campaignId=${resourceId(campaign.id)}`}
+            >
+              Mở thiết lập
+            </ButtonLink>
+          </div>
+        ) : schedule.error?.status === 404 ? (
           <ScheduleBoard setup={data} base={base} token={token} />
         ) : (
           <Resource resource={schedule}>

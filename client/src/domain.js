@@ -18,8 +18,8 @@ export function validateCampaign(campaign, applications = []) {
   for (const field of ['opensAt', 'closesAt']) {
     if (campaign[field] && !validDate(campaign[field])) errors[field] = 'Ngày không hợp lệ.';
   }
-  if (campaign.opensAt && campaign.closesAt && campaign.opensAt >= campaign.closesAt) {
-    errors.dates = 'Hạn cuối phải sau ngày bắt đầu nhận hồ sơ.';
+  if (campaign.opensAt && campaign.closesAt && campaign.opensAt > campaign.closesAt) {
+    errors.dates = 'Hạn cuối không được trước ngày bắt đầu nhận hồ sơ.';
   }
   if (applications.some((application) => application.submittedAt?.slice(0, 10) < campaign.opensAt
     || application.submittedAt?.slice(0, 10) > campaign.closesAt)) {
@@ -148,7 +148,7 @@ export function hasDuplicateApplication(applications, applicantId, positionId) {
   return applications.some((application) => application.applicantId === applicantId && application.positionId === positionId);
 }
 
-export function generateSchedule({ applications, interviewers, rooms, date, duration, windowStart, windowEnd, closesAt, slots }) {
+export function generateSchedule({ applications, interviewers, rooms, date, duration, windowStart, windowEnd, closesAt, slots, canAssign = () => true }) {
   const configuration = validateScheduleSettings({ date, duration, windowStart, windowEnd }, closesAt);
   if (!configuration.valid) throw new Error(Object.values(configuration.errors).join(' '));
   const assignments = [];
@@ -181,7 +181,7 @@ export function generateSchedule({ applications, interviewers, rooms, date, dura
             applicantId: application.applicantId, applicant: application.applicant, position: application.position,
             interviewerId: interviewer.id, interviewer: interviewer.name, roomId: room.id, room: room.name,
             date, start, end, status: 'Proposed', conflicts: [] };
-          if (!findConflicts(candidate, assignments).length) { match = candidate; break; }
+          if (!findConflicts(candidate, assignments).length && canAssign(candidate)) { match = candidate; break; }
         }
         if (match) break;
       }

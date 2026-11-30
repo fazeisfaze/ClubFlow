@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Button,
   ButtonLink,
@@ -6,6 +7,7 @@ import {
   PageHeading,
 } from '../../components/Shared.jsx';
 import { request } from '../../lib/api/request.mjs';
+import ThemeToggle from '../../components/ThemeToggle.jsx';
 import {
   ActionMessage,
   Input,
@@ -15,18 +17,23 @@ import {
   useResource,
 } from './shared.jsx';
 import Setup from './Setup.jsx';
+import CampaignEditor from './CampaignEditor.jsx';
 import Schedule from './Schedule.jsx';
 import Interviews from './Interviews.jsx';
 import Results from './Results.jsx';
 import Notifications from './Notifications.jsx';
+import Apply from './Apply.jsx';
+import MyApplications from './MyApplications.jsx';
+import Review from './Review.jsx';
+import { roleHomes, useAuth } from './AuthContext.jsx';
 
-const sessionKey = 'clubflow-pa3-session';
-const roleHomes = {
-  executive: '/pa3/setup',
-  interviewer: '/pa3/interviews',
-  applicant: '/pa3/notifications',
-};
 const routes = {
+  campaign: {
+    title: 'Chiến dịch tuyển thành viên',
+    label: 'Chiến dịch',
+    role: 'executive',
+    page: CampaignEditor,
+  },
   setup: {
     title: 'Thiết lập phỏng vấn',
     label: 'Thiết lập',
@@ -40,6 +47,13 @@ const routes = {
     label: 'Xếp lịch',
     role: 'executive',
     page: Schedule,
+    campaign: true,
+  },
+  review: {
+    title: 'Duyệt hồ sơ',
+    label: 'Duyệt hồ sơ',
+    role: 'executive',
+    page: Review,
     campaign: true,
   },
   results: {
@@ -62,18 +76,25 @@ const routes = {
     role: 'applicant',
     page: Notifications,
   },
+  mine: {
+    title: 'Hồ sơ của tôi',
+    label: 'Hồ sơ của tôi',
+    role: 'applicant',
+    page: MyApplications,
+  },
   result: { title: 'Kết quả hồ sơ', role: 'applicant', page: Notifications },
 };
 
-function readSession() {
-  try {
-    const session = JSON.parse(sessionStorage.getItem(sessionKey));
-    return session?.token && Object.hasOwn(roleHomes, session.user?.role)
-      ? session
-      : null;
-  } catch {
+function getConfig(path) {
+  const match = /^\/pa3\/([a-z]+)(?:\/([A-Za-z0-9_-]+))?$/.exec(path);
+  if (!match || !Object.hasOwn(routes, match[1])) return null;
+  const [, key, detail] = match;
+  if (
+    (key === 'result' && !detail) ||
+    (detail && !['result', 'interviews'].includes(key))
+  )
     return null;
-  }
+  return routes[key];
 }
 
 function SignIn({ onSignIn }) {
@@ -118,18 +139,23 @@ function SignIn({ onSignIn }) {
   );
 }
 
-function CampaignPage({ Page, token, detail, title }) {
-  const resource = useResource('/api/campaigns/published');
+function CampaignPage({ Page, token, detail, title, campaignId }) {
+  const path = campaignId
+    ? `/api/campaigns/${resourceId(campaignId)}`
+    : '/api/campaigns/published';
+  const resource = useResource(path, token);
   return (
     <Resource resource={resource}>
       {({ campaign }) =>
         campaign ? (
           <Page
+            key={campaign.id}
             campaign={campaign}
             base={`/api/campaigns/${resourceId(campaign.id)}`}
             token={token}
             detail={detail}
             title={title}
+            campaignId={campaignId}
           />
         ) : (
           <p>Hiện chưa có chiến dịch được công bố.</p>
@@ -139,14 +165,18 @@ function CampaignPage({ Page, token, detail, title }) {
   );
 }
 
-export default function Workspace({ route }) {
-  const [session, setSession] = useState(readSession);
-  const [path, search] = route.split('?');
+export default function Workspace({ theme, onToggleTheme }) {
+  const { session, setSession } = useAuth();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const path = pathname.slice(1);
+  const route = path + search;
+  const campaignId = new URLSearchParams(search).get('campaignId');
   const [, key, detail] = path.split('/');
-  const config =
-    Object.hasOwn(routes, key) && path.startsWith('pa3/') ? routes[key] : null;
+  const config = getConfig(pathname);
   const role = session?.user.role;
-  const signingIn = path === 'signin' || !session;
+  const signingIn =
+    path === 'signin' || (!session && (config || path === 'apply'));
   const title = signingIn
     ? 'Đăng nhập'
     : (config?.title ??
@@ -157,24 +187,23 @@ export default function Workspace({ route }) {
 
   function signIn(value) {
     const returnTo =
-      new URLSearchParams(search).get('returnTo') || (config ? `/${path}` : '');
-    const match = /^\/pa3\/([a-z]+)(?:\/[A-Za-z0-9_-]+)?$/.exec(returnTo);
+      new URLSearchParams(search).get('returnTo') ||
+      (config || path === 'apply' ? `/${route}` : '');
+    const returnPath = returnTo.split('?')[0];
     const authorized =
-      (match &&
-        Object.hasOwn(routes, match[1]) &&
-        routes[match[1]].role === value.user.role) ||
-      (value.user.role === 'applicant' && returnTo.startsWith('/apply?'));
-    sessionStorage.setItem(sessionKey, JSON.stringify(value));
+      getConfig(returnPath)?.role === value.user.role ||
+      (value.user.role === 'applicant' && returnPath === '/apply');
     setSession(value);
-    window.location.hash = authorized ? returnTo : roleHomes[value.user.role];
+    navigate(authorized ? returnTo : roleHomes[value.user.role], {
+      replace: true,
+    });
   }
   function signOut() {
-    sessionStorage.removeItem(sessionKey);
     setSession(null);
-    window.location.hash = '/public';
+    navigate('/public', { replace: true });
   }
 
-  const Page = config?.page;
+  const Page = path === 'apply' ? Apply : config?.page;
   return (
     <div className="university-page min-h-dvh text-slate-800">
       <header className="university-header border-b border-slate-200 bg-white">
@@ -182,14 +211,17 @@ export default function Workspace({ route }) {
           <ButtonLink href="#/public" variant="quiet">
             ClubFlow
           </ButtonLink>
-          {session && (
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-bold">{session.user.name}</span>
-              <Button variant="secondary" type="button" onClick={signOut}>
-                Đăng xuất
-              </Button>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
+            {session && (
+              <>
+                <span className="font-bold">{session.user.name}</span>
+                <Button variant="secondary" type="button" onClick={signOut}>
+                  Đăng xuất
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 py-7">
@@ -204,7 +236,7 @@ export default function Workspace({ route }) {
                 <ButtonLink
                   key={id}
                   variant={key === id ? 'primary' : 'secondary'}
-                  href={`#/pa3/${id}`}
+                  href={`#/pa3/${id}${campaignId && (item.campaign || id === 'campaign') ? `?campaignId=${resourceId(campaignId)}` : ''}`}
                 >
                   {item.label}
                 </ButtonLink>
@@ -222,7 +254,8 @@ export default function Workspace({ route }) {
         />
         {signingIn ? (
           <SignIn key={route} onSignIn={signIn} />
-        ) : config && role !== config.role ? (
+        ) : (config && role !== config.role) ||
+          (path === 'apply' && role !== 'applicant') ? (
           <p role="alert">Vai trò của bạn không có quyền mở trang này.</p>
         ) : config?.campaign ? (
           <CampaignPage
@@ -231,19 +264,17 @@ export default function Workspace({ route }) {
             token={session.token}
             detail={detail}
             title={title}
+            campaignId={campaignId}
           />
         ) : Page ? (
           <Page
             key={`${key}:${session.token}`}
             token={session.token}
             detail={detail}
+            campaignId={campaignId}
           />
         ) : (
-          <p>
-            {path === 'apply'
-              ? 'Màn hình gửi hồ sơ sẽ được kết nối trong phần của thành viên A.'
-              : 'Đường dẫn không tồn tại.'}
-          </p>
+          <p>Đường dẫn không tồn tại.</p>
         )}
       </main>
     </div>

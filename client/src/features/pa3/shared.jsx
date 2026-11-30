@@ -1,5 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Field, inputClass } from '../../components/Shared.jsx';
+import { useLocation } from 'react-router-dom';
+import {
+  Button,
+  ButtonLink,
+  Field,
+  inputClass,
+} from '../../components/Shared.jsx';
 import { request } from '../../lib/api/request.mjs';
 
 export const resourceId = encodeURIComponent;
@@ -66,6 +72,7 @@ export function ActionMessage({ action }) {
 }
 
 export function Resource({ resource, children, missing }) {
+  const { pathname, search } = useLocation();
   if (resource.loading) return <p role="status">Đang tải dữ liệu…</p>;
   if (resource.error?.status === 404 && missing) return <p>{missing}</p>;
   if (resource.error)
@@ -79,6 +86,14 @@ export function Resource({ resource, children, missing }) {
         <Button type="button" onClick={resource.retry}>
           Thử lại
         </Button>
+        {resource.error.status === 401 && (
+          <ButtonLink
+            className="ml-2"
+            href={`#/signin?${new URLSearchParams({ returnTo: pathname + search })}`}
+          >
+            Đăng nhập lại
+          </ButtonLink>
+        )}
       </div>
     );
   return children(resource.data);
