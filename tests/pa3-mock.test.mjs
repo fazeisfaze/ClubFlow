@@ -488,20 +488,46 @@ test('Executive drafts have independent identities and empty setup', () =>
 
 test('Executive draft replacement preserves nested IDs and rejects duplicates atomically', () =>
   withMock('normal', async (send) => {
-    const headers = { Authorization: `Bearer ${await login(send, 'exec')}`, 'Content-Type': 'application/json' };
-    const created = await send('/api/campaigns', { method: 'POST', headers, body: JSON.stringify({ name: 'Before', departments: [{ name: 'Content', positions: [{ title: 'Editor', quota: 2 }] }] }) });
+    const headers = {
+      Authorization: `Bearer ${await login(send, 'exec')}`,
+      'Content-Type': 'application/json',
+    };
+    const created = await send('/api/campaigns', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        name: 'Before',
+        departments: [
+          { name: 'Content', positions: [{ title: 'Editor', quota: 2 }] },
+        ],
+      }),
+    });
     assert.equal(created.status, 201);
     const { campaign } = await created.json();
     const route = `/api/campaigns/${campaign.id}`;
-    const save = (input) => send(route, { method: 'PUT', headers, body: JSON.stringify(input) });
+    const save = (input) =>
+      send(route, { method: 'PUT', headers, body: JSON.stringify(input) });
     const renamed = { name: 'After', departments: campaign.departments };
     const accepted = await save(renamed);
     assert.equal(accepted.status, 200);
-    assert.deepEqual((await accepted.json()).campaign.departments, campaign.departments);
+    assert.deepEqual(
+      (await accepted.json()).campaign.departments,
+      campaign.departments,
+    );
     const department = campaign.departments[0];
-    const refused = await save({ name: 'Must not save', departments: [{ ...department, positions: [department.positions[0], department.positions[0]] }] });
+    const refused = await save({
+      name: 'Must not save',
+      departments: [
+        {
+          ...department,
+          positions: [department.positions[0], department.positions[0]],
+        },
+      ],
+    });
     assert.equal(refused.status, 400);
-    assert.ok((await refused.json()).error.fields['departments[0].positions[1].id']);
+    assert.ok(
+      (await refused.json()).error.fields['departments[0].positions[1].id'],
+    );
     const current = await send(route, { headers });
     assert.equal((await current.json()).campaign.name, 'After');
   }));

@@ -181,7 +181,17 @@ const isDate = (value) =>
   new Date(value).toISOString().startsWith(`${value}T`);
 const drafts = new Map();
 
-function draftFrom(input) {
+function draftFrom(input, previous) {
+  const usedIds = new Set();
+  function rowId(row, siblings, path) {
+    if (!Object.hasOwn(row, 'id')) return randomUUID();
+    const { id } = row;
+    if (!siblings?.some((item) => item.id === id) || usedIds.has(id)) {
+      fields[path] = 'Use a unique saved ID from this parent.';
+    }
+    usedIds.add(id);
+    return id;
+  }
   const fields = {};
   function text(record, key, limit, path = key) {
     const value = Object.hasOwn(record, key) ? record[key] : '';
@@ -229,16 +239,19 @@ function draftFrom(input) {
   }
   draft.departments = rows(input, 'departments').map((department, index) => {
     const path = `departments[${index}].`;
-    known(department, ['name', 'positions'], path);
+    known(department, ['id', 'name', 'positions'], path);
+    const oldDepartment = previous?.departments.find(
+      ({ id }) => id === department.id,
+    );
     return {
-      id: randomUUID(),
+      id: rowId(department, previous?.departments, `${path}id`),
       name: text(department, 'name', 120, `${path}name`),
       positions: rows(department, 'positions', `${path}positions`).map(
         (position, nested) => {
           const prefix = `${path}positions[${nested}].`;
           known(
             position,
-            ['title', 'description', 'requirements', 'quota'],
+            ['id', 'title', 'description', 'requirements', 'quota'],
             prefix,
           );
           const quota = position.quota ?? null;
@@ -248,7 +261,7 @@ function draftFrom(input) {
           )
             fields[`${prefix}quota`] = 'Enter an integer from 0 to 1000.';
           return {
-            id: randomUUID(),
+            id: rowId(position, oldDepartment?.positions, `${prefix}id`),
             title: text(position, 'title', 120, `${prefix}title`),
             description: text(
               position,
@@ -269,7 +282,12 @@ function draftFrom(input) {
     };
   });
   if (Object.keys(fields).length) invalid(fields);
-  return { ...draft, id: randomUUID(), state: 'Draft', locked: false };
+  return {
+    ...draft,
+    id: previous?.id ?? randomUUID(),
+    state: 'Draft',
+    locked: false,
+  };
 }
 
 route('POST', '/campaigns', executive, async ({ req }) => {
@@ -283,6 +301,15 @@ route('GET', '/campaigns/:id', executive, ({ params: [id] }) => {
   return success({
     campaign: draft ?? { ...campaign(id), locked: state.confirmed },
   });
+});
+
+route('PUT', '/campaigns/:id', executive, async ({ params: [id], req }) => {
+  const current = drafts.get(id) ?? campaign(id);
+  if (current.state !== 'Draft' || current.locked)
+    conflict('Only an unlocked draft can be changed.');
+  const draft = draftFrom(await body(req), current);
+  drafts.set(id, draft);
+  return success({ campaign: draft });
 });
 
 const isTime = (value) =>

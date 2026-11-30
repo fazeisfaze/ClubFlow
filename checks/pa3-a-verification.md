@@ -9,3 +9,7 @@
 ## First implementation slice
 
 The requester authorized implementation on a staging-derived feature branch before merge review. RED `fef5fd2` observed 404 instead of 201 for draft creation. GREEN verifies two distinct draft IDs, read by ID, nullable setup per draft and unchanged seeded setup. `npm test` passed 38/38 and `npm run build` passed. Publication, first setup writes, scheduling integration and A views remain pending.
+
+## Executive draft update
+
+RED `7cb159c` returned 404 for the documented PUT endpoint. GREEN preserves saved department and position IDs, rejects repeated position IDs with an indexed 400, and preserves the saved draft after refusal. Full `npm test` passed 39/39. No additional UI evidence or rubric points are claimed.

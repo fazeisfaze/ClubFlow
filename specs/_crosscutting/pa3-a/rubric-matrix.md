@@ -18,3 +18,23 @@ The source is `PA3-rubric-react-front-end.pdf` in the sibling `Final-Project-Doc
 | **Total** | **100** | Integrated submission | Final observed results and nine-row `SELF_ASSESSMENT_REPORT.md` | Pending full verification and review. | A+B |
 
 See [traceability](traceability.md) for individual route, form, endpoint and handoff coverage. The release task verifies the submission archive and exact reviewed candidate.
+
+## P8 refinements
+
+Criterion 2 includes Bearer on signed-in public reads. Criterion 3 includes null setup, missing draft, distinct applicants and vanished temporary IDs. Criterion 4 includes Vitest/RTL and staged UI publication. Criterion 6 measures root clientWidth against 360/768/1280 and scrollWidth <= clientWidth without masked clipping. Criteria 1/5 retain pending grading equivalence/checker validation. Criterion 9 prepares the harness before contract checkpoint, then behavioral RED before GREEN. These are targets, not passing results.
+
+## Evidence to attach before claiming each maximum
+
+| Criterion | Required evidence on the candidate |
+| --- | --- |
+| 1 | T012 route sequence and role/record assertions for C1–C11, including independent A01/A02 and owner-only C11 notice. |
+| 2 | T006/T013 direct/reload/Back/404/return/role/logout results and Bearer evidence on all signed-in API requests, including public reads. |
+| 3 | T013 per-route 4-mode results with zero empty counts, same-session Retry and request log showing no redundant reads and debounced or canceled search. |
+| 4 | T007–T013 results per main form showing labels, indexed and API errors, retained data, in-flight submit guard and PDF/word boundaries. |
+| 5 | T011 executed 44-example replay, unchanged 22 B assertions, request-to-contract comparison, four mode checks and contract-before-caller commits. |
+| 6 | T013 actual width, control-size, semantic and rendered HTML measurements, with results for 360/768/1280 and an open review drawer. |
+| 7 | T014 actual prompt sources, in-order transcript and current rules. Preserve transcript gaps. |
+| 8 | T014 real per-task log with at least two independently traceable user corrections and triggering checks for the highest band. |
+| 9 | T015 exact candidate history with contract, provider and consumer order, scoped commits and genuine checkpoints. Preserve missing historical checkpoints. |
+
+Current A evidence covers create/read/update drafts and nullable setup. The complete UI walkthrough, full live replay and final verification remain pending. The maximum is a target. Historical scoring evidence must come from actual prompts and commits.
