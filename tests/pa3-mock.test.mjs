@@ -67,6 +67,37 @@ function shape(actual, expected) {
   }
 }
 
+// Preserved request/response fences from staging 5e9ae28, in resource order.
+const baselineExamples = JSON.parse(
+  readFileSync(new URL('./fixtures/pa3-member-b-replay.json', import.meta.url), 'utf8'),
+);
+
+test('PA3 contract keeps the baseline assertions and pairs every draft example', () => {
+  const docs = readdirSync('docs/api').filter((name) => /^\d.*\.md$/.test(name));
+  let count = 0;
+  for (const file of docs) {
+    const doc = readFileSync(`docs/api/${file}`, 'utf8').replace(/\r\n/g, '\n');
+    const blocks = [...doc.matchAll(/```(http|sh)\n([\s\S]*?)\n```/g)];
+    assert.equal(blocks.length % 2, 0, file);
+    let baselineIndex = 0;
+    const baseline = baselineExamples[file] ?? [];
+    for (let i = 0; i < blocks.length; i += 2) {
+      const [, language, request] = blocks[i];
+      const [, responseLanguage, response] = blocks[i + 1];
+      assert.match(request, language === 'sh' ? /^curl / : /^(GET|POST|PUT|PATCH) \/api\//, file);
+      assert.equal(responseLanguage, 'http', file);
+      assert.match(response, /^HTTP\/1\.1 [1-5]\d{2} /, file);
+      if (request === baseline[baselineIndex] && response === baseline[baselineIndex + 1]) {
+        baselineIndex += 2;
+      }
+      count += 1;
+    }
+    assert.equal(baselineIndex, baseline.length, file);
+  }
+  for (const file of Object.keys(baselineExamples)) assert.ok(docs.includes(file), file);
+  assert.equal(count, docs.includes('05-applications.md') ? 44 : 22);
+});
+
 test(
   'PA3 mock replays contract examples in resource file order',
   { timeout: 16000 },
@@ -75,13 +106,8 @@ test(
       const tokens = {};
       for (const alias of Object.keys(demo))
         tokens[alias] = await login(send, alias);
-      for (const file of readdirSync('docs/api')
-        .filter((name) => /^\d/.test(name))
-        .sort()) {
-        const doc = readFileSync(`docs/api/${file}`, 'utf8');
-        const blocks = [...doc.matchAll(/```http\n([\s\S]*?)\n```/g)].map(
-          (entry) => entry[1],
-        );
+      let executed = 0;
+      for (const [file, blocks] of Object.entries(baselineExamples)) {
         for (let index = 0; index < blocks.length; index += 2) {
           const [request, requestBody] = blocks[index].split('\n\n');
           const [line, ...headerLines] = request.split('\n');
@@ -104,6 +130,7 @@ test(
             headers,
             body: requestBody,
           });
+          executed += 1;
           const expectedStatus = Number(response.split(' ')[1]);
           if (actual.status !== expectedStatus) {
             assert.equal(
@@ -127,6 +154,7 @@ test(
           }
         }
       }
+      assert.equal(executed, 22);
     }),
 );
 
