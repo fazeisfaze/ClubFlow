@@ -674,6 +674,24 @@ test('Campaign publication validates saved rows and preserves historical discove
     assert.equal(submitted.status, 201);
     const application = (await submitted.json()).application;
     assert.equal(application.screeningStatus, 'SUBMITTED');
+    const auth = (token) => ({ Authorization: `Bearer ${token}` });
+    const mine = await send('/api/applications/mine', {
+      headers: auth(applicantToken),
+    });
+    assert.equal(mine.status, 200);
+    assert.ok(
+      (await mine.json()).applications.some((row) => row.id === application.id),
+    );
+    const cvPath = `/api/applications/${application.id}/cv`;
+    const cv = await send(cvPath, { headers: auth(applicantToken) });
+    assert.equal(cv.status, 200);
+    assert.match(await cv.text(), /^%PDF-/);
+    assert.equal(
+      (await send(cvPath, { headers: auth(await login(send, 'studentb')) }))
+        .status,
+      404,
+    );
+
     const duplicate = await submit(applicantToken);
     assert.equal(duplicate.status, 409);
     assert.equal(
