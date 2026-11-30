@@ -531,3 +531,71 @@ test('Executive draft replacement preserves nested IDs and rejects duplicates at
     const current = await send(route, { headers });
     assert.equal((await current.json()).campaign.name, 'After');
   }));
+
+test('Campaign publication validates saved rows and preserves historical discovery by ID', () =>
+  withMock('normal', async (send) => {
+    const headers = {
+      Authorization: `Bearer ${await login(send, 'exec')}`,
+      'Content-Type': 'application/json',
+    };
+    const input = {
+      name: 'Winter',
+      club: 'ClubFlow',
+      description: 'Recruit volunteers',
+      instructions: 'Apply online',
+      opensAt: '2026-11-08',
+      closesAt: '2026-11-09',
+      departments: [
+        {
+          name: 'Content',
+          positions: [
+            {
+              title: 'Editor',
+              description: 'Edit copy',
+              requirements: 'Write clearly',
+              quota: 0,
+            },
+          ],
+        },
+      ],
+    };
+    const create = (body) =>
+      send('/api/campaigns', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+      });
+    const publish = (id) =>
+      send(`/api/campaigns/${id}/publish`, { method: 'POST', headers });
+    const discover = async () =>
+      (await (await send('/api/campaigns/published')).json()).campaign;
+    const { campaign } = await (await create(input)).json();
+    const refused = await publish(campaign.id);
+    assert.equal(refused.status, 400);
+    assert.ok(
+      (await refused.json()).error.fields['departments[0].positions[0].quota'],
+    );
+    assert.equal((await discover()).id, 'recruitment-2026');
+    const position = campaign.departments[0].positions[0];
+    position.quota = 1;
+    const saved = await send(`/api/campaigns/${campaign.id}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ ...input, departments: campaign.departments }),
+    });
+    assert.equal(saved.status, 200);
+    assert.equal((await publish(campaign.id)).status, 200);
+    const current = await discover();
+    assert.equal(current.id, campaign.id);
+    assert.equal(current.acceptingApplications, true);
+    assert.equal(current.departments[0].positions[0].id, position.id);
+    assert.equal((await publish(campaign.id)).status, 409);
+    input.departments[0].positions[0].quota = 1;
+    const other = (await (await create(input)).json()).campaign;
+    assert.equal((await publish(other.id)).status, 409);
+    assert.equal((await discover()).id, campaign.id);
+    assert.equal(
+      (await send('/api/campaigns/recruitment-2026', { headers })).status,
+      200,
+    );
+  }));
