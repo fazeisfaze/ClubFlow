@@ -534,6 +534,38 @@ route(
   },
 );
 
+route('GET', '/applications/mine', applicant, ({ user }) => {
+  const seeded = state.applications.map((record) => {
+    const row = confirmedRows().find(
+      (item) => item.applicationId === record.id,
+    );
+    const result = state.results.get(record.id);
+    return {
+      ...record,
+      campaignId: state.campaign.id,
+      submittedAt: `${record.submittedAt.replace(' ', 'T')}:00+07:00`,
+      screeningStatus: record.status.toUpperCase(),
+      interview: row
+        ? {
+            date: state.settings.date,
+            start: row.start,
+            end: row.end,
+            room: row.room,
+          }
+        : null,
+      result: result?.publishedAt ? result : null,
+    };
+  });
+  const applications = [...seeded, ...[...newApplications.values()].flat()]
+    .filter((record) => record.applicantId === user.resourceId)
+    .sort(
+      (a, b) =>
+        b.submittedAt.localeCompare(a.submittedAt) || a.id.localeCompare(b.id),
+    )
+    .map(ownedDto);
+  return success({ applications });
+});
+
 const isTime = (value) =>
   typeof value === 'string' && Number.isFinite(parseMinute(value));
 
@@ -902,7 +934,9 @@ route(
   '/applications/:id/cv',
   [...executive, ...applicant, ...interviewer],
   ({ user, params: [id] }) => {
-    const record = app(id);
+    const record =
+      [...newApplications.values()].flat().find((item) => item.id === id) ??
+      app(id);
     if (
       (user.role === 'applicant' && record.applicantId !== user.resourceId) ||
       (user.role === 'interviewer' &&

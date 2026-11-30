@@ -29,3 +29,7 @@ Local RED 99a9da7 returned 404 for the new campaign setup write. GREEN validates
 ## Multipart submission
 
 RED f9ec03e observed 404 rather than 201. GREEN HTTP test covers valid submission, duplicate details and closed refusal for a different applicant. npm test passed 40/40 including 22 B contract examples. New attachment lookup, owned reads, screening and scheduling handoff remain pending.
+
+## Owned application projection and campaign editor
+
+RED 45cc19b observed 404 from the owned application read. GREEN confirms the new record appears for its owner, the owner gets sample PDF bytes, and Student B receives 404 for that CV. npm test passed 40/40. The Executive editor at #/pa3/campaign passed its 360 px production-preview smoke and targeted lint. Root lint reported generated cache errors during the frontend check. Full integration, final dist and review remain pending.
