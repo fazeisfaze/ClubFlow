@@ -42,6 +42,10 @@ try {
           ? route.continue()
           : route.abort(),
       );
+      await page.goto(`${origin}/#/unknown-page`);
+      await page
+        .getByRole('heading', { name: 'Không tìm thấy trang' })
+        .waitFor();
       await page.goto(`${origin}/#/pa3/campaign`);
       await page.getByLabel('Email').fill('exec@clubflow.test');
       await page.locator('#password').fill('exec-demo');

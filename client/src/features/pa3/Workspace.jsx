@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Button,
   ButtonLink,
@@ -20,13 +21,8 @@ import Schedule from './Schedule.jsx';
 import Interviews from './Interviews.jsx';
 import Results from './Results.jsx';
 import Notifications from './Notifications.jsx';
+import { roleHomes, useAuth } from './AuthContext.jsx';
 
-const sessionKey = 'clubflow-pa3-session';
-const roleHomes = {
-  executive: '/pa3/setup',
-  interviewer: '/pa3/interviews',
-  applicant: '/pa3/notifications',
-};
 const routes = {
   campaign: {
     title: 'Chiến dịch tuyển thành viên',
@@ -72,15 +68,16 @@ const routes = {
   result: { title: 'Kết quả hồ sơ', role: 'applicant', page: Notifications },
 };
 
-function readSession() {
-  try {
-    const session = JSON.parse(sessionStorage.getItem(sessionKey));
-    return session?.token && Object.hasOwn(roleHomes, session.user?.role)
-      ? session
-      : null;
-  } catch {
+function getConfig(path) {
+  const match = /^\/pa3\/([a-z]+)(?:\/([A-Za-z0-9_-]+))?$/.exec(path);
+  if (!match || !Object.hasOwn(routes, match[1])) return null;
+  const [, key, detail] = match;
+  if (
+    (key === 'result' && !detail) ||
+    (detail && !['result', 'interviews'].includes(key))
+  )
     return null;
-  }
+  return routes[key];
 }
 
 function SignIn({ onSignIn }) {
@@ -150,15 +147,18 @@ function CampaignPage({ Page, token, detail, title, campaignId }) {
   );
 }
 
-export default function Workspace({ route }) {
-  const [session, setSession] = useState(readSession);
-  const [path, search] = route.split('?');
+export default function Workspace() {
+  const { session, setSession } = useAuth();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const path = pathname.slice(1);
+  const route = path + search;
   const campaignId = new URLSearchParams(search).get('campaignId');
   const [, key, detail] = path.split('/');
-  const config =
-    Object.hasOwn(routes, key) && path.startsWith('pa3/') ? routes[key] : null;
+  const config = getConfig(pathname);
   const role = session?.user.role;
-  const signingIn = path === 'signin' || !session;
+  const signingIn =
+    path === 'signin' || (!session && (config || path === 'apply'));
   const title = signingIn
     ? 'Đăng nhập'
     : (config?.title ??
@@ -170,23 +170,19 @@ export default function Workspace({ route }) {
   function signIn(value) {
     const returnTo =
       new URLSearchParams(search).get('returnTo') ||
-      (config ? `/${route}` : '');
-    const match = /^\/pa3\/([a-z]+)(?:\/[A-Za-z0-9_-]+)?$/.exec(
-      returnTo.split('?')[0],
-    );
+      (config || path === 'apply' ? `/${route}` : '');
+    const returnPath = returnTo.split('?')[0];
     const authorized =
-      (match &&
-        Object.hasOwn(routes, match[1]) &&
-        routes[match[1]].role === value.user.role) ||
-      (value.user.role === 'applicant' && returnTo.startsWith('/apply?'));
-    sessionStorage.setItem(sessionKey, JSON.stringify(value));
+      getConfig(returnPath)?.role === value.user.role ||
+      (value.user.role === 'applicant' && returnPath === '/apply');
     setSession(value);
-    window.location.hash = authorized ? returnTo : roleHomes[value.user.role];
+    navigate(authorized ? returnTo : roleHomes[value.user.role], {
+      replace: true,
+    });
   }
   function signOut() {
-    sessionStorage.removeItem(sessionKey);
     setSession(null);
-    window.location.hash = '/public';
+    navigate('/public', { replace: true });
   }
 
   const Page = config?.page;
@@ -237,7 +233,8 @@ export default function Workspace({ route }) {
         />
         {signingIn ? (
           <SignIn key={route} onSignIn={signIn} />
-        ) : config && role !== config.role ? (
+        ) : (config && role !== config.role) ||
+          (path === 'apply' && role !== 'applicant') ? (
           <p role="alert">Vai trò của bạn không có quyền mở trang này.</p>
         ) : config?.campaign ? (
           <CampaignPage
