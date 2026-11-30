@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { parseMinute } from '../src/domain.js';
+import { parseMinute } from '../client/src/domain.js';
 import { editAssignment, generate, inspect, scheduleDto } from './schedule.mjs';
 
 const mode = process.env.MOCK_MODE || 'normal';
@@ -13,6 +13,7 @@ Object.assign(state, {
   today: '2026-11-08',
   confirmed: false,
   stale: false,
+  revision: 1,
   settings: {
     date: state.setup.date,
     duration: state.setup.durationMinutes,
@@ -290,7 +291,10 @@ route(
     ) {
       conflict('This setup removes a slot already selected on an application.');
     }
-    if (!isDeepStrictEqual(next, state.setup)) state.stale = true;
+    if (!isDeepStrictEqual(next, state.setup)) {
+      state.stale = true;
+      state.revision += 1;
+    }
     state.setup = next;
     return success(setupDto());
   },
@@ -390,9 +394,17 @@ route(
   'POST',
   '/campaigns/:id/schedule/confirm',
   executive,
-  ({ params: [id] }) => {
+  async ({ params: [id], req }) => {
     campaign(id);
     unlocked();
+    const { revision } = await body(req);
+    unlocked();
+    if (!Number.isSafeInteger(revision) || revision < 1)
+      invalid({ revision: 'Use the revision of the draft you reviewed.' });
+    if (revision !== state.revision)
+      conflict('The schedule changed. Review the latest draft.', {
+        currentSchedule: scheduleDto(state),
+      });
     const review = inspect(state);
     if (state.stale || !review.allowed) {
       const rowBlockers = scheduleDto(state, review)
@@ -620,12 +632,18 @@ route(
   executive,
   async ({ params: [id], req }) => {
     campaign(id);
-    const { applicationId } = await body(req);
+    const { applicationId, expectedDecision } = await body(req);
     if (typeof applicationId !== 'string' || !applicationId)
       invalid({ applicationId: 'Choose an application.' });
+    if (!['PASS', 'FAIL'].includes(expectedDecision))
+      invalid({ expectedDecision: 'Use the decision you reviewed.' });
     app(applicationId);
     const result = state.results.get(applicationId);
     if (!result) conflict('Record a decision before publishing.');
+    if (result.decision !== expectedDecision)
+      conflict('The decision changed. Review it before publishing.', {
+        currentResult: result,
+      });
     result.publishedAt ??= timestamp();
     return success(result);
   },

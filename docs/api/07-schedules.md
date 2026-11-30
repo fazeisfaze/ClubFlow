@@ -6,6 +6,8 @@ The schedule DTO is `{id:string,campaignId:string,status:"DRAFT"|"CONFIRMED",sta
 
 ## `POST /api/campaigns/:id/schedule/generate`
 
+Every schedule DTO also has `revision`, a positive integer identifying the working snapshot. Setup changes, regeneration and row edits advance it. Generated starts are the configured club slot starts that fit the requested window. Unassigned rows carry a specific eligibility or conflict reason.
+
 Requires JSON `date` (ISO date after closure and matching setup), `windowStart` and `windowEnd` (`HH:mm`, ordered and long enough for a slot), and `durationMinutes` (15/20/30, matching the campaign’s current setup). `200`: schedule DTO. Visit shortlisted applications in ascending application ID and use first allowed start time, qualified and available interviewer, and available selected room, sorting equal choices by ID. If no combination works, keep an Unassigned row with reason. Fixed mock responses are permitted if they honor the scenario. `400` for malformed settings; `409` for no shortlisted records or locked schedule. The example leaves the seeded draft intact for the confirmation walkthrough.
 
 ```http
@@ -36,16 +38,19 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","revision":1,"stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
 ```
 
 ## `POST /api/campaigns/:id/schedule/confirm`
 
-No body. `200`: confirmed schedule DTO. `409`: `details.blockers` contains `{applicationId:string|null,reason:string}` entries for conflicts, unscheduled or invalid rows, stale settings, open applications, incomplete screening or absent eligible applications. Recheck validity at confirmation; lock campaign, screening and schedule writes and make only personal confirmed assignments visible to others. Does not publish results. This initial request exercises refusal.
+JSON requires `revision` (the positive integer from the schedule last reviewed); `400` for an invalid revision. `200`: confirmed schedule DTO. If the working revision differs, `409 STATE_CONFLICT` returns `details.currentSchedule` without confirming. Review that returned timetable before confirming again. Otherwise, `409` exposes `details.blockers` (`{applicationId:string|null,reason:string}[]`) for conflicts, unscheduled or invalid rows, stale settings, open applications, incomplete screening or absent eligible applications. Recheck validity at confirmation; lock campaign, screening and schedule writes and release only personal confirmed assignments. Does not publish results. This initial request exercises refusal.
 
 ```http
 POST /api/campaigns/recruitment-2026/schedule/confirm
 Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"revision":1}
 ```
 
 ```http
@@ -71,7 +76,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","revision":2,"stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
 ```
 
 ```http
@@ -86,7 +91,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","revision":3,"stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
 ```
 
 ## `POST /api/campaigns/:id/schedule/save`
@@ -102,19 +107,22 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+{"id":"S01","campaignId":"recruitment-2026","status":"DRAFT","revision":3,"stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
 ```
 
 ```http
 POST /api/campaigns/recruitment-2026/schedule/confirm
 Authorization: Bearer {{token:exec}}
+Content-Type: application/json
+
+{"revision":3}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"id":"S01","campaignId":"recruitment-2026","status":"CONFIRMED","stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
+{"id":"S01","campaignId":"recruitment-2026","status":"CONFIRMED","revision":3,"stale":false,"date":"2026-11-07","windowStart":"09:00","windowEnd":"11:00","durationMinutes":20,"assignments":[…]}
 ```
 
 ## `GET /api/campaigns/:id/schedule.csv`
@@ -138,3 +146,4 @@ applicationId,applicant,position,date,start,end,interviewer,room,status
 
 - 2026-11-29 — Proposed draft, edit, save, confirm and export resources.
 - 2026-11-29 — Changed the A02 repair example to 09:20 in C101. At 09:40 in C102 it still overlapped A03, so the documented successful confirmation was unreachable.
+- 2026-11-29 — Confirmation requires the reviewed draft revision; generation considers configured slot starts.

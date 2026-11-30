@@ -1,0 +1,20 @@
+FAIL
+Seeded defect: body: setup -> body: initial.setup
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at file:///tmp/opencode/tmpr9yyg7ic/scripts/check-pa3.mjs:93:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: true,
+  expected: false,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.1

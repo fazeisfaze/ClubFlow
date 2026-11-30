@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { THEME_STORAGE_KEY, readThemePreference, saveThemePreference, toggleTheme } from '../src/theme.js';
+import { THEME_STORAGE_KEY, readThemePreference, saveThemePreference, toggleTheme } from '../client/src/theme.js';
 
 function createStorage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -31,10 +31,10 @@ test('theme toggle switches between light and dark', () => {
 });
 
 test('the header exposes a labelled pressed-state theme switch and CSS dark surfaces', async () => {
-  const app = await readFile(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  const shell = await readFile(new URL('../src/components/Shell.jsx', import.meta.url), 'utf8');
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  const css = await readFile(new URL('../assets/css/styles.css', import.meta.url), 'utf8');
+  const app = await readFile(new URL('../client/src/App.jsx', import.meta.url), 'utf8');
+  const shell = await readFile(new URL('../client/src/components/Shell.jsx', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../client/index.html', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../client/assets/css/styles.css', import.meta.url), 'utf8');
 
   assert.match(app, /readThemePreference\(\)/);
   assert.match(app, /theme=\{theme\} onToggleTheme=/);
@@ -46,7 +46,7 @@ test('the header exposes a labelled pressed-state theme switch and CSS dark surf
 });
 
 test('dark theme muted text keeps readable contrast on the dark page surface', async () => {
-  const css = await readFile(new URL('../assets/css/styles.css', import.meta.url), 'utf8');
+  const css = await readFile(new URL('../client/assets/css/styles.css', import.meta.url), 'utf8');
   const darkTokens = css.match(/:root\[data-theme="dark"\]\s*\{([^}]+)\}/)?.[1];
   const paper = darkTokens?.match(/--university-paper:\s*(#[0-9a-f]{6})/i)?.[1];
   const muted = darkTokens?.match(/--color-slate-400:\s*(#[0-9a-f]{6})/i)?.[1];

@@ -42,6 +42,17 @@ evidence, not as additional product requirements:
 The corresponding implementation and validation records are in `AI-LOG.md` and
 `checks/accessibility-review.md`.
 
+## PA3 — Member B prompt inputs
+
+English translations of the requests that changed the PA3 run:
+
+1. “Implement all 13 specs using Specify. Use Superdesign for UI work.”
+2. “Do not create draft PRs for Member A to approve. Member A will adapt their code to the contract later.”
+3. “Keep following the 100x skill”; then “Continue and implement everything.”
+4. “Do not upload everything as pull requests; make the changes locally only.”
+
+Implementation uses the committed interfaces under `docs/api/`. The Member B mock and UI use only those endpoints; unimplemented Member A screens remain explicit handoffs. See `FRONTEND.md` and `checks/pa3-member-b.md` for the run and evidence.
+
 ## Team
 
 - Huynh Thanh Phuc — Student ID 24121705

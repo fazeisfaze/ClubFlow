@@ -116,3 +116,69 @@ Rejected: Static HTML as the final approach after the team requested React; reje
 By hand: The team should inspect and explain the components, interactions, sample data, tests, screenshots, and all claims in the self-assessment before submission.
 
 The assistant ran `npm test`, `npm run build`, browser checks at 360/768/1280 px, the schedule confirmation workflow, and W3C validation. Results are recorded in `checks/`; this statement does not replace the team's own review.
+
+## PA#3
+
+### 2026-11-29 — Member B specifications
+
+- Tool: OpenCode. Request: convert Member B's assignment, the final project brief and the PA3 rubric into specifications for B.
+- Changed: added `specs/PA3-member-B.md` and 13 module packages with draft specifications, plans, tasks and acceptance checklists.
+- Rejected: treating the twelve business modules as the whole assignment would omit M01; the index includes it as shared infrastructure.
+- Checked: verified the presence of 52 module documents and resolved their relative Markdown links and the index links. Documentation only; no mock, frontend, browser or compliance test was run. Peer review pending.
+
+### 2026-11-29 — Specify format for Member B
+
+- Tool: OpenCode. Request: rewrite the Member B specifications in the repository's Specify format.
+- Changed: revised the 13 module `spec.md` files using `.specify/templates/spec-template.md`; added prioritized stories, independent tests, numbered requirements and measurable outcomes.
+- Rejected: the earlier abbreviated format omitted the template's explicit requirements and success criteria. A conversion check also caught a notification scenario with no explicit action; it was rewritten with a concrete trigger.
+- Checked: all 13 files passed structural and relative-link checks. These are documentation checks, not feature test results.
+
+### 2026-11-29 — PA3 contract draft and first design
+
+- Tool: OpenCode, Specify repository artifacts, 100x and Superdesign CLI. Request: implement the 13 Member B specs, use Superdesign for UI, and open a separate PR to `main` per spec.
+- Changed: proposed the shared B contract on draft PR #3 (`c759a49`); captured the initial C1 design in Superdesign and recorded its draft ID locally.
+- Rejected: Superdesign rejected the automatic generation because the team account was out of credits. A hand-authored C1 draft was imported and fetched back; it has not been visually approved.
+- Checked: 22 fenced HTTP request/response pairs and the JSON request bodies; `git diff --cached --check`; no runtime replay or frontend checks yet. Contract approval, module implementation and peer merges remain pending.
+
+### 2026-11-29 — Owner approval and separate M01 PR
+
+- Tool: OpenCode and GitHub CLI. Request: approve the first contract/design drafts and keep one PR per module.
+- Changed: marked C1 approved by the owner, opened contract review as PR #4, and opened M01-only draft PR #5 (`2f1fbd8`) with its Specify documents.
+- Rejected: PR #3 used a branch and title rejected by the repository's governance workflow. Replaced it with PR #4 using the same contract commit and compliant naming.
+- Checked: inspected the actual failure in the PR #3 Actions log and ran `git diff --cached --check` for M01. Member A review and runtime implementation pending.
+
+### 2026-11-29 — M01 shared API transport
+
+- Tool: OpenCode and 100x. Request: continue the implementation using B's contract, avoid approval-only draft PRs, and keep the 100x checks.
+- Changed: shared transport in `client/src/lib/api/request.mjs`, exercised by `tests/api-transport.test.mjs`; added six sampled checks with isolated seeded failure logs. PR #5 is ready, with RED `2dc4fcc` and implementation `a238b52`.
+- Rejected: the first property-log format used `FAIL:` rather than a standalone `FAIL` line and 100x marked the evidence unproven. Corrected the marker to match the verifier, retained the original failing test output, and reran all six checks.
+- Checked: seven tests failed before implementation; 32 tests passed afterward. Lint, configured format check, and the existing Vite build passed. PA3 browser and mock integration were not run.
+
+### 2026-11-29 — Local PA3 Member B workflow
+
+- Tool: OpenCode, 100x, Specify and Playwright. Request: continue the 13-spec run and keep additional changes local.
+- Changed: moved the React build to `client/dist/` (`85f2ab6`), wired C4 and C8–C11 to the mock, and added a role-scoped demo sign-in seam. The browser walkthrough initially failed because protected entry did not exist (`13f68a2`); the connected UI is in `9c6a7d6`.
+- Rejected: the first PA3 schedule table placed status and row actions offscreen on phones. Combined the table columns so the confirmed view shows the application, time, room and state at 360 px. Earlier Superdesign import for C4 failed with HTTP 502; local drafts informed C4, C10 and C11.
+- Checked: 35 tests, 22 HTTP example pairs, actual mock `normal`, `slow`, `empty` and `error` with recovery in the same browser session, and separate generation with an inverted-window error. The final built walkthrough repaired A02/A04, confirmed and exported, assessed A01/A02, published only A01 and tested another Applicant's access. Six primary PA3 views at 360/768/1280 and the nine legacy route/width combinations passed the browser checks; Nu reported no errors for the captured HTML. See `checks/pa3-member-b.md`.
+- Pending: Member A's submission/dashboard, campaign/screening write locks and shared auth/router integration. No additional branch was pushed, and no new PR was opened for this local pass.
+
+### 2026-11-29 — PA3 100x visual review
+
+- Tool: 100x, an independent Astra visual reviewer and Chromium. Three passes compared 360/768/1280 px captures and reran the local workflow.
+- Changed: prioritized existing conflicts over regeneration (`09dc022`), focused the edit form and explained the confirmed state (`dc00b6e`), and widened the phone conflict text (`e303254`).
+- Rejected: the initial 100x screenshot run used an unsupported Playwright `fill` argument and exposed a legacy 320 px minimum at the 280 px viewport. Corrected the screenshot step format and removed the fixed minimum width.
+- Checked: the missing conflict shortcut, missing editor focus and four-line conflict text each failed before their fixes. The built walkthrough and rendered HTML passed after the fixes.
+
+### 2026-11-29 — Continue the local 100x review
+
+- **Tool:** OpenCode, 100x independent review and Playwright.
+- **Request:** Continue the existing local-only Member B run.
+- **Changed:** Review found that a second Executive could alter an otherwise confirmable timetable or replace PASS with FAIL before publication. The scoped mock regression reproduced both cases. Documented the preconditions at `5dbd70e`, captured the regressions at `f3dbb3e`, and fixed and rechecked them in `d91d9e0`.
+- **Kept:** Only A01 is published in the acceptance run. The same fix verifies offset club slots, explains missing rooms and updates the assessed badge after submission.
+- **Rejected:** Treating a successful single-session walkthrough as sufficient evidence for confirmation or publication. The normal browser script now checks both stale-view refusals and replaces the displayed values before retry.
+
+### 2026-11-29 — Stop round two and open a pull request
+
+- **Tool:** OpenCode, Git and GitHub CLI.
+- **Request:** Stop the second independent review, then commit and open a pull request for the current Member B branch.
+- **Changed:** Stopped the second reviewer before a verdict and recorded the review limit in `FRONTEND.md`. The first review's fixes and verification remain in the branch.

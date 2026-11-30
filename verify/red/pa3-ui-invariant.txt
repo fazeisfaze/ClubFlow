@@ -1,0 +1,15 @@
+FAIL
+Seeded defect: config && role !== config.role -> false && config && role !== config.role
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Vai trò của bạn không có quyền mở trang này.') to be visible[22m
+
+    at /tmp/opencode/tmpsxjz38vx/scripts/check-pa3.mjs:194:74 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.1
