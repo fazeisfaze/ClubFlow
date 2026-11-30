@@ -1,0 +1,149 @@
+import {
+  generateSchedule,
+  parseMinute,
+  reviewSchedule,
+} from '../src/domain.js';
+
+function availability(date, slots) {
+  const windows = [];
+  for (const slot of [...slots].sort((a, b) =>
+    a.start.localeCompare(b.start),
+  )) {
+    const last = windows.at(-1);
+    if (last && slot.start <= last.end) {
+      if (slot.end > last.end) last.end = slot.end;
+    } else {
+      windows.push({ date, start: slot.start, end: slot.end });
+    }
+  }
+  return windows;
+}
+
+function idOrder(a, b) {
+  return a.id.localeCompare(b.id);
+}
+
+export function resources(state) {
+  const { setup } = state;
+  const interviewerMap = new Map(
+    state.interviewers.map((person) => [person.id, person]),
+  );
+  return {
+    interviewers: setup.interviewers
+      .map(({ id, positionIds, slotIds }) => ({
+        id,
+        name: interviewerMap.get(id).name,
+        positionIds,
+        availability: availability(
+          setup.date,
+          setup.slots.filter((slot) => slotIds.includes(slot.id)),
+        ),
+      }))
+      .sort(idOrder),
+    rooms: state.rooms
+      .filter((room) => setup.selectedRoomIds.includes(room.id))
+      .sort(idOrder),
+    applications: [...state.applications].sort(idOrder),
+  };
+}
+
+function appOverlap(a, b, kind) {
+  return (
+    a.id !== b.id &&
+    a.date === b.date &&
+    a[`${kind}Id`] &&
+    a[`${kind}Id`] === b[`${kind}Id`] &&
+    a.start < b.end &&
+    b.start < a.end
+  );
+}
+
+export function inspect(state) {
+  return reviewSchedule({
+    ...resources(state),
+    campaign: state.campaign,
+    closesAt: state.campaign.closesAt,
+    settings: state.settings,
+    draftSettings: state.settings,
+    applicationsClosed: state.today > state.campaign.closesAt,
+    assignments: state.assignments,
+    confirmed: state.confirmed,
+  });
+}
+
+export function scheduleDto(state, review = inspect(state)) {
+  return {
+    id: 'S01',
+    campaignId: state.campaign.id,
+    status: state.confirmed ? 'CONFIRMED' : 'DRAFT',
+    stale: state.stale,
+    date: state.settings.date,
+    windowStart: state.settings.windowStart,
+    windowEnd: state.settings.windowEnd,
+    durationMinutes: state.settings.duration,
+    assignments: review.assignments.map((row) => ({
+      id: row.id,
+      applicationId: row.applicationId,
+      applicantId: row.applicantId,
+      applicant: row.applicant,
+      positionId: state.applications.find((app) => app.id === row.applicationId)
+        .positionId,
+      position: row.position,
+      interviewerId: row.interviewerId || null,
+      interviewer: row.interviewer || null,
+      roomId: row.roomId || null,
+      room: row.room || null,
+      start: row.start || null,
+      end: row.end || null,
+      status: row.status.toUpperCase(),
+      reason: row.reason || null,
+      conflicts: row.conflicts.flatMap((kind) =>
+        review.assignments
+          .filter(
+            (other) =>
+              other.status === 'Conflict' && appOverlap(row, other, kind),
+          )
+          .map((other) => ({ kind, otherApplicationId: other.applicationId })),
+      ),
+    })),
+  };
+}
+
+export function generate(state, settings) {
+  const { applications, interviewers, rooms } = resources(state);
+  state.assignments = generateSchedule({
+    ...settings,
+    applications,
+    interviewers,
+    rooms,
+    closesAt: state.campaign.closesAt,
+  });
+  state.settings = settings;
+  state.stale = false;
+}
+
+export function editAssignment(state, id, { start, interviewerId, roomId }) {
+  const room = state.rooms.find((value) => value.id === roomId);
+  const interviewer = state.interviewers.find(
+    (value) => value.id === interviewerId,
+  );
+  const endMinute = parseMinute(start) + state.settings.duration;
+  const end = `${String(Math.floor(endMinute / 60)).padStart(2, '0')}:${String(endMinute % 60).padStart(2, '0')}`;
+  const row = inspect(state).assignments.find(
+    (assignment) => assignment.id === id,
+  );
+  const updated = {
+    ...row,
+    start,
+    end,
+    date: state.settings.date,
+    roomId,
+    room: room.name,
+    interviewerId,
+    interviewer: interviewer.name,
+  };
+  state.assignments = [
+    ...state.assignments.filter((assignment) => assignment.id !== id),
+    updated,
+  ];
+}
