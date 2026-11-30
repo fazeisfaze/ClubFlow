@@ -7,6 +7,7 @@ import {
   PageHeading,
 } from '../../components/Shared.jsx';
 import { request } from '../../lib/api/request.mjs';
+import ThemeToggle from '../../components/ThemeToggle.jsx';
 import {
   ActionMessage,
   Input,
@@ -164,7 +165,7 @@ function CampaignPage({ Page, token, detail, title, campaignId }) {
   );
 }
 
-export default function Workspace() {
+export default function Workspace({ theme, onToggleTheme }) {
   const { session, setSession } = useAuth();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
@@ -210,14 +211,17 @@ export default function Workspace() {
           <ButtonLink href="#/public" variant="quiet">
             ClubFlow
           </ButtonLink>
-          {session && (
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="font-bold">{session.user.name}</span>
-              <Button variant="secondary" type="button" onClick={signOut}>
-                Đăng xuất
-              </Button>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
+            {session && (
+              <>
+                <span className="font-bold">{session.user.name}</span>
+                <Button variant="secondary" type="button" onClick={signOut}>
+                  Đăng xuất
+                </Button>
+              </>
+            )}
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 py-7">

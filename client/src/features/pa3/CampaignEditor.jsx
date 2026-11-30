@@ -1,4 +1,5 @@
 ﻿import React, { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { request } from '../../lib/api/request.mjs';
 import {
   ActionMessage,
@@ -33,6 +34,8 @@ const positionFields = {
 };
 
 function Editor({ initial, token }) {
+  const navigate = useNavigate();
+  const { state } = useLocation();
   const [record, setRecord] = useState(initial);
   const [preview, setPreview] = useState(false);
   const [closed, setClosed] = useState(false);
@@ -43,6 +46,14 @@ function Editor({ initial, token }) {
   const readOnly = record.state === 'Published' || record.locked;
   const errors = action.error?.fields ?? {};
   const change = (key, value) => setRecord((old) => ({ ...old, [key]: value }));
+  function selectCampaign(campaign, notice) {
+    if (!initial.id) {
+      navigate(`/pa3/campaign?campaignId=${encodeURIComponent(campaign.id)}`, {
+        replace: true,
+        state: { notice },
+      });
+    }
+  }
   function updateDepartment(index, update) {
     setRecord((old) => ({
       ...old,
@@ -70,12 +81,6 @@ function Editor({ initial, token }) {
       body: { ...body, departments: record.departments },
     });
     setRecord(campaign);
-    if (!record.id)
-      window.history.replaceState(
-        null,
-        '',
-        `#/pa3/campaign?campaignId=${encodeURIComponent(campaign.id)}`,
-      );
     return campaign;
   }
   function publish() {
@@ -86,6 +91,7 @@ function Editor({ initial, token }) {
         { token, method: 'POST' },
       );
       setRecord(campaign);
+      selectCampaign(campaign, 'Campaign published.');
     }, 'Campaign published.');
   }
   const campaignQuery = record.id
@@ -97,7 +103,10 @@ function Editor({ initial, token }) {
         className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
-          action.run(save, 'Draft saved.');
+          action.run(
+            async () => selectCampaign(await save(), 'Draft saved.'),
+            'Draft saved.',
+          );
         }}
       >
         <fieldset disabled={readOnly || action.busy} className="space-y-4">
@@ -282,6 +291,11 @@ function Editor({ initial, token }) {
           )}
         </div>
         <ActionMessage action={action} />
+        {state?.notice && !action.busy && !action.message && !action.error && (
+          <p role="status" className="font-semibold text-teal-800">
+            {state.notice}
+          </p>
+        )}
       </form>
       {preview && (
         <section
@@ -338,9 +352,26 @@ export default function CampaignEditor({ token, campaignId }) {
     campaignId ? `/api/campaigns/${encodeURIComponent(campaignId)}` : null,
     token,
   );
-  if (!campaignId) return <Editor key="new" initial={empty} token={token} />;
+  const published = useResource(
+    campaignId ? null : '/api/campaigns/published',
+    token,
+  );
+  if (!campaignId)
+    return (
+      <div className="space-y-4">
+        {published.data?.campaign && (
+          <a
+            className="inline-flex min-h-11 items-center font-semibold text-teal-800 underline"
+            href={`#/pa3/campaign?campaignId=${encodeURIComponent(published.data.campaign.id)}`}
+          >
+            {published.data.campaign.name}
+          </a>
+        )}
+        <Editor key="new" initial={empty} token={token} />
+      </div>
+    );
   return (
-    <Resource resource={resource}>
+    <Resource resource={resource} missing="Không tìm thấy chiến dịch.">
       {({ campaign }) => (
         <Editor key={campaign.id} initial={campaign} token={token} />
       )}

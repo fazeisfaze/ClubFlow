@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { request } from '../../lib/api/request.mjs';
+import ThemeToggle from '../../components/ThemeToggle.jsx';
 import { roleHomes, useAuth } from '../pa3/AuthContext.jsx';
 
 const heading = 'Chiến dịch tuyển thành viên';
@@ -59,7 +60,7 @@ function Position({ campaignId, department, position, applicant }) {
   );
 }
 
-export default function PublicCampaign() {
+export default function PublicCampaign({ theme, onToggleTheme }) {
   const { session } = useAuth();
   const [attempt, setAttempt] = useState(0);
   const [load, setLoad] = useState({ status: 'loading' });
@@ -91,7 +92,7 @@ export default function PublicCampaign() {
   return (
     <div className="university-page min-h-screen text-slate-800">
       <header className="university-header border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-5 py-4">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-5 py-4">
           <span
             aria-hidden="true"
             className="university-brand-mark grid h-9 w-9 place-items-center rounded-xl bg-teal-800 font-display text-lg font-extrabold text-white"
@@ -101,6 +102,7 @@ export default function PublicCampaign() {
           <span className="font-display text-xl font-extrabold text-slate-900">
             ClubFlow
           </span>
+          <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
           <a
             href={session ? `#${roleHomes[session.user.role]}` : '#/signin'}
             className={`${actionClass} ml-auto no-underline`}
