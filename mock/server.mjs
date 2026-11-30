@@ -182,6 +182,7 @@ const isDate = (value) =>
   Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString().startsWith(`${value}T`);
 const drafts = new Map();
+const campaignSetups = new Map();
 
 function draftFrom(input, previous) {
   const usedIds = new Set();
@@ -310,6 +311,21 @@ route('PUT', '/campaigns/:id', executive, async ({ params: [id], req }) => {
   if (current.state !== 'Draft' || current.locked)
     conflict('Only an unlocked draft can be changed.');
   const draft = draftFrom(await body(req), current);
+  const setup = campaignSetups.get(id);
+  const positionIds = new Set(
+    draft.departments.flatMap((department) =>
+      department.positions.map(({ id }) => id),
+    ),
+  );
+  if (
+    setup?.interviewers.some((person) =>
+      person.positionIds.some((positionId) => !positionIds.has(positionId)),
+    )
+  ) {
+    conflict(
+      'The draft would remove a position referenced by interview setup.',
+    );
+  }
   drafts.set(id, draft);
   return success({ campaign: draft });
 });
@@ -393,10 +409,10 @@ function validIds(values, allowed) {
   );
 }
 
-function validateSetup(setup) {
+function validateSetup(setup, selected = state.campaign) {
   const { date, durationMinutes, slots, selectedRoomIds, interviewers } = setup;
   const fields = {};
-  if (!isDate(date) || date <= state.campaign.closesAt)
+  if (!isDate(date) || !selected.closesAt || date <= selected.closesAt)
     fields.date = 'Choose a date after applications close.';
   if (!isDuration(durationMinutes))
     fields.durationMinutes = 'Choose 15, 20, or 30 minutes.';
@@ -425,7 +441,7 @@ function validateSetup(setup) {
       }
     });
   const positionIds = new Set(
-    state.campaign.departments.flatMap((department) =>
+    selected.departments.flatMap((department) =>
       department.positions.map((position) => position.id),
     ),
   );
@@ -454,7 +470,8 @@ route(
   '/campaigns/:id/interview-setup',
   executive,
   ({ params: [id] }) => {
-    if (drafts.has(id)) return success(setupDto(null, false));
+    if (drafts.has(id))
+      return success(setupDto(campaignSetups.get(id) ?? null, false));
     campaign(id);
     return success(setupDto());
   },
@@ -465,11 +482,10 @@ route(
   '/campaigns/:id/interview-setup',
   executive,
   async ({ params: [id], req }) => {
-    campaign(id);
-    unlocked();
     const raw = await body(req);
-    unlocked();
-    validateSetup(raw);
+    const selected = drafts.get(id) ?? campaign(id);
+    if (selected === state.campaign) unlocked();
+    validateSetup(raw, selected);
     const { date, durationMinutes, slots, selectedRoomIds, interviewers } = raw;
     const next = {
       date,
@@ -488,6 +504,10 @@ route(
         }),
       ),
     };
+    if (selected !== state.campaign) {
+      campaignSetups.set(id, next);
+      return success(setupDto(next, false));
+    }
     const existing = new Set(slots.map((slot) => slot.id));
     if (
       state.applications.some((record) =>
@@ -509,9 +529,16 @@ route(
   'GET',
   '/campaigns/:id/slots',
   [...executive, ...applicant],
-  ({ params: [id] }) => {
-    campaign(id);
-    const { date, durationMinutes, slots } = state.setup;
+  ({ params: [id], user }) => {
+    const selected = drafts.get(id) ?? campaign(id);
+    if (user.role === 'applicant' && selected.state !== 'Published') missing();
+    const setup =
+      selected === state.campaign ? state.setup : campaignSetups.get(id);
+    const { date, durationMinutes, slots } = setup ?? {
+      date: null,
+      durationMinutes: null,
+      slots: [],
+    };
     return success({ date, durationMinutes, slots });
   },
 );

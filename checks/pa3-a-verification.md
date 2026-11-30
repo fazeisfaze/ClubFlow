@@ -21,3 +21,7 @@ RED 6165247 returned 404 instead of the expected indexed 400. GREEN validates sa
 ## Close applications
 
 RED 100f91c returned 404 for the close milestone. GREEN verifies Executive-only access, refusal for another draft, idempotent date advancement and unchanged published dates. npm test passed 40/40 including the 22 B examples. C3 React acceptance and integrated C1–C11 remain pending.
+
+## Scoped interview setup and slots
+
+Local RED 99a9da7 returned 404 for the new campaign setup write. GREEN validates position IDs against the requested campaign, persists setup by campaign ID, exposes only slot timing to Applicants and retains seed setup. npm test passed 40/40. Integrated browser flow remains pending. No push performed.
