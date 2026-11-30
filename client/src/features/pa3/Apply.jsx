@@ -1,0 +1,240 @@
+import React, { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  Button,
+  ButtonLink,
+  Card,
+  Field,
+  formatDate,
+  inputClass,
+} from '../../components/Shared.jsx';
+import { request } from '../../lib/api/request.mjs';
+import {
+  ActionMessage,
+  Input,
+  Resource,
+  resourceId,
+  useAction,
+  useResource,
+} from './shared.jsx';
+
+function ApplicationForm({ campaign, position, availability, token }) {
+  const navigate = useNavigate();
+  const action = useAction();
+  const [validation, setValidation] = useState({});
+  const fields = { ...action.error?.fields, ...validation };
+  const slotError = Object.entries(fields).find(
+    ([name]) => name === 'slotIds' || name.startsWith('slotIds['),
+  )?.[1];
+
+  function openApplication(applicationId, submitted) {
+    const query = new URLSearchParams({ applicationId });
+    if (submitted) query.set('submitted', '1');
+    navigate(`/pa3/mine?${query}`, { replace: true });
+  }
+
+  function submit(event) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const problems = {};
+    const statement = form.get('statement').trim();
+    const slots = form.getAll('available-slot');
+    const cv = form.get('cv');
+    if (!statement || statement.split(/\s+/u).length > 300)
+      problems.statement = 'Nhập từ 1 đến 300 từ.';
+    if (!slots.length) problems.slotIds = 'Chọn ít nhất một khung giờ.';
+    if (
+      !cv?.size ||
+      cv.size > 5_000_000 ||
+      cv.type !== 'application/pdf' ||
+      !/\.pdf$/i.test(cv.name)
+    ) {
+      problems.cv = 'Chọn tệp PDF với dung lượng tối đa 5 MB.';
+    }
+    setValidation(problems);
+    if (Object.keys(problems).length) return;
+    form.delete('available-slot');
+    form.set('slotIds', JSON.stringify(slots));
+    form.set('positionId', position.id);
+    action.run(async () => {
+      try {
+        const { application } = await request(
+          `/api/campaigns/${resourceId(campaign.id)}/applications`,
+          {
+            method: 'POST',
+            token,
+            body: form,
+          },
+        );
+        openApplication(application.id, true);
+      } catch (error) {
+        if (
+          error.code === 'DUPLICATE_APPLICATION' &&
+          error.details.existingApplicationId
+        ) {
+          openApplication(error.details.existingApplicationId, false);
+          return;
+        }
+        throw error;
+      }
+    });
+  }
+
+  return (
+    <Card title={position.title} subtitle={campaign.name} className="max-w-3xl">
+      <form className="space-y-4 p-5" onSubmit={submit}>
+        <fieldset className="min-w-0 space-y-4" disabled={action.busy}>
+          <legend className="sr-only">Hồ sơ ứng tuyển</legend>
+          <Input
+            id="apply-name"
+            label="Họ và tên"
+            name="studentName"
+            autoComplete="name"
+            maxLength={120}
+            error={fields.studentName}
+            required
+          />
+          <Input
+            id="apply-student-id"
+            label="Mã sinh viên"
+            name="studentId"
+            maxLength={40}
+            error={fields.studentId}
+            required
+          />
+          <Input
+            id="apply-email"
+            label="Email liên hệ"
+            name="studentEmail"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            error={fields.studentEmail}
+            required
+          />
+          <Field
+            id="statement"
+            label="Lý do ứng tuyển"
+            hint="Tối đa 300 từ."
+            error={fields.statement}
+            required
+          >
+            <textarea
+              id="statement"
+              name="statement"
+              className={`${inputClass} py-2`}
+              rows={5}
+              maxLength={12000}
+              required
+            />
+          </Field>
+          <fieldset
+            className="min-w-0"
+            aria-describedby={slotError ? 'slot-error' : undefined}
+          >
+            <legend className="font-bold">
+              Giờ có thể phỏng vấn · {formatDate(availability.date)}
+            </legend>
+            {availability.slots.map((slot) => (
+              <label key={slot.id} className="flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="available-slot"
+                  value={slot.id}
+                  className="size-5"
+                />{' '}
+                {slot.start}–{slot.end}
+              </label>
+            ))}
+            {slotError && (
+              <p id="slot-error" role="alert" className="text-red-700">
+                {slotError}
+              </p>
+            )}
+          </fieldset>
+          <Field
+            id="cv"
+            label="CV mẫu"
+            hint="Chỉ dùng tệp PDF mẫu, tối đa 5 MB."
+            error={fields.cv}
+            required
+          >
+            <input
+              id="cv"
+              name="cv"
+              type="file"
+              accept=".pdf,application/pdf"
+              className={`${inputClass} py-2`}
+              required
+            />
+          </Field>
+        </fieldset>
+        <Button type="submit" disabled={action.busy}>
+          {action.busy ? 'Đang gửi…' : 'Gửi hồ sơ'}
+        </Button>
+        <ActionMessage action={action} />
+      </form>
+    </Card>
+  );
+}
+
+function CampaignAvailability({ token, campaign, position }) {
+  const resource = useResource(
+    `/api/campaigns/${resourceId(campaign.id)}/slots`,
+    token,
+  );
+  return (
+    <Resource resource={resource}>
+      {(availability) =>
+        availability.slots.length ? (
+          <ApplicationForm
+            campaign={campaign}
+            position={position}
+            availability={availability}
+            token={token}
+          />
+        ) : (
+          <p>Chiến dịch chưa có khung giờ phỏng vấn. Vui lòng quay lại sau.</p>
+        )
+      }
+    </Resource>
+  );
+}
+
+export default function Apply({ token }) {
+  const [params] = useSearchParams();
+  const campaignId = params.get('campaignId');
+  const positionId = params.get('positionId');
+  const resource = useResource('/api/campaigns/published', token);
+  return (
+    <Resource resource={resource}>
+      {({ campaign }) => {
+        const position =
+          campaign?.id === campaignId &&
+          campaign.departments
+            .flatMap((department) => department.positions)
+            .find((item) => item.id === positionId);
+        if (position && campaign.acceptingApplications) {
+          return (
+            <CampaignAvailability
+              key={`${campaignId}:${positionId}`}
+              token={token}
+              campaign={campaign}
+              position={position}
+            />
+          );
+        }
+        return (
+          <div className="space-y-3">
+            <p>
+              {position
+                ? 'Chiến dịch đã đóng nhận hồ sơ.'
+                : 'Vị trí này không có trong chiến dịch đang công bố.'}
+            </p>
+            <ButtonLink href="#/public">Xem chiến dịch</ButtonLink>
+          </div>
+        );
+      }}
+    </Resource>
+  );
+}

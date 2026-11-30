@@ -21,6 +21,8 @@ import Schedule from './Schedule.jsx';
 import Interviews from './Interviews.jsx';
 import Results from './Results.jsx';
 import Notifications from './Notifications.jsx';
+import Apply from './Apply.jsx';
+import MyApplications from './MyApplications.jsx';
 import { roleHomes, useAuth } from './AuthContext.jsx';
 
 const routes = {
@@ -64,6 +66,12 @@ const routes = {
     label: 'Thông báo',
     role: 'applicant',
     page: Notifications,
+  },
+  mine: {
+    title: 'Hồ sơ của tôi',
+    label: 'Hồ sơ của tôi',
+    role: 'applicant',
+    page: MyApplications,
   },
   result: { title: 'Kết quả hồ sơ', role: 'applicant', page: Notifications },
 };
@@ -185,7 +193,7 @@ export default function Workspace() {
     navigate('/public', { replace: true });
   }
 
-  const Page = config?.page;
+  const Page = path === 'apply' ? Apply : config?.page;
   return (
     <div className="university-page min-h-dvh text-slate-800">
       <header className="university-header border-b border-slate-200 bg-white">
@@ -253,11 +261,7 @@ export default function Workspace() {
             campaignId={campaignId}
           />
         ) : (
-          <p>
-            {path === 'apply'
-              ? 'Màn hình gửi hồ sơ sẽ được kết nối trong phần của thành viên A.'
-              : 'Đường dẫn không tồn tại.'}
-          </p>
+          <p>Đường dẫn không tồn tại.</p>
         )}
       </main>
     </div>

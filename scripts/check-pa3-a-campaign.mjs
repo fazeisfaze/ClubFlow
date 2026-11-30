@@ -86,10 +86,68 @@ try {
         .getByRole('link', { name: 'Interview setup' })
         .getAttribute('href');
       assert.match(setupUrl, /campaignId=/);
+      await page.getByRole('link', { name: 'Interview setup' }).click();
+      await page.getByLabel('Ngày phỏng vấn').fill('2026-11-10');
+      await page.getByRole('button', { name: 'Thêm khung giờ' }).click();
+      await page.getByLabel('Bắt đầu 1').fill('09:00');
+      await page.getByLabel('Kết thúc 1').fill('09:20');
+      await page.getByRole('checkbox', { name: 'Phòng C101' }).check();
+      const mai = page.getByRole('group', { name: 'Ngọc Mai' });
+      await mai.getByRole('checkbox', { name: 'Editor' }).check();
+      await mai.getByRole('checkbox', { name: '09:00 – 09:20' }).check();
+      await page.getByRole('button', { name: 'Lưu thiết lập' }).click();
+      await page.getByText('Đã lưu thiết lập.').waitFor();
+      await page.goto(editorUrl);
       await page.getByRole('link', { name: 'Public campaign' }).click();
       await page
         .getByRole('heading', { level: 1, name: 'Winter Campaign' })
         .waitFor();
+      const applicant = await browser.newPage({
+        viewport: { width: 360, height: 900 },
+      });
+      await applicant.goto(`${origin}/#/public`);
+      await applicant
+        .getByRole('link', { name: 'Đăng nhập để ứng tuyển' })
+        .click();
+      await applicant.getByLabel('Email').fill('studenta@clubflow.test');
+      await applicant.locator('#password').fill('studenta-demo');
+      await applicant.locator('form button[type=submit]').click();
+      await applicant.getByLabel('Họ và tên').fill('An Nguyễn');
+      await applicant.getByLabel('Mã sinh viên').fill('DEMO-001');
+      await applicant
+        .getByLabel('Email liên hệ')
+        .fill('studenta@clubflow.test');
+      await applicant
+        .getByLabel('Lý do ứng tuyển')
+        .fill('I want to help the club.');
+      await applicant.getByRole('checkbox', { name: '09:00–09:20' }).check();
+      await applicant.getByLabel('CV mẫu').setInputFiles({
+        name: 'notes.txt',
+        mimeType: 'text/plain',
+        buffer: Buffer.from('demo'),
+      });
+      await applicant.getByRole('button', { name: 'Gửi hồ sơ' }).click();
+      await applicant
+        .getByText('Chọn tệp PDF với dung lượng tối đa 5 MB.')
+        .waitFor();
+      assert.equal(
+        await applicant.getByLabel('Họ và tên').inputValue(),
+        'An Nguyễn',
+      );
+      assert.ok(
+        await applicant
+          .getByRole('checkbox', { name: '09:00–09:20' })
+          .isChecked(),
+      );
+      await applicant
+        .getByLabel('CV mẫu')
+        .setInputFiles('mock/data/sample-cv.pdf');
+      await applicant.getByRole('button', { name: 'Gửi hồ sơ' }).click();
+      await applicant.getByText('Đã gửi hồ sơ.').waitFor();
+      assert.match(applicant.url(), /#\/pa3\/mine\?applicationId=/);
+      await applicant.reload();
+      await applicant.getByRole('heading', { name: 'Editor' }).waitFor();
+      await applicant.close();
       await page.goto(editorUrl);
       await page.getByRole('button', { name: 'Close applications' }).click();
       await page.getByText('Applications closed.').waitFor();
