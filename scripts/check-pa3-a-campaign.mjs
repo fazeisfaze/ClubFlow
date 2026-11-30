@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 
@@ -88,6 +89,28 @@ try {
       await page.goto(editorUrl);
       await page.getByRole('button', { name: 'Close applications' }).click();
       await page.getByText('Applications closed.').waitFor();
+      const output = '.cache/browser-check';
+      await mkdir(output, { recursive: true });
+      for (const width of [360, 768, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+          clientWidth: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        }));
+        assert.equal(clientWidth, width);
+        assert.ok(
+          scrollWidth <= clientWidth,
+          `Campaign editor overflows at ${width}px`,
+        );
+        await page.screenshot({
+          path: `${output}/pa3-campaign-editor-${width}.png`,
+          fullPage: true,
+        });
+        await writeFile(
+          `${output}/pa3-campaign-editor-${width}.html`,
+          await page.content(),
+        );
+      }
       console.log(
         'C3 browser: guarded direct route, draft save/reload, preview, publish validation, nested rows, public campaign and close passed.',
       );

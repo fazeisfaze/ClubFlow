@@ -32,6 +32,7 @@ The paths in the last column are relative to `/api`. Executive pages also read t
 |---|---|---|
 | `/#/public` | C1 · Anyone | `GET /campaigns/published`. Select a position for the sign-in handoff. |
 | `/#/signin` | C2 seam · Anyone | `POST /auth/login`. Return to an allowed route or the role's default page. |
+| `/#/pa3/campaign` | C3 · Executive | `POST /campaigns`, `GET/PUT /campaigns/:id`, `POST /campaigns/:id/publish`, `POST /campaigns/:id/demo/close-applications`. Save draft departments and positions, preview the campaign, publish and close submissions. |
 | `/#/apply?campaignId=…&positionId=…` | C5 seam · Applicant | No endpoint yet. Preserves the selected position for Member A. |
 | `/#/pa3/setup` | C4 · Executive | `GET/PUT /campaigns/:id/interview-setup`. Configure slots, room selection, positions and interviewer availability. |
 | `/#/pa3/schedule` | C8/C9 · Executive | `GET /campaigns/:id/interview-setup`; `GET /campaigns/:id/schedule`; `POST …/schedule/{generate,save,confirm}`; `PATCH /schedules/:id/assignments/:assignmentId`; `GET …/schedule.csv`. |
@@ -63,6 +64,6 @@ The three original PA2 hash routes remain available as legacy prototype screens.
 
 ## Not done
 
-- Member A integration: shared React Router and auth context, C3 campaign writes, C5 application submission, C6 applicant dashboard and interview times, C7 screening writes, and enforcing the confirmed lock on those writes.
+- Member A integration still needs shared React Router and auth context, C5 Apply and CV upload screens, C6 My Applications and interview projections, C7 Executive review and CSV controls, and end-to-end scheduling for newly created campaigns. The local mock already serves multipart submission, owned reads and Executive review under the documented API.
 - The Apply destination preserves the campaign and position. Production authentication, persistence and CV upload are outside this local mock delivery.
 - The second independent 100x review was stopped at the owner's request before a verdict. The first round's fixes and test evidence are recorded in [the verification report](checks/pa3-member-b.md).

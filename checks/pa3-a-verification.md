@@ -33,3 +33,21 @@ RED f9ec03e observed 404 rather than 201. GREEN HTTP test covers valid submissio
 ## Owned application projection and campaign editor
 
 RED 45cc19b observed 404 from the owned application read. GREEN confirms the new record appears for its owner, the owner gets sample PDF bytes, and Student B receives 404 for that CV. npm test passed 40/40. The Executive editor at #/pa3/campaign passed its 360 px production-preview smoke and targeted lint. Root lint reported generated cache errors during the frontend check. Full integration, final dist and review remain pending.
+
+## Live contract replay and review provider
+
+The standalone replay checkpoint `ed19bba` reached example 19 and received
+404 for Executive review. `9fa2928` implemented the review provider and
+seeded completion milestone, then passed all 44 live examples and the
+separate 22-example Member B lane. The additional review check passed for
+filtered totals, private notes, role denial and revision changes.
+
+With `PA3_FULL_REPLAY=1`, root `npm test` passed 42/42. Lint, format check
+and the build passed. Preview checks used the installed Chrome executable via
+`BROWSER_EXECUTABLE`. Public C1 passed at 360, 768 and 1280 px, Executive C3
+passed its guarded campaign flow and responsive checks at those widths, and the current Member B scenario passed
+in normal, slow, error and empty modes. The root browser check validated
+rendered HTML for its nine PA2 route and width combinations. Nu reported
+zero errors across 24 available PA3 route and width captures. The integrated
+PA3 matrix and the new-campaign schedule walkthrough remain open.
+See the [execution checkpoint](pa3-a-execution-state.md) for release gates.
