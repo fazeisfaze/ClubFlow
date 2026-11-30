@@ -71,6 +71,8 @@ Content-Type: application/json
 
 Replaces the editable fields of the selected Draft. Use the IDs returned by the API for existing rows. `200 {campaign:ExecutiveCampaign}`. 400 for malformed or invalid fields. 409 for a confirmed lock, a Published campaign, or removing or reparenting a referenced row. Published dates and position IDs are stable.
 
+With a saved interview setup, `closesAt` is required and must precede the interview date. Updates and publication return 400 with a `closesAt` field error for an incompatible date.
+
 ```http
 PUT /api/campaigns/{{campaignId}}
 Authorization: Bearer {{token:exec}}

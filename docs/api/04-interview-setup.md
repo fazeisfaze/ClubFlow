@@ -26,7 +26,7 @@ Content-Type: application/json
 
 ## `PUT /api/campaigns/:id/interview-setup`
 
-Executive. Full `Setup` body; every field is required, arrays may be empty, IDs must resolve to the corresponding existing record. `200` returns the same shape as GET. `400` includes field errors for invalid date/duration/slot or unknown IDs; `409` if confirmed or if changing the setup would remove a club slot already selected by an application (proposed policy). `401`, `403`, `404`, `500` also apply.
+Executive. Full `Setup` body; every field is required, arrays may be empty, IDs must resolve to the corresponding existing record. `200` returns the same shape as GET. `400` includes field errors for invalid date/duration/slot or unknown IDs. `409` applies after confirmation or if the update removes a referenced slot or changes its date or time interval. `401`, `403`, `404`, `500` also apply.
 
 ```http
 PUT /api/campaigns/recruitment-2026/interview-setup

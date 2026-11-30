@@ -6,6 +6,8 @@ The schedule DTO is `{id:string,campaignId:string,status:"DRAFT"|"CONFIRMED",sta
 
 ## `POST /api/campaigns/:id/schedule/generate`
 
+Confirmed assignments reserve shared applicants, interviewers and rooms across campaigns, including superseded campaigns. Generation skips overlapping candidates. Draft reads and edits report occupied intervals as conflicts, and confirmation rechecks those intervals with the existing 409 blocker format. An interval ending at another interval's start is available.
+
 Every schedule DTO also has `revision`, a positive integer identifying the working snapshot. Setup changes, regeneration and row edits advance it. Generated starts are the configured club slot starts that fit the requested window. Unassigned rows carry a specific eligibility or conflict reason.
 
 For the proposed A integration, accepted screening changes that alter shortlist membership invalidate an existing draft for that campaign and advance its revision. Invalidating setup or availability follows the same stale-draft rule. Notes, equivalent saves and changes confined to a different campaign do not advance the revision. Confirming always rechecks closure, review completeness, eligibility and assignments. [Screening writes](06-screening.md)
