@@ -1,25 +1,33 @@
 # PA3 requirements and evidence traceability
 
-**Prepared** 2026-11-30 · **Status** Test and evidence targets for review
+**Prepared** 2026-11-30 · **Status** Implemented and locally verified on the integrated branch
 
-Use the [module index](../../PA3-member-A.md), [contract inventory](../../../docs/api/README.md), [route and verification matrix](plan.md) and [shared task graph](tasks.md). Task IDs describe future work. All new implementation paths, run links and commit references are **PENDING**. Baseline observations appear only where evidence exists.
+Use the [module index](../../PA3-member-A.md), [contract inventory](../../../docs/api/README.md), [route and verification matrix](plan.md) and [shared task graph](tasks.md).
+
+| Modules | Implementation checkpoints and observed verification |
+| --- | --- |
+| M00, M02 | `a71336f`, `8dc6001`. Production aliases, Back, reload, role denial, sign-in return and logout. [Route checks](../../../scripts/browser-check.mjs) |
+| M03–M05 | `a5978c1`, `8dc6001`. Draft persistence and preview, invalid publication, nested rows, public selection and timeline transitions. [Walkthrough](../../../scripts/check-pa3-a-campaign.mjs) |
+| M10–M12 | `c295ff8`, `d1a094b`. Multipart submission, file validation, duplicate and closed refusal, confirmed time and published result on the owning row. [Walkthrough](../../../scripts/check-pa3-a-campaign.mjs) |
+| M13–M15, M24 | `9fa2928`, `2d11fe4`, `d1a094b`. Review filters and figures, private detail, note and CV, isolated decisions, CSV and confirmed lock. [Verification](../../../checks/pa3-integrated-verification.md) |
+| Member B compatibility | `d1a094b`. Scoped timetable and assessment handoff, unchanged seeded S01, 22 original examples and four browser mock modes. [Replay](../../../tests/pa3-mock.test.mjs) |
 
 ## Module requirements to target tasks
 
 | Module | Requirement and acceptance IDs | Provider and browser targets | Evidence |
 | --- | --- | --- | --- |
-| [M00 · App shell and routing](../../003-m00-app-shell-router/spec.md) | A-M00-FR-001–003; A-M00-AC-001–003 | [Module tasks](../../003-m00-app-shell-router/tasks.md), T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M02 · Sign-in and access](../../005-m02-auth-access/spec.md) | A-M02-FR-001–003; A-M02-AC-001–003 | [Module tasks](../../005-m02-auth-access/tasks.md), T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M03 · Campaign lifecycle](../../006-m03-campaign-lifecycle/spec.md) | A-M03-FR-001–003; A-M03-AC-001–003 | [Module tasks](../../006-m03-campaign-lifecycle/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M04 · Campaign departments](../../007-m04-departments/spec.md) | A-M04-FR-001–003; A-M04-AC-001–003 | [Module tasks](../../007-m04-departments/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M05 · Positions and quotas](../../008-m05-positions-quotas/spec.md) | A-M05-FR-001–003; A-M05-AC-001–003 | [Module tasks](../../008-m05-positions-quotas/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M10 · Application submission](../../013-m10-application-submission/spec.md) | A-M10-FR-001–003; A-M10-AC-001–003 | [Module tasks](../../013-m10-application-submission/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M11 · CV selection and access](../../014-m11-cv-upload-access/spec.md) | A-M11-FR-001–003; A-M11-AC-001–003 | [Module tasks](../../014-m11-cv-upload-access/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M12 · My Applications](../../015-m12-my-applications/spec.md) | A-M12-FR-001–003; A-M12-AC-001–003 | [Module tasks](../../015-m12-my-applications/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M13 · Review list and statistics](../../016-m13-review-list-statistics/spec.md) | A-M13-FR-001–003; A-M13-AC-001–003 | [Module tasks](../../016-m13-review-list-statistics/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M14 · Review drawer and private note](../../017-m14-review-drawer-private-note/spec.md) | A-M14-FR-001–003; A-M14-AC-001–003 | [Module tasks](../../017-m14-review-drawer-private-note/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M15 · Screening decision](../../018-m15-screening-decision/spec.md) | A-M15-FR-001–003; A-M15-AC-001–003 | [Module tasks](../../018-m15-screening-decision/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
-| [M24 · Review CSV](../../027-m24-csv-export/spec.md) | A-M24-FR-001–003; A-M24-AC-001–003 | [Module tasks](../../027-m24-csv-export/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | Pending provider/consumer commits and run in proposed checks/pa3-a-verification.md |
+| [M00 · App shell and routing](../../003-m00-app-shell-router/spec.md) | A-M00-FR-001–003; A-M00-AC-001–003 | [Module tasks](../../003-m00-app-shell-router/tasks.md), T021/T022, T031 regressions | See the integrated evidence above. |
+| [M02 · Sign-in and access](../../005-m02-auth-access/spec.md) | A-M02-FR-001–003; A-M02-AC-001–003 | [Module tasks](../../005-m02-auth-access/tasks.md), T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M03 · Campaign lifecycle](../../006-m03-campaign-lifecycle/spec.md) | A-M03-FR-001–003; A-M03-AC-001–003 | [Module tasks](../../006-m03-campaign-lifecycle/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M04 · Campaign departments](../../007-m04-departments/spec.md) | A-M04-FR-001–003; A-M04-AC-001–003 | [Module tasks](../../007-m04-departments/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M05 · Positions and quotas](../../008-m05-positions-quotas/spec.md) | A-M05-FR-001–003; A-M05-AC-001–003 | [Module tasks](../../008-m05-positions-quotas/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M10 · Application submission](../../013-m10-application-submission/spec.md) | A-M10-FR-001–003; A-M10-AC-001–003 | [Module tasks](../../013-m10-application-submission/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M11 · CV selection and access](../../014-m11-cv-upload-access/spec.md) | A-M11-FR-001–003; A-M11-AC-001–003 | [Module tasks](../../014-m11-cv-upload-access/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M12 · My Applications](../../015-m12-my-applications/spec.md) | A-M12-FR-001–003; A-M12-AC-001–003 | [Module tasks](../../015-m12-my-applications/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M13 · Review list and statistics](../../016-m13-review-list-statistics/spec.md) | A-M13-FR-001–003; A-M13-AC-001–003 | [Module tasks](../../016-m13-review-list-statistics/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M14 · Review drawer and private note](../../017-m14-review-drawer-private-note/spec.md) | A-M14-FR-001–003; A-M14-AC-001–003 | [Module tasks](../../017-m14-review-drawer-private-note/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M15 · Screening decision](../../018-m15-screening-decision/spec.md) | A-M15-FR-001–003; A-M15-AC-001–003 | [Module tasks](../../018-m15-screening-decision/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
+| [M24 · Review CSV](../../027-m24-csv-export/spec.md) | A-M24-FR-001–003; A-M24-AC-001–003 | [Module tasks](../../027-m24-csv-export/tasks.md), T011/T012 and T021/T022, T031 peer and regressions | See the integrated evidence above. |
 
 ## C1–C11 routes, forms and integration edges
 

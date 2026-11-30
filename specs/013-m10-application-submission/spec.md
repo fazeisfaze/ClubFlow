@@ -51,3 +51,5 @@ A signed-in Applicant submits the fixed form for each position and can return to
 - **Outputs** — A new application ID and Submitted status, field errors with preserved input, or a 409 duplicate with the existing application ID and a path to its record.
 - **Dependencies and contract boundary** — Reuse M02, M11, [public campaign](../../docs/api/02-campaigns.md) and [B slot reads](../../docs/api/04-interview-setup.md). The submit operation, multipart schema, fixed student fields and field keys need contract coverage. M12, M13 and B M16 consume shared records.
 - **Scope and acceptance limits** — One application per Applicant, campaign and position. The Q01 walkthrough exercises the same campaign and newly created IDs before and after closure. Q03 proposes 5,000,000 bytes and 300 whitespace-delimited tokens and records the proposed student fields. The multipart contract is pending P5. [Q01 and Q03 review](../_crosscutting/pa3-a/research.md)
+
+P8 submission acceptance: a new direct request to a superseded campaign returns 409 without a write, even if its dates are open. Existing duplicate precedence and historical owned reads remain as contracted.

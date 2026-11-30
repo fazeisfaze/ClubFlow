@@ -1,6 +1,6 @@
 # ClubFlow PA3 HTTP contract
 
-**P5 integration draft.** The existing Member B resources and behaviors are the merged baseline. The requester approved the Member A contract draft on 2026-11-30. Named Member B review and the contract-only staging commit are pending. [Decision register](../decisions/PA3-A-integration-decisions.md)
+**PA3 integration contract.** The existing Member B resources and behaviors are the merged baseline. The requester approved the Member A contract and authorized the integrated feature branch without a waiting period for Member B review. [Decision register](../decisions/PA3-A-integration-decisions.md)
 
 Base path `/api`. Protected routes require `Authorization: Bearer <token>`. The token identifies the user and role. IDs are nonempty strings; paths and bodies accept only documented parameters. Unless stated otherwise, JSON requests use `Content-Type: application/json`. Dates use `YYYY-MM-DD`; `HH:mm` means local 24-hour time in `Asia/Ho_Chi_Minh`. Timestamps use ISO 8601 with an offset. Interval end is exclusive.
 
@@ -58,3 +58,4 @@ Draft endpoints that deliberately differ from the master-plan sketch: use one se
 
 - 2026-11-29 — Proposed B resource contract for peer review.
 - 2026-11-30 — Drafted Member A campaign, submission, review and dashboard operations with shared replay bindings. Existing B paths and roles are retained.
+- 2026-11-30 — Recorded the integrated branch authorization. The 44 request/response examples and endpoint schemas remain the replay contract.

@@ -72,3 +72,21 @@ On 2026-11-30 the requester approved the P5 draft and directed the assistant to 
 The [implementation plan](../../specs/_crosscutting/pa3-a/plan.md) and [quickstart](../../specs/_crosscutting/pa3-a/quickstart.md) link the 12 module plans to the contract, B compatibility, evidence gates and one-session walkthrough. The plans are ready for technical review. Provider and consumer work requires the reviewed contract in staging.
 
 On 2026-11-30 the project requester approved the P6 plan and directed the assistant to continue. [P7 execution tasks](../../specs/_crosscutting/pa3-a/tasks.md), [traceability](../../specs/_crosscutting/pa3-a/traceability.md) and the [rubric targets](../../specs/_crosscutting/pa3-a/rubric-matrix.md) are ready for review. P8 independent audit and the contract checkpoint remain prerequisites for implementation.
+
+## P8 audit and P9 entry
+
+On 2026-11-30 the project requester approved P7 and asked to continue through P9. P8 identified blockers in the contract checkpoint, replay CI order and constitution-aligned testing stack. Remote staging is still the green B baseline at `5e9ae28`. The A draft needs corrections, a fresh review, named A/B approval and a contract-only staging SHA before P9 starts. [Audit findings](../../checks/pa3-a-spec-audit.md) · [Readiness checklist](../../specs/_crosscutting/pa3-a/checklists/p8-readiness.md)
+
+## P8 remediation draft — 2026-11-30
+
+Requester authorized audit/checklist corrections in this conversation. Corrections select constitution-compliant component tooling, staged harness/contract gates, one active submission campaign, guarded clock advancement, applicable-date reads and distinct applicant totals. See shared plan and canonical API draft. These edits do not supply named B review, installed dependencies, instructor clarification, staging merge or passing tests. Previous requester approvals remain recorded; outstanding evidence is in `checks/pa3-a-spec-audit.md`.
+
+### 2026-11-30 — Owner authorization for the integrated feature branch
+
+The requester directed Codex to create a branch from the current Member A
+HEAD, continue implementation without waiting for Member B review, adapt
+Member B code where integration required it, and commit each feature.
+The requester also authorized the final push and a pull request. Local
+implementation follows the existing contract and HashRouter direction.
+The PR targets staging for CI. This records the requester's decision and
+does not attribute approval to Member B.

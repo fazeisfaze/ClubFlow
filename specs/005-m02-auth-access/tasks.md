@@ -25,3 +25,5 @@ Each task belongs to the named owner and reviewer unless stated otherwise. Map `
 ## Dependencies and execution order
 
 Start after the shared contract gate and module prerequisites above. RED and GREEN are separate work and commits. Shared writers are serialized by boundary. This module assigns no parallel tasks. The view slice and its evidence close before the shared integrated verification.
+
+P8 refinement: T021/T022 inspect signed-in public requests for the session Bearer header through M01 and retain anonymous reads. Follow shared component tooling prerequisites.

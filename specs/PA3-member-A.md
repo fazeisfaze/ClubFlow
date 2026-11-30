@@ -50,7 +50,7 @@ Member A owns C2, C3 and C5–C7 plus cross-flow routing, session and the A/B CV
 
 ### Final brief “Fix these” regressions
 
-- **A-INT-AC-001** · Given C1/C3/C7/C8/C9 views for one campaign, when navigating between them, all show the same opening, closure and interview timeline. The interview is after application closure.
+- **A-INT-AC-001** · Given C1/C3/C7/C8/C9 views for one campaign, when navigating between them, each displays its applicable dates from the same campaign: C1/C3 opening/closure, C7 opening/closure through the Executive campaign read, and C8/C9 configured interview date. No public interview-date projection is assumed. The interview is after application closure.
 - **A-INT-AC-002** · Given campaign, review and schedule routes, when switching and reloading, each has its own descriptive title and heading. Review never inherits the campaign draft title.
 - **A-INT-AC-003** · Given the open review drawer, when inspected at 360, 768 and 1280 px, users can read the list and the selected detail without clipping and reach both by keyboard.
 - **A-INT-AC-004** · Given the B replay fixture, when reading the draft table, 2 Proposed + 2 Conflict + 1 Unassigned equals five rows. After filtering, editing or confirmation, every displayed total matches its represented records.

@@ -27,3 +27,5 @@ Each task belongs to the named owner and reviewer unless stated otherwise. Map `
 ## Dependencies and execution order
 
 Start after the shared contract gate and module prerequisites above. RED and GREEN are separate work and commits. Shared writers are serialized by boundary. This module assigns no parallel tasks. The view slice and its evidence close before the shared integrated verification.
+
+T011/T012 cover direct new submission to a superseded date-open campaign, unchanged state on 409 and existing duplicate precedence.

@@ -41,3 +41,7 @@ Use [spec.md](spec.md), [requirements checklist](checklists/requirements.md), [s
 ## Complexity Tracking
 
 Revert new campaign handlers and UI as a unit if selection, setup or revision regression appears. Preserve historic fixtures and rerun 22 B examples.
+
+## P8 staging
+
+First frontend acceptance covers save/preview and invalid publication. Positive UI publication belongs to A-INT-T007 after M04/M05. Provider tests create valid nested rows through the API. Publication rejects another not-yet-closed selected campaign; submissions require the selected published campaign. Old schedule completion cannot move time past another active deadline. Refusals preserve clock and records.

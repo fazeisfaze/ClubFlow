@@ -31,7 +31,7 @@ An Executive works through incoming applications using accurate totals, search, 
 ### Functional Requirements
 
 - **A-M13-FR-001** — The list MUST load real campaign rows and support search, status and position filters, sorting and pagination. Rapid input MUST debounce or cancel obsolete reads and never show an older response as current. (**A-M13-AC-001**)
-- **A-M13-FR-002** — Statistics MUST match their defined scope. Empty data MUST show zero counts and no stale rows. Search, filter, sort and page MUST be retained when the drawer closes or a row changes, except for a page that no longer exists. (**A-M13-AC-002**)
+- **A-M13-FR-002** — Statistics MUST distinguish campaign-wide application counts from `uniqueApplicants`, counting distinct authenticated owner IDs before filters/pagination. Two positions from one owner mean two applications and one applicant; owner IDs are not exposed. Empty data MUST show zero counts and no stale rows. Search, filter, sort and page MUST be retained when the drawer closes or a row changes, except for a page that no longer exists. (**A-M13-AC-002**)
 - **A-M13-FR-003** — The Executive MUST reach the drawer, review CSV and the same campaign's schedule from the list. Scheduling MUST be offered once at least one application is shortlisted. Other roles MUST receive no Executive list or notes. (**A-M13-AC-003**)
 - Apply [shared PA3 requirements and Fix these regressions](../PA3-member-A.md#shared-requirements-and-acceptance) wherever relevant.
 
@@ -43,7 +43,7 @@ An Executive works through incoming applications using accurate totals, search, 
 
 ### Measurable Outcomes
 
-- **A-M13-SC-001** — For each named count, its status subtotals add up to its total. A filtered empty state displays no ghost rows. Only the latest requested search is rendered.
+- **A-M13-SC-001** — Application counts satisfy total = submitted + shortlisted + rejected; 0 <= uniqueApplicants <= total. Empty campaign/mode yields zero summary counts; zero filter matches retains campaign-wide summary. A filtered empty state displays no ghost rows. Only the latest requested search is rendered.
 
 ## Assumptions
 

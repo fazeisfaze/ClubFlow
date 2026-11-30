@@ -9,7 +9,7 @@ Integrate C1–C11 in the built app using the reviewed B behavior, Member A API 
 
 ## Technical Context and constitution check
 
-React, Vite and locally compiled Tailwind run in the browser. Node 24 supplies the mock, tests and scripts. The mock owns all business state in memory; a new process resets state. The browser keeps the tab session and view state. The only planned dependency change is React Router for the approved HashRouter direction, subject to the recorded dependency and lockfile review. Use semantic native forms. PA4 uses the same agreed HTTP transfers where applicable. PA3 demo milestones remain mock-specific and this plan adds no production storage or PA4 infrastructure.
+React, Vite and locally compiled Tailwind run in the browser. Node 24 supplies the mock, tests and scripts. The mock owns all business state in memory; a new process resets state. The browser keeps the tab session and view state. Planned dependencies are React Router for HashRouter and Vitest, React Testing Library and jsdom for constitution-required component tests, subject to named dependency and lockfile review. Planned root `test:client` invokes `vitest run`; production browser checks remain required. Use semantic native forms. PA4 uses the same agreed HTTP transfers where applicable. PA3 demo milestones remain mock-specific and this plan adds no production storage or PA4 infrastructure.
 
 The requester approved the P5 draft on 2026-11-30. The named peer approval and contract-only staging commit are pending. These are implementation gates. Write and run requirement-derived RED tests before implementation; preserve the existing B assertions and characterization evidence. Keep shared source, lockfile and replay runner edits assigned to one writer with independent review. Start provider work from the reviewed contract revision. [Approval record](../../../docs/decisions/PA3-A-integration-decisions.md) · [API and replay](../../../docs/api/README.md)
 
@@ -29,7 +29,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  contract["Reviewed P5 contract in staging"] --> red["Replay runner and behavioral RED"]
+  harness["Reviewed harness and 22 B assertions"] --> contract["Reviewed P5 contract in staging"]
+  contract --> red["Behavioral RED"]
   red --> state["Shared mock state and A operations"]
   contract --> shell["M00 and M02 shell/session"]
   shell --> campaign["M03–M05 campaign and options"]
@@ -98,3 +99,17 @@ Use [the 44-step contract replay](../../../checks/pa3-contract-review.md) on a s
 | Recovery and safeguards | Restart error mock on the same port into normal, Retry through the existing session. Run the full HTTP ledger after runner and provider are implemented. | Keep separate scope and data reset notes for each run. Re-run existing B smoke with normal/generate/slow/empty/error. |
 
 Use root `npm test`, lint, formatter, build, browser scripts and CI as documented in [Quickstart](quickstart.md). Evidence targets for later work are `checks/pa3-a-verification.md`, `checks/pa3-integrated-verification.md`, `screenshots/pa3/`, module tasks and `AI-LOG.md`. Log current contract-runner limitations separately from verified B behavior.
+
+## Corrected P8 boundaries
+
+M03 first delivers draft save/preview and invalid-publication feedback. Its provider positive case creates valid nested rows through the documented API. Full UI publication belongs to T007 after M04/M05 editors. M00 first verifies routes, Back and 404; unavailable A views show prerequisites during migration. T010 verifies final aliases and no PA2 business-data fallback. T004 checks create/read/default setup isolation; T009 checks nonempty schedule isolation after submission and screening prerequisites. T007 owns Setup.jsx null first-save and Schedule.jsx pre-generation 404 adapters.
+
+Applicable dates come from documented role-safe reads: C1/C3 opening/closure; C7 opening/closure through Executive campaign read; C8/C9 configured interview date. Do not invent public interview-date fields. All reads use the selected campaign. At 360/768/1280 record root clientWidth equal to viewport and scrollWidth <= clientWidth; inspect for hidden clipping.
+
+Restart Retry success uses seed-stable IDs and the same session token. Separately verify vanished temporary IDs show actionable absence and clear private data. Recreate confirmed fixtures for detail tests.
+
+A01/A02 grading equivalence and official checker syntax remain external verification gates. Preserve original IDs and assertions; do not rename new records or claim rubric acceptance without evidence.
+
+## Explicit campaign route selection
+
+Campaign-scoped routes without campaignId resolve the current discoverable campaign (the seed at startup, the new campaign after publication). Explicit campaignId always preserves its own scope; historical B links use `?campaignId=recruitment-2026`. If discovery is empty, show prerequisites rather than a silent seed fallback. This rule replaces any earlier implicit seeded fallback wording. Resource-ID routes continue to resolve their actual owning campaign. T007 verifies both scopes after publication.

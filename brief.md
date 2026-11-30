@@ -85,3 +85,22 @@ The requester approved the P5 draft and asked to continue. P6 applies the pack's
 ### 30 November 2026 — Member A P7 tasks request
 
 The requester approved the P6 plan and asked to continue. P7 applies the pack's task breakdown, traceability and rubric-target instructions. [Shared tasks](specs/_crosscutting/pa3-a/tasks.md)
+
+### 30 November 2026 — Member A P8 audit and P9 request
+
+The requester approved P7 and asked to continue through P9. P8 applied the pack's pre-implementation review instructions and checked the P9 entry gate. [Audit findings](checks/pa3-a-spec-audit.md)
+
+## P8 remediation request — 2026-11-30
+
+Verbatim requester input:
+
+> Sửa chữa các mâu thuẫn và lỗi ở Báo cáo P8 và checklist mở P9 và báo cáo lại cho tôi
+
+Earlier summaries remain labeled historical summaries; missing verbatim inputs are not reconstructed.
+
+## PA3 integrated implementation request — 2026-11-30
+
+Verbatim requester input following the speckit-implement invocation:
+
+> tạo branch mới từ branch hiện tại, implement tiếp mà không cần review của thành viên B, có thể sửa code của thành viên B để phù hợp với thành viên A và đạt điểm tối đa trong rubric.
+> Sau mỗi chức năng mới được implement, commit. Sau khi implement xong hoàn toàn, push branch và tạo pull request.

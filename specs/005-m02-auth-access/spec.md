@@ -30,7 +30,7 @@ Executive, Applicant and Interviewer demo users enter their own workspaces and c
 
 ### Functional Requirements
 
-- **A-M02-FR-001** — One AuthProvider and hook MUST share the contract user and token with M01 and restore the same tab's session on reload. Every protected API call MUST include the Bearer token. (**A-M02-AC-001**)
+- **A-M02-FR-001** — One AuthProvider and hook MUST share the contract user and token with M01 and restore the same tab's session on reload. Every API call after sign-in MUST include the session Bearer token through M01, including public reads. Anonymous public reads remain allowed. (**A-M02-AC-001**)
 - **A-M02-FR-002** — Valid logins MUST return to a known internal route allowed for the role or use that role's home. Invalid input and credentials MUST show associated feedback and create no session. (**A-M02-AC-002**)
 - **A-M02-FR-003** — Logout and protected 401 MUST clear the session and private views. Mock error recovery with a valid token MUST allow Retry in the same session. (**A-M02-AC-003**)
 - Apply [shared PA3 requirements and Fix these regressions](../PA3-member-A.md#shared-requirements-and-acceptance) wherever relevant.

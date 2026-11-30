@@ -41,3 +41,7 @@ Use [spec.md](spec.md), [requirements checklist](checklists/requirements.md), [s
 ## Complexity Tracking
 
 Roll back the router/adapters as a single slice and keep original B smoke checks as the compatibility baseline.
+
+## Explicit campaign route selection
+
+Campaign-scoped routes without campaignId resolve the current discoverable campaign (the seed at startup, the new campaign after publication). Explicit campaignId always preserves its own scope; historical B links use `?campaignId=recruitment-2026`. If discovery is empty, show prerequisites rather than a silent seed fallback. This rule replaces any earlier implicit seeded fallback wording. Resource-ID routes continue to resolve their actual owning campaign. T007 verifies both scopes after publication.

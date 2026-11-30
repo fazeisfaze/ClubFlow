@@ -36,7 +36,7 @@ flowchart LR
   Notice -->|"A-M12-FR-003"| Dashboard
 ```
 
-Closure is an acceptance predicate over the current date and campaign dates. No additional persisted state value is prescribed here. Validation depends on ownership and the requested campaign, even when the campaign is no longer selected publicly.
+Closure is an acceptance predicate over the current date and campaign dates. No additional persisted state value is prescribed here. Historical reads and existing-record operations validate ownership and the requested campaign even when no longer selected publicly. New submissions additionally require the discoverable campaign.
 
 ## Invalidation and snapshots
 
@@ -44,3 +44,7 @@ Closure is an acceptance predicate over the current date and campaign dates. No 
 - **Stable references.** Refuse removal or reparenting that would orphan an application, setup mapping or assignment. Reject slot changes that invalidate captured availability. Check existing seeded ranges and new selected slot IDs when comparing setup revisions.
 - **Confirmation and writes.** A stale draft cannot be confirmed or reused as current. Preserve the reviewed revision guard and B's current response for a mismatch. A confirmed schedule never becomes stale through a write. Reject locked campaign, setup, application/screening and schedule writes. Assessments and results follow their own post-confirmation gates.
 - **Authoritative projections.** My Applications derives relevant status, confirmed time/room and published result from shared state at read time. Review display refreshes from the mutation response or a fresh read. Cancel or ignore an older response when campaign, search, account or role changes.
+
+## P8 refinements
+
+The discoverable campaign is the only target for new submissions. Publishing another campaign requires the prior selected window to have ended. A completion milestone cannot advance past another active campaign deadline. Review summary includes uniqueApplicants, counting distinct authenticated owners across the campaign before filters/pages without exposing their IDs; total continues to count applications. These contract draft changes require named B review before implementation.

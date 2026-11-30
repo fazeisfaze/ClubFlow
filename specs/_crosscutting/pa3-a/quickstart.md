@@ -71,3 +71,7 @@ Use a fresh normal process for every independent seed run. In manual error mode 
 Proposed `tests/pa3-a-mock.test.mjs` adds HTTP behavior assertions after the contract checkpoint. Proposed `scripts/check-pa3-a.mjs` uses the built app and shares the B smoke infrastructure. These file paths do not exist yet. Run their target assertions first as RED, then verify the green implementation, record exact commands and repeat the relevant B smokes.
 
 For the integrated production verification use the [walkthrough and mode/role/width matrix](plan.md). Keep a single mock instance for the new campaign from creation through publish, submission, closure, screening, confirmation, assessment and result. Use a separate fresh instance for the [ordered contract replay](../../../checks/pa3-contract-review.md). Preserve generated HTML and screenshots, and run the existing Nu HTML checker on rendered pages before recording evidence.
+
+## Planned component command
+
+After reviewed tooling preparation, `npm run test:client` runs Vitest with React Testing Library and jsdom. The script is not installed yet. Every frontend RED/GREEN retains production browser checks; root CI must run component tests before verification is complete.

@@ -9,3 +9,25 @@
 - Before submission run root `npm test`, `npm run lint`, `npm run format:check` and `npm run build`. Verify built routes at 360, 768 and 1280 px, direct opens, reload, Back and role guards. Validate rendered HTML. Record actual results in checks, screenshots and AI-LOG.md.
 - Base PA3 work on reviewed green staging. Use scoped PRs targeting staging and get peer review and passing CI before merge. Keep evidence and Git chronology intact.
 - Exclude CDNs, remote fonts, university-account verification, prohibited template footer text and real student CVs. Report mock limitations accurately. Write submission documents in English. UI text may be Vietnamese.
+
+## Continuous Task Execution Policy
+
+When assigned a complete milestone, feature group, or implementation backlog, the agent MUST continue executing all approved, executable tasks until the applicable Definition of Done is satisfied.
+
+Completion of an individual module, phase, commit, or partial test suite MUST NOT be treated as completion of the assigned milestone.
+
+Ordinary technical failures MUST trigger autonomous diagnosis, implementation, correction, and verification rather than task termination.
+
+Progress reports MUST NOT replace continued implementation.
+
+The agent MUST maintain persistent task state and resume from the next incomplete executable task.
+
+When context becomes limited, the agent MUST record an execution checkpoint containing completed work, current state, remaining tasks, blockers, and the next executable action.
+
+The agent MUST NOT request repeated authorization to continue work already included in the approved task scope.
+
+Only genuine external blockers or hard execution limitations may prevent completion. Blocked tasks MUST be isolated while independent tasks continue.
+
+The agent MUST NOT bypass Specification First, API Contract First, Test-Driven Development, Independent Verification, Evidence Integrity, or Change Control to satisfy continuous execution.
+
+Final completion claims MUST be supported by actual implementation and verification evidence.

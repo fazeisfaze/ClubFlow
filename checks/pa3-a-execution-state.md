@@ -25,7 +25,7 @@ build HEAD was `5280e95` before this documentation checkpoint. Local commits
   `.cache/browser-check/`. The C3 screenshots are in
   [screenshots/pa3](../screenshots/pa3/). The integrated HTML matrix remains pending.
 
-## Active gates and remaining work
+## Gates at the prior Member A checkpoint
 
 - GitHub showed staging at `5e9ae28`. PR #9 had no submitted reviews or
   discussion. The contract-only commit `ba182b3` exists on the feature branch.
@@ -49,3 +49,18 @@ build HEAD was `5280e95` before this documentation checkpoint. Local commits
   complete responsive and rendered-HTML checks, full-replay CI, evidence
   and scoring updates, peer review, and packaging and release approval.
   No task gate was marked complete based solely on a local run.
+
+## Integrated branch checkpoint
+
+The requester authorized continuing without waiting for Member B review and
+creating a PR from a new branch. `feat/pa3-integrated` starts at `74e333e`.
+M00/M02 are implemented in `a71336f` and `8dc6001`. The Applicant flow,
+Executive review and campaign-scoped scheduling landed in `c295ff8`,
+`2d11fe4` and `d1a094b`. The integrated C1–C11 flow and independent seeded
+scenario passed locally. The verified source, test configuration and build
+checkpoint is `5cf61be`. The current detailed evidence is in
+[PA3 integrated verification](pa3-integrated-verification.md).
+
+The local submission sequence is final verification → evidence and dist
+commit → ZIP from that commit → push the feature branch → staging PR and
+GitHub CI. The score remains a self-assessment until grading.
