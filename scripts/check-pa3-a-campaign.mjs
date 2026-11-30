@@ -151,6 +151,25 @@ try {
       await page.goto(editorUrl);
       await page.getByRole('button', { name: 'Close applications' }).click();
       await page.getByText('Applications closed.').waitFor();
+      await page.getByRole('link', { name: 'Duyệt hồ sơ' }).click();
+      await page.getByLabel('Tìm hồ sơ').fill('DEMO-001');
+      await page.getByText('1 hồ sơ phù hợp').waitFor();
+      await page.getByRole('button', { name: 'Xem hồ sơ An Nguyễn' }).click();
+      await page
+        .getByLabel('Ghi chú nội bộ')
+        .fill('Relevant editorial experience.');
+      await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
+      await page.getByText('Đã lưu ghi chú.').waitFor();
+      await page.getByRole('button', { name: 'Shortlist' }).click();
+      await page.getByText('Đã đưa vào danh sách phỏng vấn.').waitFor();
+      await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+      await page.getByLabel('Trạng thái').selectOption('SHORTLISTED');
+      await page.getByText('1 hồ sơ phù hợp').waitFor();
+      const csv = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Xuất CSV hồ sơ' }).click();
+      assert.equal((await csv).suggestedFilename(), 'application-review.csv');
+      await page.goto(editorUrl);
+      await page.getByLabel('Campaign name').waitFor();
       const output = '.cache/browser-check';
       await mkdir(output, { recursive: true });
       for (const width of [360, 768, 1280]) {

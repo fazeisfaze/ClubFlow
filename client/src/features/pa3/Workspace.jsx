@@ -23,6 +23,7 @@ import Results from './Results.jsx';
 import Notifications from './Notifications.jsx';
 import Apply from './Apply.jsx';
 import MyApplications from './MyApplications.jsx';
+import Review from './Review.jsx';
 import { roleHomes, useAuth } from './AuthContext.jsx';
 
 const routes = {
@@ -45,6 +46,13 @@ const routes = {
     label: 'Xếp lịch',
     role: 'executive',
     page: Schedule,
+    campaign: true,
+  },
+  review: {
+    title: 'Duyệt hồ sơ',
+    label: 'Duyệt hồ sơ',
+    role: 'executive',
+    page: Review,
     campaign: true,
   },
   results: {
@@ -140,6 +148,7 @@ function CampaignPage({ Page, token, detail, title, campaignId }) {
       {({ campaign }) =>
         campaign ? (
           <Page
+            key={campaign.id}
             campaign={campaign}
             base={`/api/campaigns/${resourceId(campaign.id)}`}
             token={token}
