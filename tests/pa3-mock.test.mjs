@@ -598,4 +598,26 @@ test('Campaign publication validates saved rows and preserves historical discove
       (await send('/api/campaigns/recruitment-2026', { headers })).status,
       200,
     );
+    const close = (id, auth = headers) =>
+      send(`/api/campaigns/${id}/demo/close-applications`, {
+        method: 'POST',
+        headers: auth,
+      });
+    assert.equal((await close(other.id)).status, 409);
+    const student = await login(send, 'studentA');
+    assert.equal(
+      (await close(campaign.id, { Authorization: `Bearer ${student}` })).status,
+      403,
+    );
+    for (let repeat = 0; repeat < 2; repeat += 1) {
+      const response = await close(campaign.id);
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), {
+        campaignId: campaign.id,
+        today: '2026-11-10',
+      });
+    }
+    const closed = await discover();
+    assert.equal(closed.acceptingApplications, false);
+    assert.equal(closed.closesAt, '2026-11-09');
   }));
