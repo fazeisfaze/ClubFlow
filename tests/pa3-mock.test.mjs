@@ -134,14 +134,25 @@ function fullReplayRequest(example, substitute) {
       if (flag === '-H') {
         const separator = argument.indexOf(': ');
         assert.ok(separator > 0, option);
-        headers.append(argument.slice(0, separator), argument.slice(separator + 2));
+        headers.append(
+          argument.slice(0, separator),
+          argument.slice(separator + 2),
+        );
       } else if (flag === '--form-string') {
         const separator = argument.indexOf('=');
         assert.ok(separator > 0, option);
-        body.append(argument.slice(0, separator), argument.slice(separator + 1));
+        body.append(
+          argument.slice(0, separator),
+          argument.slice(separator + 1),
+        );
       } else {
-        assert.equal(argument, 'cv=@mock/data/sample-cv.pdf;type=application/pdf');
-        const pdf = new Blob([readFileSync('mock/data/sample-cv.pdf')], { type: 'application/pdf' });
+        assert.equal(
+          argument,
+          'cv=@mock/data/sample-cv.pdf;type=application/pdf',
+        );
+        const pdf = new Blob([readFileSync('mock/data/sample-cv.pdf')], {
+          type: 'application/pdf',
+        });
         body.append('cv', pdf, 'sample-cv.pdf');
       }
     }
@@ -166,7 +177,13 @@ test(
     withMock('normal', async (send) => {
       const bindings = new Map();
       for (const alias of [...Object.keys(demo), 'studentB']) {
-        bindings.set(`token:${alias}`, await login(send, alias.toLowerCase() === 'studentb' ? 'studentb' : alias));
+        bindings.set(
+          `token:${alias}`,
+          await login(
+            send,
+            alias.toLowerCase() === 'studentb' ? 'studentb' : alias,
+          ),
+        );
       }
       const substitute = (example) =>
         example.replace(/\{\{([^}]+)\}\}/g, (_placeholder, key) => {
@@ -176,15 +193,26 @@ test(
       let executed = 0;
       for (const [file, blocks] of Object.entries(readContractExamples())) {
         for (let index = 0; index < blocks.length; index += 2) {
-          const { path, ...init } = fullReplayRequest(blocks[index], substitute);
+          const { path, ...init } = fullReplayRequest(
+            blocks[index],
+            substitute,
+          );
           const [head, expectedBody] = blocks[index + 1][2].split('\n\n');
           const expectedType = head.match(/^Content-Type: ([^;\n]+).*$/m)?.[1];
           const response = await send(path, init);
           executed += 1;
           const label = `Example ${executed} in ${file}: ${init.method} ${path}`;
           const body = await response.text();
-          assert.equal(response.status, Number(head.split(' ')[1]), `${label}\n${body}`);
-          assert.equal(response.headers.get('content-type')?.split(';')[0], expectedType, label);
+          assert.equal(
+            response.status,
+            Number(head.split(' ')[1]),
+            `${label}\n${body}`,
+          );
+          assert.equal(
+            response.headers.get('content-type')?.split(';')[0],
+            expectedType,
+            label,
+          );
           if (expectedType === 'application/json') {
             const actual = JSON.parse(body);
             if (init.method === 'POST' && path === '/api/campaigns') {
@@ -197,9 +225,17 @@ test(
               bindings.set('applicationId', actual.application?.id);
             }
             for (const [key, id] of bindings) {
-              assert.ok(typeof id === 'string' && id.length > 0, `${label} missing ${key}`);
+              assert.ok(
+                typeof id === 'string' && id.length > 0,
+                `${label} missing ${key}`,
+              );
             }
-            shape(actual, JSON.parse(substitute(expectedBody).replace(/\{…\}|\[…]|"…"|…/g, '"…"')));
+            shape(
+              actual,
+              JSON.parse(
+                substitute(expectedBody).replace(/\{…\}|\[…]|"…"|…/g, '"…"'),
+              ),
+            );
           } else if (expectedType === 'application/pdf') {
             assert.match(body, /^%PDF-/, label);
           } else if (expectedType === 'text/csv') {
@@ -208,7 +244,10 @@ test(
             assert.equal(actualRows[0], expectedRows[0], label);
             if (path.includes('/applications.csv')) {
               assert.equal(actualRows.length, 2, label);
-              assert.ok(actualRows[1].startsWith(expectedRows[1].replace(/…$/, '')), label);
+              assert.ok(
+                actualRows[1].startsWith(expectedRows[1].replace(/…$/, '')),
+                label,
+              );
             }
           }
         }
@@ -274,6 +313,77 @@ test(
         }
       }
       assert.equal(executed, 22);
+    }),
+);
+
+test(
+  'Executive review keeps filter totals, private notes and schedule revisions scoped',
+  { timeout: 12000 },
+  () =>
+    withMock('normal', async (send) => {
+      const exec = await login(send, 'exec');
+      const student = await login(send, 'studentA');
+      const list = '/api/campaigns/recruitment-2026/applications';
+      const schedule = '/api/campaigns/recruitment-2026/schedule';
+      const call = (path, method = 'GET', data, token = exec) =>
+        send(path, {
+          method,
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+      const read = async (path) => {
+        const response = await call(path);
+        assert.equal(response.status, 200, path);
+        return response.json();
+      };
+      const first = await read(`${list}?pageSize=1&sort=submittedAsc`);
+      const second = await read(`${list}?page=2&pageSize=1&sort=submittedAsc`);
+      assert.equal(first.summary.total, 6);
+      assert.equal(first.pagination.filteredTotal, 6);
+      assert.equal(first.applications.length, 1);
+      assert.notEqual(first.applications[0].id, second.applications[0].id);
+      const filtered = await read(`${list}?q=does-not-exist`);
+      assert.deepEqual(filtered.summary, first.summary);
+      assert.equal(filtered.pagination.filteredTotal, 0);
+      assert.deepEqual(filtered.applications, []);
+      assert.equal((await call(`${list}?page=1&page=2`)).status, 400);
+      assert.equal((await call(`${list}.csv?page=1`)).status, 400);
+      assert.equal((await call(list, 'GET', undefined, student)).status, 403);
+      const before = await read(schedule);
+      const sibling = await read('/api/applications/A02');
+      const note = { note: 'Executive only' };
+      assert.equal(
+        (await call('/api/applications/A01/screening-note', 'PUT', note))
+          .status,
+        200,
+      );
+      assert.equal(
+        (await call('/api/applications/A01', 'GET', undefined, student)).status,
+        403,
+      );
+      const decision = { decision: 'REJECTED' };
+      assert.equal(
+        (await call('/api/applications/A01/screening', 'PATCH', decision))
+          .status,
+        200,
+      );
+      const after = await read(schedule);
+      assert.equal(after.revision, before.revision + 1);
+      assert.equal(after.stale, true);
+      assert.equal(
+        (await call('/api/applications/A01/screening', 'PATCH', decision))
+          .status,
+        200,
+      );
+      assert.equal((await read(schedule)).revision, after.revision);
+      assert.deepEqual(await read('/api/applications/A02'), sibling);
+      assert.equal(
+        (await read('/api/applications/A01')).application.note,
+        note.note,
+      );
     }),
 );
 

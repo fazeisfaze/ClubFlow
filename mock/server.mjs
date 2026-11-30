@@ -370,11 +370,15 @@ route('POST', '/campaigns/:id/publish', executive, ({ params: [id] }) => {
   return success({ campaign: published });
 });
 
-function advancePast(date) {
+function dayAfter(date) {
   const next = new Date(`${date}T00:00:00Z`);
   next.setUTCDate(next.getUTCDate() + 1);
-  const day = next.toISOString().split('T')[0];
-  if (day > state.today) state.today = day;
+  return next.toISOString().split('T')[0];
+}
+
+function advancePast(date) {
+  const next = dayAfter(date);
+  if (next > state.today) state.today = next;
 }
 
 route(
@@ -399,6 +403,213 @@ route(
 );
 
 const newApplications = new Map();
+
+function reviewRow(record) {
+  return {
+    id: record.id,
+    positionId: record.positionId,
+    position: record.position,
+    applicant: record.studentName ?? record.applicant,
+    screeningStatus: record.screeningStatus ?? record.status.toUpperCase(),
+    submittedAt: record.campaignId
+      ? record.submittedAt
+      : `${record.submittedAt.replace(' ', 'T')}:00+07:00`,
+  };
+}
+
+function reviewDetail(record) {
+  return {
+    ...reviewRow(record),
+    campaignId: record.campaignId ?? state.campaign.id,
+    studentName: record.studentName ?? record.applicant,
+    studentId: record.studentId ?? '',
+    studentEmail: record.studentEmail ?? '',
+    statement: record.statement ?? '',
+    note: record.note ?? '',
+    cvPath: `/api/applications/${record.id}/cv`,
+  };
+}
+
+function reviewRecord(id) {
+  return (
+    [...newApplications.values()].flat().find((record) => record.id === id) ??
+    app(id)
+  );
+}
+
+function isSeededApplication(record) {
+  return (record.campaignId ?? state.campaign.id) === state.campaign.id;
+}
+
+function reviewRecords(req, id, paginated) {
+  const selected = drafts.get(id) ?? campaign(id);
+  const campaignRecords =
+    selected === state.campaign
+      ? state.applications
+      : (newApplications.get(id) ?? []);
+  const records = mode === 'empty' ? [] : campaignRecords;
+  const params = new URL(req.url, 'http://localhost').searchParams;
+  const fields = Object.create(null);
+  const valid = {
+    q: (value) => value.trim().length <= 120,
+    status: (value) => ['SUBMITTED', 'SHORTLISTED', 'REJECTED'].includes(value),
+    positionId: (value) =>
+      selected.departments.some((department) =>
+        department.positions.some((position) => position.id === value),
+      ),
+    sort: (value) =>
+      [
+        'submittedDesc',
+        'submittedAsc',
+        'applicantAsc',
+        'applicantDesc',
+      ].includes(value),
+  };
+  if (paginated) {
+    valid.page = (value) =>
+      /^\d+$/.test(value) &&
+      Number.isSafeInteger(Number(value)) &&
+      Number(value) >= 1;
+    valid.pageSize = (value) =>
+      /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 100;
+  }
+  for (const [key, value] of params) {
+    if (
+      !Object.hasOwn(valid, key) ||
+      params.getAll(key).length !== 1 ||
+      !valid[key](value)
+    ) {
+      fields[key] = 'Choose a valid value.';
+    }
+  }
+  if (Object.keys(fields).length) invalid(fields);
+  const query = (params.get('q') ?? '').trim().toLocaleLowerCase('vi');
+  const status = params.get('status');
+  const positionId = params.get('positionId');
+  const sort = params.get('sort') ?? 'submittedDesc';
+  const rows = records.map(reviewRow);
+  const matches = rows.filter(
+    (row, index) =>
+      (!query ||
+        [
+          row.applicant,
+          records[index].studentId ?? '',
+          row.id,
+          row.position,
+        ].some((value) => value.toLocaleLowerCase('vi').includes(query))) &&
+      (!status || row.screeningStatus === status) &&
+      (!positionId || row.positionId === positionId),
+  );
+  const sortKey = sort.startsWith('submitted') ? 'submittedAt' : 'applicant';
+  const direction = sort.endsWith('Desc') ? -1 : 1;
+  matches.sort(
+    (a, b) =>
+      direction * a[sortKey].localeCompare(b[sortKey], 'vi') ||
+      a.id.localeCompare(b.id),
+  );
+  return { records, rows, matches, params };
+}
+
+route(
+  'GET',
+  '/campaigns/:id/applications',
+  executive,
+  ({ req, params: [id] }) => {
+    const { records, rows, matches, params } = reviewRecords(req, id, true);
+    const page = Number(params.get('page') ?? 1);
+    const pageSize = Number(params.get('pageSize') ?? 20);
+    const offset = (page - 1) * pageSize;
+    const counts = { submitted: 0, shortlisted: 0, rejected: 0 };
+    for (const row of rows) counts[row.screeningStatus.toLowerCase()] += 1;
+    return success({
+      applications: matches.slice(offset, offset + pageSize),
+      summary: {
+        total: records.length,
+        uniqueApplicants: new Set(records.map((record) => record.applicantId))
+          .size,
+        ...counts,
+      },
+      pagination: { page, pageSize, filteredTotal: matches.length },
+    });
+  },
+);
+
+route(
+  'PUT',
+  '/applications/:id/screening-note',
+  executive,
+  async ({ req, params: [id] }) => {
+    const { note } = await body(req);
+    const record = reviewRecord(id);
+    if (isSeededApplication(record)) unlocked();
+    if (typeof note !== 'string' || note.length > 2000)
+      invalid({ note: 'Enter up to 2,000 characters.' });
+    record.note = note;
+    return success({ application: reviewDetail(record) });
+  },
+);
+
+route(
+  'PATCH',
+  '/applications/:id/screening',
+  executive,
+  async ({ req, params: [id] }) => {
+    const { decision } = await body(req);
+    const record = reviewRecord(id);
+    const seeded = isSeededApplication(record);
+    if (seeded) unlocked();
+    if (!['SHORTLISTED', 'REJECTED'].includes(decision))
+      invalid({ decision: 'Choose Shortlisted or Rejected.' });
+    if (record.campaignId) record.screeningStatus = decision;
+    if (seeded) {
+      if ((record.status === 'Shortlisted') !== (decision === 'SHORTLISTED')) {
+        state.stale = true;
+        state.revision += 1;
+      }
+      record.status = decision === 'SHORTLISTED' ? 'Shortlisted' : 'Rejected';
+    }
+    return success({ application: reviewRow(record) });
+  },
+);
+
+route(
+  'GET',
+  '/campaigns/:id/applications.csv',
+  executive,
+  ({ req, params: [id] }) => {
+    const { matches } = reviewRecords(req, id, false);
+    function cell(value) {
+      const plain = /^[\s]*[=+\-@]|^[\t\r\n]/.test(value) ? `'${value}` : value;
+      return /[",\r\n]/.test(plain)
+        ? `"${plain.replaceAll('"', '""')}"`
+        : plain;
+    }
+    const lines = matches.map((row) =>
+      [
+        row.id,
+        row.applicant,
+        row.position,
+        row.screeningStatus,
+        row.submittedAt,
+      ]
+        .map(cell)
+        .join(','),
+    );
+    return {
+      ...success(
+        [
+          'applicationId,applicant,position,screeningStatus,submittedAt',
+          ...lines,
+        ].join('\r\n'),
+        200,
+        'text/csv; charset=utf-8',
+      ),
+      headers: {
+        'Content-Disposition': 'attachment; filename="application-review.csv"',
+      },
+    };
+  },
+);
 
 function ownedDto(record) {
   return Object.fromEntries(
@@ -565,6 +776,10 @@ route('GET', '/applications/mine', applicant, ({ user }) => {
     .map(ownedDto);
   return success({ applications });
 });
+
+route('GET', '/applications/:id', executive, ({ params: [id] }) =>
+  success({ application: reviewDetail(reviewRecord(id)) }),
+);
 
 const isTime = (value) =>
   typeof value === 'string' && Number.isFinite(parseMinute(value));
@@ -878,6 +1093,28 @@ function confirmedRows() {
   return state.confirmed ? scheduleDto(state).assignments : [];
 }
 
+route(
+  'POST',
+  '/campaigns/:id/demo/complete-interviews',
+  executive,
+  ({ params: [id] }) => {
+    const selected = drafts.get(id) ?? campaign(id);
+    if (selected !== state.campaign || !state.confirmed) {
+      conflict('Confirm the schedule before completing interviews.');
+    }
+    if (
+      discoverable !== selected &&
+      discoverable.state === 'Published' &&
+      state.today <= discoverable.closesAt &&
+      dayAfter(state.settings.date) > discoverable.closesAt
+    ) {
+      conflict('Close applications for the current campaign first.');
+    }
+    advancePast(state.settings.date);
+    return success({ campaignId: id, today: state.today });
+  },
+);
+
 function assigned(user, id) {
   const row = confirmedRows().find(
     (item) => item.id === id && item.interviewerId === user.resourceId,
@@ -1144,6 +1381,7 @@ createServer(async (req, res) => {
   res.writeHead(response.status, {
     'Content-Type': response.type,
     'Cache-Control': 'no-store',
+    ...response.headers,
   });
   res.end(json ? JSON.stringify(outgoing) : outgoing);
   console.log(`${req.method} ${path} ${response.status}`);
