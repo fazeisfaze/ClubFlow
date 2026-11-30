@@ -598,6 +598,56 @@ test('Campaign publication validates saved rows and preserves historical discove
       (await send('/api/campaigns/recruitment-2026', { headers })).status,
       200,
     );
+    const setupPath = `/api/campaigns/${campaign.id}/interview-setup`;
+    const slots = [{ id: 'winter-slot', start: '09:00', end: '09:20' }];
+    const setup = {
+      date: '2026-11-10',
+      durationMinutes: 20,
+      slots,
+      selectedRoomIds: ['room-c101'],
+      interviewers: [
+        {
+          id: 'interviewer-mai',
+          positionIds: [position.id],
+          slotIds: [slots[0].id],
+        },
+      ],
+    };
+    const saveSetup = (value) =>
+      send(setupPath, { method: 'PUT', headers, body: JSON.stringify(value) });
+    const invalidSetup = {
+      ...setup,
+      interviewers: [
+        { ...setup.interviewers[0], positionIds: ['content-creator'] },
+      ],
+    };
+    const rejectedSetup = await saveSetup(invalidSetup);
+    assert.equal(rejectedSetup.status, 400);
+    assert.ok(
+      (await rejectedSetup.json()).error.fields['interviewers[0].positionIds'],
+    );
+    const savedSetup = await saveSetup(setup);
+    assert.equal(savedSetup.status, 200);
+    assert.deepEqual((await savedSetup.json()).setup, setup);
+    assert.deepEqual(
+      (await (await send(setupPath, { headers })).json()).setup,
+      setup,
+    );
+    const applicantToken = await login(send, 'studentA');
+    const visibleSlots = await send(`/api/campaigns/${campaign.id}/slots`, {
+      headers: { Authorization: `Bearer ${applicantToken}` },
+    });
+    assert.equal(visibleSlots.status, 200);
+    assert.deepEqual(await visibleSlots.json(), {
+      date: setup.date,
+      durationMinutes: 20,
+      slots,
+    });
+    const seedSetup = await send(
+      '/api/campaigns/recruitment-2026/interview-setup',
+      { headers },
+    );
+    assert.equal((await seedSetup.json()).setup.date, '2026-11-07');
     const close = (id, auth = headers) =>
       send(`/api/campaigns/${id}/demo/close-applications`, {
         method: 'POST',
