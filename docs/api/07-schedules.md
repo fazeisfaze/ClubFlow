@@ -8,6 +8,8 @@ The schedule DTO is `{id:string,campaignId:string,status:"DRAFT"|"CONFIRMED",sta
 
 Every schedule DTO also has `revision`, a positive integer identifying the working snapshot. Setup changes, regeneration and row edits advance it. Generated starts are the configured club slot starts that fit the requested window. Unassigned rows carry a specific eligibility or conflict reason.
 
+For the proposed A integration, accepted screening changes that alter shortlist membership invalidate an existing draft for that campaign and advance its revision. Invalidating setup or availability follows the same stale-draft rule. Notes, equivalent saves and changes confined to a different campaign do not advance the revision. Confirming always rechecks closure, review completeness, eligibility and assignments. [Screening writes](06-screening.md)
+
 Requires JSON `date` (ISO date after closure and matching setup), `windowStart` and `windowEnd` (`HH:mm`, ordered and long enough for a slot), and `durationMinutes` (15/20/30, matching the campaign’s current setup). `200`: schedule DTO. Visit shortlisted applications in ascending application ID and use first allowed start time, qualified and available interviewer, and available selected room, sorting equal choices by ID. If no combination works, keep an Unassigned row with reason. Fixed mock responses are permitted if they honor the scenario. `400` for malformed settings; `409` for no shortlisted records or locked schedule. The example leaves the seeded draft intact for the confirmation walkthrough.
 
 ```http
@@ -147,3 +149,4 @@ applicationId,applicant,position,date,start,end,interviewer,room,status
 - 2026-11-29 — Proposed draft, edit, save, confirm and export resources.
 - 2026-11-29 — Changed the A02 repair example to 09:20 in C101. At 09:40 in C102 it still overlapped A03, so the documented successful confirmation was unreachable.
 - 2026-11-29 — Confirmation requires the reviewed draft revision; generation considers configured slot starts.
+- 2026-11-30 — Drafted cross-module draft invalidation for Member A writes. The existing revision mismatch and confirm response shapes are unchanged.

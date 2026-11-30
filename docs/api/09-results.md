@@ -1,6 +1,6 @@
 # Application results
 
-`Result`: `{applicationId:string,decision:"PASS"|"FAIL",publishedAt:string|null}`. Application paths use application IDs; the publication path takes a campaign ID. No query parameters apply. Every endpoint may return `401`, `403`, `404` or `500`. Applicants see only published results belonging to their own applications. PA3 example covers an assessed shortlisted application; treatment of screened-out applications is open for product-owner clarification.
+`Result`: `{applicationId:string,decision:"PASS"|"FAIL",publishedAt:string|null}`. Application paths use application IDs; the publication path takes a campaign ID. No query parameters apply. Every endpoint may return `401`, `403`, `404` or `500`. Applicants see only published results belonging to their own applications. Screening rejection stays visible in [My Applications](05-applications.md) and is not a Pass/Fail result. Additional rejection messaging is outside the current contract.
 
 ## `GET /api/campaigns/:id/results`
 
@@ -76,3 +76,4 @@ Content-Type: application/json
 
 - 2026-11-29 — Proposed per-application recording, publication and visibility.
 - 2026-11-29 — Publication requires the decision the Executive reviewed.
+- 2026-11-30 — Clarified the distinction between screening status and an assessed recruitment result. The B result behavior and replay are unchanged.
