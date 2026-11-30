@@ -310,10 +310,11 @@ route('GET', '/campaigns/:id', executive, ({ params: [id] }) => {
 });
 
 route('PUT', '/campaigns/:id', executive, async ({ params: [id], req }) => {
+  const input = await body(req);
   const current = drafts.get(id) ?? campaign(id);
   if (current.state !== 'Draft' || current.locked)
     conflict('Only an unlocked draft can be changed.');
-  const draft = draftFrom(await body(req), current);
+  const draft = draftFrom(input, current);
   const setup = campaignSetups.get(id);
   const positionIds = new Set(
     draft.departments.flatMap((department) =>
@@ -394,8 +395,7 @@ route(
       current !== discoverable ||
       current.state !== 'Published' ||
       state.today < current.opensAt ||
-      current.locked ||
-      (current === state.campaign && state.confirmed)
+      scheduleScope(id)?.confirmed
     )
       conflict(
         'Only the current unlocked campaign can close applications after opening.',
@@ -697,8 +697,8 @@ route(
     }
     const selected = drafts.get(id) ?? campaign(id);
     if (selected.state !== 'Published') missing();
-    const fields = {};
-    const data = {};
+    const fields = Object.create(null);
+    const data = Object.create(null);
     const limits = {
       positionId: Infinity,
       studentName: 120,

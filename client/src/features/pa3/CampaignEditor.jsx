@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { request } from '../../lib/api/request.mjs';
 import {
@@ -145,7 +145,7 @@ function Editor({ initial, token }) {
                     }
                   />
                   <button
-                    className="min-h-11 underline"
+                    className="inline-flex min-h-11 items-center underline"
                     type="button"
                     onClick={() =>
                       change(
@@ -198,7 +198,7 @@ function Editor({ initial, token }) {
                         );
                       })}
                       <button
-                        className="min-h-11 underline"
+                        className="inline-flex min-h-11 items-center underline"
                         type="button"
                         onClick={() =>
                           updatePositions(index, (rows) =>
@@ -211,7 +211,7 @@ function Editor({ initial, token }) {
                     </fieldset>
                   ))}
                   <button
-                    className="min-h-11 underline"
+                    className="inline-flex min-h-11 items-center underline"
                     type="button"
                     onClick={() =>
                       updatePositions(index, (rows) => [
@@ -231,7 +231,7 @@ function Editor({ initial, token }) {
               );
             })}
             <button
-              className="min-h-11 underline"
+              className="inline-flex min-h-11 items-center underline"
               type="button"
               onClick={() =>
                 change('departments', [
@@ -255,7 +255,7 @@ function Editor({ initial, token }) {
             </button>
           )}
           <button
-            className="min-h-11 underline"
+            className="inline-flex min-h-11 items-center underline"
             type="button"
             onClick={() => setPreview((current) => !current)}
           >
@@ -273,7 +273,7 @@ function Editor({ initial, token }) {
           )}
           {record.state === 'Published' && !record.locked && !closed && (
             <button
-              className="min-h-11 underline"
+              className="inline-flex min-h-11 items-center underline"
               type="button"
               disabled={action.busy}
               onClick={() =>
@@ -326,19 +326,25 @@ function Editor({ initial, token }) {
         </section>
       )}
       <nav aria-label="Campaign next steps" className="flex flex-wrap gap-3">
-        <a className="min-h-11 underline" href="#/public">
+        <a
+          className="inline-flex min-h-11 items-center underline"
+          href="#/public"
+        >
           Public campaign
         </a>
         {record.state === 'Published' && (
           <a
-            className="min-h-11 underline"
+            className="inline-flex min-h-11 items-center underline"
             href={`#/pa3/setup${campaignQuery}`}
           >
             Interview setup
           </a>
         )}
         {record.id && (
-          <a className="min-h-11 underline" href="#/pa3/campaign">
+          <a
+            className="inline-flex min-h-11 items-center underline"
+            href="#/pa3/campaign"
+          >
             New draft
           </a>
         )}

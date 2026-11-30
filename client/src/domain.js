@@ -18,8 +18,8 @@ export function validateCampaign(campaign, applications = []) {
   for (const field of ['opensAt', 'closesAt']) {
     if (campaign[field] && !validDate(campaign[field])) errors[field] = 'Ngày không hợp lệ.';
   }
-  if (campaign.opensAt && campaign.closesAt && campaign.opensAt >= campaign.closesAt) {
-    errors.dates = 'Hạn cuối phải sau ngày bắt đầu nhận hồ sơ.';
+  if (campaign.opensAt && campaign.closesAt && campaign.opensAt > campaign.closesAt) {
+    errors.dates = 'Hạn cuối không được trước ngày bắt đầu nhận hồ sơ.';
   }
   if (applications.some((application) => application.submittedAt?.slice(0, 10) < campaign.opensAt
     || application.submittedAt?.slice(0, 10) > campaign.closesAt)) {

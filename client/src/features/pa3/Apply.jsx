@@ -35,11 +35,13 @@ function ApplicationForm({ campaign, position, availability, token }) {
 
   function submit(event) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    if (action.busy) return;
+    const element = event.currentTarget;
+    const form = new FormData(element);
     const problems = {};
     const statement = form.get('statement').trim();
     const slots = form.getAll('available-slot');
-    const cv = form.get('cv');
+    const cv = element.elements.namedItem('cv').files[0];
     if (!statement || statement.split(/\s+/u).length > 300)
       problems.statement = 'Nhập từ 1 đến 300 từ.';
     if (!slots.length) problems.slotIds = 'Chọn ít nhất một khung giờ.';
@@ -54,6 +56,7 @@ function ApplicationForm({ campaign, position, availability, token }) {
     setValidation(problems);
     if (Object.keys(problems).length) return;
     form.delete('available-slot');
+    form.set('cv', cv);
     form.set('slotIds', JSON.stringify(slots));
     form.set('positionId', position.id);
     action.run(async () => {

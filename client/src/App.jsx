@@ -50,6 +50,10 @@ export default function App() {
             element={<Alias target="/pa3/review" />}
           />
           <Route path="/schedule" element={<Alias target="/pa3/schedule" />} />
+          <Route
+            path="/my-applications"
+            element={<Alias target="/pa3/mine" />}
+          />
           <Route path="*" element={workspace} />
         </Routes>
       </AuthProvider>
