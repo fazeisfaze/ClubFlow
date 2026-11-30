@@ -354,6 +354,34 @@ route('POST', '/campaigns/:id/publish', executive, ({ params: [id] }) => {
   return success({ campaign: published });
 });
 
+function advancePast(date) {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const day = next.toISOString().split('T')[0];
+  if (day > state.today) state.today = day;
+}
+
+route(
+  'POST',
+  '/campaigns/:id/demo/close-applications',
+  executive,
+  ({ params: [id] }) => {
+    const current = drafts.get(id) ?? campaign(id);
+    if (
+      current !== discoverable ||
+      current.state !== 'Published' ||
+      state.today < current.opensAt ||
+      current.locked ||
+      (current === state.campaign && state.confirmed)
+    )
+      conflict(
+        'Only the current unlocked campaign can close applications after opening.',
+      );
+    advancePast(current.closesAt);
+    return success({ campaignId: id, today: state.today });
+  },
+);
+
 const isTime = (value) =>
   typeof value === 'string' && Number.isFinite(parseMinute(value));
 

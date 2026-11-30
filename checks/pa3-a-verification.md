@@ -17,3 +17,7 @@ RED `7cb159c` returned 404 for the documented PUT endpoint. GREEN preserves save
 ## Executive publication
 
 RED 6165247 returned 404 instead of the expected indexed 400. GREEN validates saved rows, keeps discovery unchanged on refusal, selects the newly published campaign, preserves seeded reads by ID, and rejects repeat or overlapping publication. npm test passed 40/40 including the 22 B examples. Close milestone and React acceptance remain pending.
+
+## Close applications
+
+RED 100f91c returned 404 for the close milestone. GREEN verifies Executive-only access, refusal for another draft, idempotent date advancement and unchanged published dates. npm test passed 40/40 including the 22 B examples. C3 React acceptance and integrated C1–C11 remain pending.
