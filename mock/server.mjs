@@ -398,6 +398,142 @@ route(
   },
 );
 
+const newApplications = new Map();
+
+function ownedDto(record) {
+  return Object.fromEntries(
+    [
+      'id',
+      'campaignId',
+      'positionId',
+      'position',
+      'submittedAt',
+      'screeningStatus',
+      'interview',
+      'result',
+    ].map((key) => [key, record[key]]),
+  );
+}
+
+route(
+  'POST',
+  '/campaigns/:id/applications',
+  applicant,
+  async ({ params: [id], req, user }) => {
+    const chunks = [];
+    let bytes = 0;
+    for await (const chunk of req) {
+      bytes += chunk.length;
+      if (bytes > 6000000)
+        fail(413, 'PAYLOAD_TOO_LARGE', 'The submission is too large.');
+      chunks.push(chunk);
+    }
+    let form;
+    try {
+      form = await new Response(Buffer.concat(chunks), {
+        headers: { 'Content-Type': req.headers['content-type'] ?? '' },
+      }).formData();
+    } catch {
+      invalid({ body: 'Send a multipart application.' });
+    }
+    const selected = drafts.get(id) ?? campaign(id);
+    if (selected.state !== 'Published') missing();
+    const fields = {};
+    const data = {};
+    const limits = {
+      positionId: Infinity,
+      studentName: 120,
+      studentId: 40,
+      studentEmail: 254,
+      statement: 12000,
+      slotIds: Infinity,
+    };
+    for (const key of new Set(form.keys())) {
+      if (!Object.hasOwn(limits, key) && key !== 'cv')
+        fields[key] = 'Unknown field.';
+      else if (form.getAll(key).length !== 1)
+        fields[key] = 'Provide this field once.';
+    }
+    for (const [key, limit] of Object.entries(limits)) {
+      const value = form.get(key);
+      data[key] = typeof value === 'string' ? value.trim() : '';
+      if (!data[key] || data[key].length > limit)
+        fields[key] = 'Enter a valid value.';
+    }
+    const position = selected.departments
+      .flatMap((department) => department.positions)
+      .find((item) => item.id === data.positionId);
+    if (!position) fields.positionId = 'Choose a position in this campaign.';
+    const setup =
+      selected === state.campaign ? state.setup : campaignSetups.get(id);
+    let slotIds;
+    try {
+      slotIds = JSON.parse(data.slotIds);
+    } catch {
+      slotIds = null;
+    }
+    if (
+      !validIds(slotIds, new Set(setup?.slots.map((slot) => slot.id))) ||
+      !slotIds.length ||
+      slotIds.length > 96
+    )
+      fields.slotIds = 'Choose valid club slots.';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.studentEmail))
+      fields.studentEmail = 'Enter a valid email.';
+    if (data.statement.split(/\s+/u).length > 300)
+      fields.statement = 'Enter at most 300 words.';
+    const cv = form.get('cv');
+    if (
+      !(cv instanceof File) ||
+      cv.size < 1 ||
+      cv.size > 5000000 ||
+      cv.type !== 'application/pdf' ||
+      !/\.pdf$/i.test(cv.name)
+    )
+      fields.cv = 'Choose a PDF up to 5 MB.';
+    if (Object.keys(fields).length) invalid(fields);
+    const records =
+      selected === state.campaign
+        ? state.applications
+        : (newApplications.get(id) ?? []);
+    const duplicate = records.find(
+      (record) =>
+        record.applicantId === user.resourceId &&
+        record.positionId === position.id,
+    );
+    if (duplicate)
+      fail(
+        409,
+        'DUPLICATE_APPLICATION',
+        'An application already exists for this position.',
+        {},
+        { existingApplicationId: duplicate.id },
+      );
+    if (
+      selected !== discoverable ||
+      state.today < selected.opensAt ||
+      state.today > selected.closesAt ||
+      (selected === state.campaign && state.confirmed)
+    )
+      conflict('This campaign is no longer accepting applications.');
+    const record = {
+      ...data,
+      slotIds,
+      id: randomUUID(),
+      campaignId: id,
+      position: position.title,
+      applicantId: user.resourceId,
+      submittedAt: timestamp(),
+      screeningStatus: 'SUBMITTED',
+      interview: null,
+      result: null,
+    };
+    records.push(record);
+    if (selected !== state.campaign) newApplications.set(id, records);
+    return success({ application: ownedDto(record) }, 201);
+  },
+);
+
 const isTime = (value) =>
   typeof value === 'string' && Number.isFinite(parseMinute(value));
 

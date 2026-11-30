@@ -25,3 +25,7 @@ RED 100f91c returned 404 for the close milestone. GREEN verifies Executive-only 
 ## Scoped interview setup and slots
 
 Local RED 99a9da7 returned 404 for the new campaign setup write. GREEN validates position IDs against the requested campaign, persists setup by campaign ID, exposes only slot timing to Applicants and retains seed setup. npm test passed 40/40. Integrated browser flow remains pending. No push performed.
+
+## Multipart submission
+
+RED f9ec03e observed 404 rather than 201. GREEN HTTP test covers valid submission, duplicate details and closed refusal for a different applicant. npm test passed 40/40 including 22 B contract examples. New attachment lookup, owned reads, screening and scheduling handoff remain pending.
