@@ -128,6 +128,8 @@ route('POST', '/auth/login', null, async ({ req }) => {
   return success({ token: tokenFor(account), user: { id, name, role } });
 });
 
+let discoverable = state.campaign;
+
 route('GET', '/campaigns/published', null, () => {
   const {
     id,
@@ -138,10 +140,10 @@ route('GET', '/campaigns/published', null, () => {
     closesAt,
     instructions,
     departments,
-  } = state.campaign;
+  } = discoverable;
   return success({
     campaign:
-      state.campaign.state === 'Published'
+      discoverable.state === 'Published'
         ? {
             id,
             name,
@@ -310,6 +312,46 @@ route('PUT', '/campaigns/:id', executive, async ({ params: [id], req }) => {
   const draft = draftFrom(await body(req), current);
   drafts.set(id, draft);
   return success({ campaign: draft });
+});
+
+route('POST', '/campaigns/:id/publish', executive, ({ params: [id] }) => {
+  const current = drafts.get(id) ?? campaign(id);
+  if (current.state !== 'Draft' || current.locked)
+    conflict('Only an unlocked draft can be published.');
+  const fields = {};
+  function required(record, keys, prefix = '') {
+    for (const key of keys) {
+      if (!record[key]?.trim()) fields[`${prefix}${key}`] = 'Enter a value.';
+    }
+  }
+  required(current, ['name', 'club', 'description', 'instructions']);
+  if (!current.opensAt) fields.opensAt = 'Enter an opening date.';
+  if (!current.closesAt || current.opensAt > current.closesAt)
+    fields.closesAt = 'Enter a closing date on or after opening.';
+  if (!current.departments.length) fields.departments = 'Add a department.';
+  current.departments.forEach((department, index) => {
+    const path = `departments[${index}].`;
+    required(department, ['name'], path);
+    if (!department.positions.length)
+      fields[`${path}positions`] = 'Add a position.';
+    department.positions.forEach((position, nested) => {
+      const prefix = `${path}positions[${nested}].`;
+      required(position, ['title', 'description', 'requirements'], prefix);
+      if (!position.quota || position.quota < 1)
+        fields[`${prefix}quota`] = 'Enter a positive integer.';
+    });
+  });
+  if (Object.keys(fields).length) invalid(fields);
+  if (
+    discoverable.state === 'Published' &&
+    state.today <= discoverable.closesAt
+  ) {
+    conflict('The current campaign application window has not ended.');
+  }
+  const published = { ...current, state: 'Published' };
+  drafts.set(id, published);
+  discoverable = published;
+  return success({ campaign: published });
 });
 
 const isTime = (value) =>
