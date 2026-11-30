@@ -182,3 +182,55 @@ The assistant ran `npm test`, `npm run build`, browser checks at 360/768/1280 px
 - **Tool:** OpenCode, Git and GitHub CLI.
 - **Request:** Stop the second independent review, then commit and open a pull request for the current Member B branch.
 - **Changed:** Stopped the second reviewer before a verdict and recorded the review limit in `FRONTEND.md`. The first review's fixes and verification remain in the branch.
+
+### 30 November 2026 — Member A baseline documentation
+
+- **Tool:** Codex, Git, GitHub CLI, npm and pdftotext.
+- **Request:** Read the Member A prompt pack and prepare the appropriate Markdown.
+- **Changed:** Added the [baseline audit](checks/pa3-a-baseline.md), [decision register](docs/decisions/PA3-A-integration-decisions.md) and a translated request entry in brief.md.
+- **Rejected:** No decision was approved during this task.
+- **Checks:** Verified remote staging and CI, 36 passing tests, passing lint and a successful temporary production build. Format check flagged nine files. Browser and HTML evidence is historical.
+
+### 30 November 2026 — Member A P2 governance
+
+- **Tool** — Codex, Spec Kit template resolver and Git.
+- **Request** — Continue the Member A prompt pack after the conversation approval of D01–D05.
+- **Changed** — Drafted constitution 1.2.0, updated AGENTS.md and recorded the request and review gate. [Decision register](docs/decisions/PA3-A-integration-decisions.md)
+- **Rejected** — The first PowerShell substitution used an unsupported overload and wrote no file. Retried with a plain string replacement.
+- **Checks** — Resolved the Spec Kit constitution template and checked the Markdown diff. Application verification belongs to later phases.
+
+### 30 November 2026 — Member A P3 requirements
+
+- **Tool** — Codex, Spec Kit template and path resolvers, pdftotext, Git and Python.
+- **Request** — Record the constitution approval and continue the Member A prompt pack with P3.
+- **Changed** — Recorded the requester's approval and drafted the Member A index, 12 separate specifications and 12 requirements checklists, including the B handoffs and open integration questions. [Requirements index](specs/PA3-member-A.md) · [Approval record](docs/decisions/PA3-A-integration-decisions.md)
+- **Checks** — Resolved all 12 module paths and verified 71 relative links and 36 requirement-to-acceptance pairs. Git diff whitespace check passed. Application behavior was not tested in this documentation step.
+
+### 30 November 2026 — Member A P4 integration clarification
+
+- **Tool** — Codex, Spec Kit prerequisite resolver, Node, Git and Python.
+- **Request** — Record approval of the P3 requirements and continue to P4.
+- **Changed** — Documented options and proposed dispositions for Q01–Q04, the shared data model, the scenario matrix and replay constraints. Linked the affected requirements and recorded the P3 requester approval. [Research](specs/_crosscutting/pa3-a/research.md) · [Decision register](docs/decisions/PA3-A-integration-decisions.md)
+- **Checks** — The four existing PA3 mock tests passed. Validated 91 relative links and all P4 module requirement/acceptance references. The proposed C1–C11 walkthrough and new operations await review and implementation.
+
+### 30 November 2026 — Member A P5 contract draft
+
+- **Tool** — Codex, Git, Python and Node.
+- **Request** — Record the requester's P4 approval and continue with the P5 contract-only draft.
+- **Changed** — Documented Executive campaign and demo milestones, Applicant submission and owned list, Executive screening and review CSV, and the single-mock replay sequence. [API index](docs/api/README.md) · [Replay ledger](checks/pa3-contract-review.md)
+- **Checks** — Verified 33 distinct endpoints and 44 documented examples, including structural and JSON checks. Replayed the 22 committed B examples against the current provider with an explicit request count. The existing integrated replay failed when it skipped CRLF fences and misread a multipart response. The proposed endpoints await implementation and full replay.
+
+### 30 November 2026 — Member A P6 implementation planning
+
+- **Tool** — Codex, Spec Kit plan setup, Git and Python.
+- **Request** — Record the requester's approval of P5 and continue to P6.
+- **Changed** — Added the 12 module plans, the shared architecture and verification plan, and a quickstart. Recorded peer approval and the contract-only staging commit as implementation prerequisites. [P6 plan](specs/_crosscutting/pa3-a/plan.md) · [Quickstart](specs/_crosscutting/pa3-a/quickstart.md)
+- **Checks** — Ran Spec Kit plan setup for all 12 modules. Verified 129 relative links, 44 existing source references and 36 requirement/acceptance pairs. Git diff whitespace check passed. Runtime verification awaits implementation.
+
+### 30 November 2026 — Member A P7 execution tasks
+
+- **Tool** — Codex, Spec Kit task-template and prerequisite resolvers, Git, pdftotext and Python.
+- **Request** — Record the requester's approval of P6 and continue to P7.
+- **Changed** — Added 12 module task lists, 15 shared execution tasks, traceability and the nine-criterion rubric matrix. [Shared tasks](specs/_crosscutting/pa3-a/tasks.md) · [Rubric targets](specs/_crosscutting/pa3-a/rubric-matrix.md)
+- **Checks** — Resolved all 12 module prerequisites. Verified 95 task IDs and their dependencies, 113 relative links and all nine rubric rows. All new behavior and evidence tasks are pending.
+- **Correction** — The initial staged diff detected trailing-space Markdown hard breaks in the new documents. Replaced those hard breaks with explicit Markdown escapes before the commit.

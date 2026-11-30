@@ -1,21 +1,11 @@
-# ClubFlow Project Rules
+﻿# ClubFlow Project Rules
 
-- Follow `.specify/memory/constitution.md`, `REQUIREMENT.md`, and the ClubFlow final project brief.
-- Preserve the three-screen order and hash routes: `#/campaign`, `#/applications`, `#/schedule`.
-- Use React and Tailwind compiled into local assets. Do not add runtime CDN, remote font, or
-  outside-network dependencies. Keep the production `dist/` build in the submission.
-- Keep campaign dates, application fixtures, identities, statuses, schedule rows, and totals
-  consistent with `checks/shared-fixtures.md`.
-- Keep decisions attached to individual applications. Only shortlisted applications can be
-  scheduled. Recheck applicant, interviewer, room, qualification, and availability conflicts
-  before confirming; confirmed campaign data and schedule are read-only.
-- Do not add university-account verification or prohibited template footer text. Do not claim
-  production persistence, real CV uploads, or checks that were not actually run.
-- Before submission run `npm test` and `npm run build`; verify all three built screens at 360,
-  768, and 1280 px, validate rendered HTML, and update `checks/`, `screenshots/`, and `AI-LOG.md`
-  with actual results.
-- Keep all submission-facing documents in English; Vietnamese is allowed in the UI.
-- For PA3, keep the production build in `client/dist/`. Use the committed endpoints in
-  `docs/api/`, relative `/api` requests and the local mock for business data. Document an
-  interface change before updating the mock and its consumers; do not invent responses for
-  missing Member A endpoints.
+- Follow the constitution, REQUIREMENT.md, the final project brief and the PA3 rubric. Deliver C1–C11 through app navigation. Preserve PA2 evidence and the ordered compatibility routes `#/campaign`, `#/applications`, `#/schedule`.
+- Use React, Vite and locally compiled Tailwind. Keep `client/dist/` in the submission. Use React Router HashRouter after joint D01 review. Manual hash routing does not satisfy PA3. A BrowserRouter migration requires documented approval and deep-link tests. Get approval for dependency changes.
+- Use relative `/api` requests through M01 and shared role-aware session state. Use business data from the local mock. Show loading, error with Retry, and meaningful empty states. Use native labeled forms, preserve values on errors, map API field errors, and prevent duplicate submission.
+- Use `docs/api/` as the HTTP contract. Report missing endpoints. Frontend-only tasks leave the mock and contract untouched. Review and commit interface changes before provider and consumer changes. Follow Red–Green–Refactor for new behavior and preserve valid tests.
+- Preserve fixture dates, identities and totals. Scope applicant data and results by application ownership, executive notes by role, and interviewer CV access by assignment. Schedule only shortlisted applications. Recheck applicant, interviewer, room, qualification and availability conflicts before confirming. Confirmed campaign configuration and schedule are read-only.
+- Run `node mock/server.mjs` from the root. The Node-only mock defaults to port 3001 and supports `MOCK_MODE` values `normal`, `slow`, `error`, `empty`. Use `npm ci`, `npm run dev`, `npm run build` and `npm run preview` in `client/`.
+- Before submission run root `npm test`, `npm run lint`, `npm run format:check` and `npm run build`. Verify built routes at 360, 768 and 1280 px, direct opens, reload, Back and role guards. Validate rendered HTML. Record actual results in checks, screenshots and AI-LOG.md.
+- Base PA3 work on reviewed green staging. Use scoped PRs targeting staging and get peer review and passing CI before merge. Keep evidence and Git chronology intact.
+- Exclude CDNs, remote fonts, university-account verification, prohibited template footer text and real student CVs. Report mock limitations accurately. Write submission documents in English. UI text may be Vietnamese.
