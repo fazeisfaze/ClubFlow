@@ -150,3 +150,4 @@ applicationId,applicant,position,date,start,end,interviewer,room,status
 - 2026-11-29 — Changed the A02 repair example to 09:20 in C101. At 09:40 in C102 it still overlapped A03, so the documented successful confirmation was unreachable.
 - 2026-11-29 — Confirmation requires the reviewed draft revision; generation considers configured slot starts.
 - 2026-11-30 — Drafted cross-module draft invalidation for Member A writes. The existing revision mismatch and confirm response shapes are unchanged.
+- 2026-11-30 — Confirmed assignments from other campaigns occupy the same applicant, interviewer and room resources on overlapping dates and times. Generation avoids them. Draft reads, edits and confirmation report conflicts using the existing DTO and 409 blockers, including for superseded campaigns. Generation reports invalid configured dates as 400 field errors.

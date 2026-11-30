@@ -164,3 +164,4 @@ Requires a confirmed schedule for the campaign identified by `:id`, including a 
 - 2026-11-30 — Drafted Executive editor, publication and demo timeline operations. The public DTO is unchanged.
 
 P8 correction draft (2026-11-30): active-campaign/time guards and distinct-applicant semantics are specified before implementation. Named B review and staging checkpoint remain pending; original B example pairs are preserved.
+- 2026-11-30 — Draft updates and publication return 400 with a closesAt field error if the saved interview date is on or before the proposed closing date. A saved setup requires a closing date. Refused writes preserve both records.

@@ -84,3 +84,4 @@ Content-Type: application/json
 - 2026-11-30 — Proposed empty setup projections for newly created campaigns and added one isolated setup example. Seeded and configured responses are unchanged.
 
 - 2026-11-30 — Proposed deriving room availability from saved club slots for new campaigns, preserving the original seeded room windows. Pending named Member B review.
+- 2026-11-30 — Setup writes return 409 if they change the date or interval of a slot referenced by an application. This extends the existing deletion guard to same-ID edits. Refused writes preserve the setup and schedule revision.
