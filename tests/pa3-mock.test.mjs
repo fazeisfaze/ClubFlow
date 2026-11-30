@@ -648,6 +648,38 @@ test('Campaign publication validates saved rows and preserves historical discove
       { headers },
     );
     assert.equal((await seedSetup.json()).setup.date, '2026-11-07');
+    const submit = (token) => {
+      const form = new FormData();
+      for (const [key, value] of Object.entries({
+        positionId: position.id,
+        studentName: 'Demo Applicant',
+        studentId: 'DEMO-001',
+        studentEmail: 'demo@example.test',
+        statement: 'I want to help.',
+        slotIds: JSON.stringify([slots[0].id]),
+      }))
+        form.set(key, value);
+      form.set(
+        'cv',
+        new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
+        'sample.pdf',
+      );
+      return send(`/api/campaigns/${campaign.id}/applications`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+    };
+    const submitted = await submit(applicantToken);
+    assert.equal(submitted.status, 201);
+    const application = (await submitted.json()).application;
+    assert.equal(application.screeningStatus, 'SUBMITTED');
+    const duplicate = await submit(applicantToken);
+    assert.equal(duplicate.status, 409);
+    assert.equal(
+      (await duplicate.json()).error.details.existingApplicationId,
+      application.id,
+    );
     const close = (id, auth = headers) =>
       send(`/api/campaigns/${id}/demo/close-applications`, {
         method: 'POST',
@@ -670,4 +702,5 @@ test('Campaign publication validates saved rows and preserves historical discove
     const closed = await discover();
     assert.equal(closed.acceptingApplications, false);
     assert.equal(closed.closesAt, '2026-11-09');
+    assert.equal((await submit(await login(send, 'studentb'))).status, 409);
   }));
