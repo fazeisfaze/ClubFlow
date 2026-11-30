@@ -437,3 +437,27 @@ test(
       assert.equal(unassigned.reason, 'Chưa chọn phòng phỏng vấn.');
     }),
 );
+
+test('Executive drafts have independent identities and empty setup', () =>
+  withMock('normal', async (send) => {
+    const token = await login(send, 'exec');
+    const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+    const ids = [];
+    for (const name of ['First', 'Second']) {
+      const created = await send('/api/campaigns', {
+        method: 'POST', headers, body: JSON.stringify({ name }),
+      });
+      assert.equal(created.status, 201);
+      const { campaign } = await created.json();
+      ids.push(campaign.id);
+      const read = await send(`/api/campaigns/${campaign.id}`, { headers });
+      assert.equal(read.status, 200);
+      assert.equal((await read.json()).campaign.name, name);
+      const setup = await send(`/api/campaigns/${campaign.id}/interview-setup`, { headers });
+      assert.equal(setup.status, 200);
+      assert.equal((await setup.json()).setup, null);
+    }
+    assert.notEqual(...ids);
+    const seeded = await send('/api/campaigns/recruitment-2026/interview-setup', { headers });
+    assert.equal((await seeded.json()).setup.date, '2026-11-07');
+  }));
