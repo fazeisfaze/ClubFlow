@@ -121,7 +121,7 @@ function Detail({ id, token, onAssessed }) {
 export default function Interviews({ token, detail }) {
   const list = useResource('/api/interviews/mine', token);
   return (
-    <div className="grid gap-4 md:grid-cols-[1fr_1.35fr]">
+    <div className="grid gap-4 break-words md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
       <Card title="Buổi phỏng vấn được giao">
         <div className="space-y-3 p-5">
           <Resource resource={list}>
@@ -137,7 +137,7 @@ export default function Interviews({ token, detail }) {
                     <h3>
                       <a
                         href={`#/pa3/interviews/${resourceId(item.id)}`}
-                        className="flex min-h-11 items-center font-bold text-teal-800"
+                        className="inline-block min-h-11 break-all font-bold text-teal-800"
                       >
                         {item.applicationId} · {item.applicant}
                       </a>

@@ -39,7 +39,7 @@ function ResultRow({ row, base, token }) {
 
   return (
     <article className="university-card rounded-2xl border border-slate-200 bg-white p-5">
-      <h3 className="font-bold">
+      <h3 className="break-all font-bold">
         {id} · {row.applicant} — {row.position}
       </h3>
       {!row.assessment ? (

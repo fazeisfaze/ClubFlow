@@ -42,8 +42,33 @@ export function resources(state) {
       .sort(idOrder),
     rooms: state.rooms
       .filter((room) => setup.selectedRoomIds.includes(room.id))
+      .map((room) =>
+        state.scheduleId
+          ? { ...room, availability: availability(setup.date, setup.slots) }
+          : room,
+      )
       .sort(idOrder),
-    applications: [...state.applications].sort(idOrder),
+    applications: state.applications
+      .map((application) =>
+        state.scheduleId
+          ? {
+              ...application,
+              applicant: application.studentName,
+              status: {
+                SUBMITTED: 'Submitted',
+                SHORTLISTED: 'Shortlisted',
+                REJECTED: 'Rejected',
+              }[application.screeningStatus],
+              availability: availability(
+                setup.date,
+                setup.slots.filter((slot) =>
+                  application.slotIds.includes(slot.id),
+                ),
+              ),
+            }
+          : application,
+      )
+      .sort(idOrder),
   };
 }
 
@@ -73,7 +98,7 @@ export function inspect(state) {
 
 export function scheduleDto(state, review = inspect(state)) {
   return {
-    id: 'S01',
+    id: state.scheduleId ?? 'S01',
     campaignId: state.campaign.id,
     status: state.confirmed ? 'CONFIRMED' : 'DRAFT',
     revision: state.revision,
@@ -120,6 +145,12 @@ export function generate(state, settings) {
     slots: state.setup.slots,
     closesAt: state.campaign.closesAt,
   });
+  if (state.scheduleId) {
+    state.assignments = state.assignments.map((row) => ({
+      ...row,
+      id: `${state.scheduleId}-${row.id}`,
+    }));
+  }
   state.settings = settings;
   state.stale = false;
   state.revision += 1;

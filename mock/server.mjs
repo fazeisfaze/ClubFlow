@@ -54,8 +54,8 @@ function conflict(message, details) {
   fail(409, 'STATE_CONFLICT', message, {}, details);
 }
 
-function unlocked() {
-  if (state.confirmed) conflict('The schedule is already confirmed.');
+function unlocked(scope) {
+  if (scope?.confirmed) conflict('The schedule is already confirmed.');
 }
 
 function campaign(id) {
@@ -302,7 +302,10 @@ route('POST', '/campaigns', executive, async ({ req }) => {
 route('GET', '/campaigns/:id', executive, ({ params: [id] }) => {
   const draft = drafts.get(id);
   return success({
-    campaign: draft ?? { ...campaign(id), locked: state.confirmed },
+    campaign: {
+      ...(draft ?? campaign(id)),
+      locked: Boolean(scheduleScope(id)?.confirmed),
+    },
   });
 });
 
@@ -403,6 +406,49 @@ route(
 );
 
 const newApplications = new Map();
+const campaignSchedules = new Map();
+
+function scheduleScope(id) {
+  if (id === state.campaign.id) return state;
+  if (!drafts.has(id)) missing();
+  return campaignSchedules.get(id);
+}
+
+function existingSchedule(id) {
+  const scope = scheduleScope(id);
+  if (!scope) missing();
+  return scope;
+}
+
+function allSchedules() {
+  return [state, ...campaignSchedules.values()];
+}
+
+function startSchedule(campaign, setup) {
+  return {
+    scheduleId: `schedule-${campaign.id}`,
+    campaign,
+    setup,
+    get today() {
+      return state.today;
+    },
+    get applications() {
+      return newApplications.get(campaign.id) ?? [];
+    },
+    interviewers: state.interviewers,
+    rooms: state.rooms,
+    confirmed: false,
+    stale: false,
+    revision: 0,
+    assignments: [],
+  };
+}
+
+function invalidateSchedule(scope) {
+  if (!scope) return;
+  scope.stale = true;
+  scope.revision += 1;
+}
 
 function reviewRow(record) {
   return {
@@ -541,7 +587,7 @@ route(
   async ({ req, params: [id] }) => {
     const { note } = await body(req);
     const record = reviewRecord(id);
-    if (isSeededApplication(record)) unlocked();
+    unlocked(scheduleScope(record.campaignId ?? state.campaign.id));
     if (typeof note !== 'string' || note.length > 2000)
       invalid({ note: 'Enter up to 2,000 characters.' });
     record.note = note;
@@ -556,16 +602,18 @@ route(
   async ({ req, params: [id] }) => {
     const { decision } = await body(req);
     const record = reviewRecord(id);
-    const seeded = isSeededApplication(record);
-    if (seeded) unlocked();
+    const scope = scheduleScope(record.campaignId ?? state.campaign.id);
+    unlocked(scope);
     if (!['SHORTLISTED', 'REJECTED'].includes(decision))
       invalid({ decision: 'Choose Shortlisted or Rejected.' });
+    if (
+      (reviewRow(record).screeningStatus === 'SHORTLISTED') !==
+      (decision === 'SHORTLISTED')
+    ) {
+      invalidateSchedule(scope);
+    }
     if (record.campaignId) record.screeningStatus = decision;
-    if (seeded) {
-      if ((record.status === 'Shortlisted') !== (decision === 'SHORTLISTED')) {
-        state.stale = true;
-        state.revision += 1;
-      }
+    if (isSeededApplication(record)) {
       record.status = decision === 'SHORTLISTED' ? 'Shortlisted' : 'Rejected';
     }
     return success({ application: reviewRow(record) });
@@ -724,7 +772,7 @@ route(
       selected !== discoverable ||
       state.today < selected.opensAt ||
       state.today > selected.closesAt ||
-      (selected === state.campaign && state.confirmed)
+      scheduleScope(id)?.confirmed
     )
       conflict('This campaign is no longer accepting applications.');
     const record = {
@@ -746,34 +794,37 @@ route(
 );
 
 route('GET', '/applications/mine', applicant, ({ user }) => {
-  const seeded = state.applications.map((record) => {
-    const row = confirmedRows().find(
-      (item) => item.applicationId === record.id,
-    );
-    const result = state.results.get(record.id);
-    return {
-      ...record,
-      campaignId: state.campaign.id,
-      submittedAt: `${record.submittedAt.replace(' ', 'T')}:00+07:00`,
-      screeningStatus: record.status.toUpperCase(),
-      interview: row
-        ? {
-            date: state.settings.date,
-            start: row.start,
-            end: row.end,
-            room: row.room,
-          }
-        : null,
-      result: result?.publishedAt ? result : null,
-    };
-  });
-  const applications = [...seeded, ...[...newApplications.values()].flat()]
+  const interviews = new Map(
+    allSchedules().flatMap((scope) =>
+      confirmedRows(scope).map((row) => [
+        row.applicationId,
+        {
+          date: scope.settings.date,
+          start: row.start,
+          end: row.end,
+          room: row.room,
+        },
+      ]),
+    ),
+  );
+  const applications = [
+    ...state.applications,
+    ...[...newApplications.values()].flat(),
+  ]
     .filter((record) => record.applicantId === user.resourceId)
+    .map((record) => {
+      const result = state.results.get(record.id);
+      return ownedDto({
+        ...reviewRow(record),
+        campaignId: record.campaignId ?? state.campaign.id,
+        interview: interviews.get(record.id) ?? null,
+        result: result?.publishedAt ? result : null,
+      });
+    })
     .sort(
       (a, b) =>
         b.submittedAt.localeCompare(a.submittedAt) || a.id.localeCompare(b.id),
-    )
-    .map(ownedDto);
+    );
   return success({ applications });
 });
 
@@ -854,7 +905,12 @@ route(
   executive,
   ({ params: [id] }) => {
     if (drafts.has(id))
-      return success(setupDto(campaignSetups.get(id) ?? null, false));
+      return success(
+        setupDto(
+          campaignSetups.get(id) ?? null,
+          Boolean(scheduleScope(id)?.confirmed),
+        ),
+      );
     campaign(id);
     return success(setupDto());
   },
@@ -867,7 +923,8 @@ route(
   async ({ params: [id], req }) => {
     const raw = await body(req);
     const selected = drafts.get(id) ?? campaign(id);
-    if (selected === state.campaign) unlocked();
+    const scope = scheduleScope(id);
+    unlocked(scope);
     validateSetup(raw, selected);
     const { date, durationMinutes, slots, selectedRoomIds, interviewers } = raw;
     const next = {
@@ -887,24 +944,23 @@ route(
         }),
       ),
     };
-    if (selected !== state.campaign) {
-      campaignSetups.set(id, next);
-      return success(setupDto(next, false));
-    }
     const existing = new Set(slots.map((slot) => slot.id));
+    const records =
+      selected === state.campaign
+        ? state.applications
+        : (newApplications.get(id) ?? []);
     if (
-      state.applications.some((record) =>
+      records.some((record) =>
         record.slotIds?.some((slotId) => !existing.has(slotId)),
       )
     ) {
       conflict('This setup removes a slot already selected on an application.');
     }
-    if (!isDeepStrictEqual(next, state.setup)) {
-      state.stale = true;
-      state.revision += 1;
-    }
-    state.setup = next;
-    return success(setupDto());
+    if (scope && !isDeepStrictEqual(next, scope.setup))
+      invalidateSchedule(scope);
+    if (scope) scope.setup = next;
+    if (selected !== state.campaign) campaignSetups.set(id, next);
+    return success(setupDto(next, false));
   },
 );
 
@@ -931,16 +987,19 @@ route(
   '/campaigns/:id/schedule/generate',
   executive,
   async ({ params: [id], req }) => {
-    campaign(id);
-    unlocked();
     const { date, windowStart, windowEnd, durationMinutes } = await body(req);
-    unlocked();
+    const selected = drafts.get(id) ?? campaign(id);
+    const existing = scheduleScope(id);
+    unlocked(existing);
+    const setup = existing?.setup ?? campaignSetups.get(id);
+    if (!setup) conflict('Save interview setup before generating a schedule.');
+    const scope = existing ?? startSchedule(selected, setup);
     const fields = {};
-    if (!isDate(date) || date !== state.setup.date)
+    if (!isDate(date) || date !== setup.date)
       fields.date = 'Choose the configured date after closure.';
     if (!isDuration(durationMinutes))
       fields.durationMinutes = 'Choose 15, 20, or 30 minutes.';
-    else if (durationMinutes !== state.setup.durationMinutes)
+    else if (durationMinutes !== setup.durationMinutes)
       fields.durationMinutes = 'Use the campaign duration.';
     if (!isTime(windowStart)) fields.windowStart = 'Choose a valid start time.';
     if (
@@ -952,21 +1011,25 @@ route(
       fields.windowEnd = 'Choose an end time that fits an interview.';
     }
     if (Object.keys(fields).length) invalid(fields);
-    if (!state.applications.some((record) => record.status === 'Shortlisted'))
+    if (
+      !scope.applications.some(
+        (record) => reviewRow(record).screeningStatus === 'SHORTLISTED',
+      )
+    )
       conflict('No shortlisted applications.');
-    generate(state, {
+    generate(scope, {
       date,
       windowStart,
       windowEnd,
       duration: durationMinutes,
     });
-    return success(scheduleDto(state));
+    if (!existing) campaignSchedules.set(id, scope);
+    return success(scheduleDto(scope));
   },
 );
 
 route('GET', '/campaigns/:id/schedule', executive, ({ params: [id] }) => {
-  campaign(id);
-  return success(scheduleDto(state));
+  return success(scheduleDto(existingSchedule(id)));
 });
 
 route(
@@ -974,12 +1037,16 @@ route(
   '/schedules/:id/assignments/:assignmentId',
   executive,
   async ({ params: [id, assignmentId], req }) => {
-    if (id !== 'S01') missing();
     const values = await body(req);
-    unlocked();
-    if (state.stale) conflict('Regenerate this draft before editing.');
+    const scope =
+      id === 'S01'
+        ? state
+        : allSchedules().find((item) => item.scheduleId === id);
+    if (!scope) missing();
+    unlocked(scope);
+    if (scope.stale) conflict('Regenerate this draft before editing.');
     if (
-      !inspect(state).assignments.some(
+      !inspect(scope).assignments.some(
         (assignment) => assignment.id === assignmentId,
       )
     )
@@ -987,22 +1054,24 @@ route(
     const fields = {};
     if (!isTime(values.start)) fields.start = 'Choose a valid start time.';
     if (
-      !state.interviewers.some((person) => person.id === values.interviewerId)
+      !scope.setup.interviewers.some(
+        (person) => person.id === values.interviewerId,
+      )
     )
       fields.interviewerId = 'Choose an interviewer.';
-    if (!state.rooms.some((room) => room.id === values.roomId))
+    if (!scope.setup.selectedRoomIds.includes(values.roomId))
       fields.roomId = 'Choose a room.';
     if (Object.keys(fields).length) invalid(fields);
-    editAssignment(state, assignmentId, values);
-    return success(scheduleDto(state));
+    editAssignment(scope, assignmentId, values);
+    return success(scheduleDto(scope));
   },
 );
 
 route('POST', '/campaigns/:id/schedule/save', executive, ({ params: [id] }) => {
-  campaign(id);
-  unlocked();
-  if (state.stale) conflict('Regenerate this draft before saving.');
-  return success(scheduleDto(state));
+  const scope = existingSchedule(id);
+  unlocked(scope);
+  if (scope.stale) conflict('Regenerate this draft before saving.');
+  return success(scheduleDto(scope));
 });
 
 route(
@@ -1010,19 +1079,18 @@ route(
   '/campaigns/:id/schedule/confirm',
   executive,
   async ({ params: [id], req }) => {
-    campaign(id);
-    unlocked();
     const { revision } = await body(req);
-    unlocked();
+    const scope = existingSchedule(id);
+    unlocked(scope);
     if (!Number.isSafeInteger(revision) || revision < 1)
       invalid({ revision: 'Use the revision of the draft you reviewed.' });
-    if (revision !== state.revision)
+    if (revision !== scope.revision)
       conflict('The schedule changed. Review the latest draft.', {
-        currentSchedule: scheduleDto(state),
+        currentSchedule: scheduleDto(scope),
       });
-    const review = inspect(state);
-    if (state.stale || !review.allowed) {
-      const rowBlockers = scheduleDto(state, review)
+    const review = inspect(scope);
+    if (scope.stale || !review.allowed) {
+      const rowBlockers = scheduleDto(scope, review)
         .assignments.filter(
           ({ status }) => status === 'UNASSIGNED' || status === 'CONFLICT',
         )
@@ -1043,7 +1111,7 @@ route(
       const global = review.reasons.filter(
         (reason) => !reason.startsWith('Mỗi hồ sơ Shortlisted'),
       );
-      if (state.stale)
+      if (scope.stale)
         global.push('Regenerate this draft after changing interview setup.');
       conflict('The schedule is not ready to confirm.', {
         blockers: [
@@ -1052,14 +1120,14 @@ route(
         ],
       });
     }
-    state.assignments = review.assignments;
-    state.confirmed = true;
-    return success(scheduleDto(state));
+    scope.assignments = review.assignments;
+    scope.confirmed = true;
+    return success(scheduleDto(scope));
   },
 );
 
 route('GET', '/campaigns/:id/schedule.csv', executive, ({ params: [id] }) => {
-  campaign(id);
+  const scope = existingSchedule(id);
   const columns = [
     'applicationId',
     'applicant',
@@ -1071,7 +1139,7 @@ route('GET', '/campaigns/:id/schedule.csv', executive, ({ params: [id] }) => {
     'room',
     'status',
   ];
-  const rows = mode === 'empty' ? [] : scheduleDto(state).assignments;
+  const rows = mode === 'empty' ? [] : scheduleDto(scope).assignments;
   const csv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
   return success(
     [
@@ -1079,7 +1147,7 @@ route('GET', '/campaigns/:id/schedule.csv', executive, ({ params: [id] }) => {
       ...rows.map((row) =>
         columns
           .map((column) =>
-            csv(column === 'date' ? state.settings.date : row[column]),
+            csv(column === 'date' ? scope.settings.date : row[column]),
           )
           .join(','),
       ),
@@ -1089,8 +1157,8 @@ route('GET', '/campaigns/:id/schedule.csv', executive, ({ params: [id] }) => {
   );
 });
 
-function confirmedRows() {
-  return state.confirmed ? scheduleDto(state).assignments : [];
+function confirmedRows(scope) {
+  return scope?.confirmed ? scheduleDto(scope).assignments : [];
 }
 
 route(
@@ -1099,31 +1167,34 @@ route(
   executive,
   ({ params: [id] }) => {
     const selected = drafts.get(id) ?? campaign(id);
-    if (selected !== state.campaign || !state.confirmed) {
+    const scope = scheduleScope(id);
+    if (!scope?.confirmed) {
       conflict('Confirm the schedule before completing interviews.');
     }
     if (
       discoverable !== selected &&
       discoverable.state === 'Published' &&
       state.today <= discoverable.closesAt &&
-      dayAfter(state.settings.date) > discoverable.closesAt
+      dayAfter(scope.settings.date) > discoverable.closesAt
     ) {
       conflict('Close applications for the current campaign first.');
     }
-    advancePast(state.settings.date);
+    advancePast(scope.settings.date);
     return success({ campaignId: id, today: state.today });
   },
 );
 
 function assigned(user, id) {
-  const row = confirmedRows().find(
-    (item) => item.id === id && item.interviewerId === user.resourceId,
-  );
-  if (!row) missing();
-  return row;
+  for (const scope of allSchedules()) {
+    const row = confirmedRows(scope).find(
+      (item) => item.id === id && item.interviewerId === user.resourceId,
+    );
+    if (row) return { row, scope };
+  }
+  missing();
 }
 
-function interviewDto(row) {
+function interviewDto(row, scope) {
   const {
     id,
     applicationId,
@@ -1143,24 +1214,26 @@ function interviewDto(row) {
     start,
     end,
     room,
-    date: state.settings.date,
-    completed: state.settings.date < state.today,
+    date: scope.settings.date,
+    completed: scope.settings.date < state.today,
     assessed: state.assessments.has(id),
   };
 }
 
 route('GET', '/interviews/mine', interviewer, ({ user }) =>
   success({
-    interviews: confirmedRows()
-      .filter((row) => row.interviewerId === user.resourceId)
-      .map(interviewDto),
+    interviews: allSchedules().flatMap((scope) =>
+      confirmedRows(scope)
+        .filter((row) => row.interviewerId === user.resourceId)
+        .map((row) => interviewDto(row, scope)),
+    ),
   }),
 );
 
 route('GET', '/interviews/:id', interviewer, ({ user, params: [id] }) => {
-  const row = assigned(user, id);
+  const { row, scope } = assigned(user, id);
   return success({
-    ...interviewDto(row),
+    ...interviewDto(row, scope),
     cvPath: `/api/applications/${row.applicationId}/cv`,
     assessment: state.assessments.get(id) ?? null,
   });
@@ -1171,13 +1244,13 @@ route(
   '/applications/:id/cv',
   [...executive, ...applicant, ...interviewer],
   ({ user, params: [id] }) => {
-    const record =
-      [...newApplications.values()].flat().find((item) => item.id === id) ??
-      app(id);
+    const record = reviewRecord(id);
     if (
       (user.role === 'applicant' && record.applicantId !== user.resourceId) ||
       (user.role === 'interviewer' &&
-        !confirmedRows().some(
+        !confirmedRows(
+          scheduleScope(record.campaignId ?? state.campaign.id),
+        ).some(
           (row) =>
             row.applicationId === id && row.interviewerId === user.resourceId,
         ))
@@ -1196,15 +1269,15 @@ route(
   '/interviews/:id/assessment',
   interviewer,
   async ({ user, params: [id], req }) => {
-    const row = assigned(user, id);
     const { feedback } = await body(req);
+    const { row, scope } = assigned(user, id);
     if (
       typeof feedback !== 'string' ||
       !feedback.trim() ||
       feedback.trim().length > 2000
     )
       invalid({ feedback: 'Enter between 1 and 2000 characters.' });
-    if (!interviewDto(row).completed || state.assessments.has(id))
+    if (!interviewDto(row, scope).completed || state.assessments.has(id))
       conflict('This interview cannot accept another assessment.');
     const assessment = {
       id: `assessment-${id}`,
@@ -1223,9 +1296,9 @@ function timestamp() {
 }
 
 route('GET', '/campaigns/:id/results', executive, ({ params: [id] }) => {
-  campaign(id);
+  const scope = scheduleScope(id);
   return success({
-    applications: confirmedRows().map((row) => {
+    applications: confirmedRows(scope).map((row) => {
       const assessment = state.assessments.get(row.id);
       return {
         applicationId: row.applicationId,
@@ -1248,7 +1321,7 @@ route(
   '/applications/:id/result',
   executive,
   async ({ params: [id], req }) => {
-    app(id);
+    reviewRecord(id);
     const { decision } = await body(req);
     if (!['PASS', 'FAIL'].includes(decision))
       invalid({ decision: 'Choose PASS or FAIL.' });
@@ -1270,13 +1343,14 @@ route(
   '/campaigns/:id/results/publish',
   executive,
   async ({ params: [id], req }) => {
-    campaign(id);
+    scheduleScope(id);
     const { applicationId, expectedDecision } = await body(req);
     if (typeof applicationId !== 'string' || !applicationId)
       invalid({ applicationId: 'Choose an application.' });
     if (!['PASS', 'FAIL'].includes(expectedDecision))
       invalid({ expectedDecision: 'Use the decision you reviewed.' });
-    app(applicationId);
+    const record = reviewRecord(applicationId);
+    if ((record.campaignId ?? state.campaign.id) !== id) missing();
     const result = state.results.get(applicationId);
     if (!result) conflict('Record a decision before publishing.');
     if (result.decision !== expectedDecision)
@@ -1293,7 +1367,7 @@ route(
   '/applications/:id/result',
   [...executive, ...applicant],
   ({ user, params: [id] }) => {
-    const record = app(id);
+    const record = reviewRecord(id);
     if (user.role === 'applicant' && record.applicantId !== user.resourceId)
       missing();
     const result = state.results.get(id);
@@ -1312,7 +1386,7 @@ route('GET', '/notifications', applicant, ({ user }) =>
       .filter(
         (result) =>
           result.publishedAt &&
-          app(result.applicationId).applicantId === user.resourceId,
+          reviewRecord(result.applicationId).applicantId === user.resourceId,
       )
       .sort(
         (a, b) =>
@@ -1321,7 +1395,7 @@ route('GET', '/notifications', applicant, ({ user }) =>
       )
       .map((result) => ({
         id: `notice-${result.applicationId}`,
-        positionId: app(result.applicationId).positionId,
+        positionId: reviewRecord(result.applicationId).positionId,
         ...result,
       })),
   }),

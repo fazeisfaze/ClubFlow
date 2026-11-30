@@ -145,9 +145,11 @@ try {
       await applicant.getByRole('button', { name: 'Gửi hồ sơ' }).click();
       await applicant.getByText('Đã gửi hồ sơ.').waitFor();
       assert.match(applicant.url(), /#\/pa3\/mine\?applicationId=/);
+      const submittedId = new URLSearchParams(
+        applicant.url().split('?')[1],
+      ).get('applicationId');
       await applicant.reload();
       await applicant.getByRole('heading', { name: 'Editor' }).waitFor();
-      await applicant.close();
       await page.goto(editorUrl);
       await page.getByRole('button', { name: 'Close applications' }).click();
       await page.getByText('Applications closed.').waitFor();
@@ -168,6 +170,52 @@ try {
       const csv = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Xuất CSV hồ sơ' }).click();
       assert.equal((await csv).suggestedFilename(), 'application-review.csv');
+      await page.getByRole('link', { name: 'Xếp lịch' }).click();
+      await page.getByRole('button', { name: 'Tạo bản nháp' }).click();
+      await page.getByText('Đã tạo bản nháp.').waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: 'Xác nhận lịch' }).click();
+      await page.getByText('Lịch đã xác nhận.', { exact: true }).waitFor();
+      await applicant.reload();
+      await applicant.getByText(/Phỏng vấn ngày .*09:00–09:20/).waitFor();
+      await applicant.getByText('Chưa công bố kết quả.').first().waitFor();
+      await page
+        .getByRole('button', { name: 'Kết thúc phỏng vấn mẫu' })
+        .click();
+      await page.getByText('Đã kết thúc buổi phỏng vấn mẫu.').waitFor();
+      const interviewer = await browser.newPage({
+        viewport: { width: 360, height: 900 },
+      });
+      await interviewer.goto(`${origin}/#/pa3/interviews`);
+      await interviewer.getByLabel('Email').fill('int-content@clubflow.test');
+      await interviewer.locator('#password').fill('int-content-demo');
+      await interviewer.locator('form button[type=submit]').click();
+      await interviewer
+        .getByRole('link', { name: `${submittedId} · An Nguyễn` })
+        .click();
+      const cv = interviewer.waitForEvent('download');
+      await interviewer.getByRole('button', { name: 'Tải CV mẫu' }).click();
+      assert.equal((await cv).suggestedFilename(), `CV-${submittedId}.pdf`);
+      await interviewer
+        .getByLabel('Nhận xét')
+        .fill('Clear editorial experience.');
+      await interviewer.getByRole('button', { name: 'Gửi đánh giá' }).click();
+      await interviewer.getByText('Đánh giá đã gửi').waitFor();
+      await interviewer.close();
+      await page.getByRole('link', { name: 'Kết quả' }).click();
+      await page.getByLabel(`Quyết định ${submittedId}`).selectOption('PASS');
+      await page.getByRole('button', { name: `Lưu ${submittedId}` }).click();
+      await page
+        .getByRole('button', { name: `Công bố ${submittedId}` })
+        .click();
+      await page.getByText(`Đã công bố ${submittedId}.`).waitFor();
+      await applicant.getByRole('link', { name: 'Thông báo' }).click();
+      await applicant
+        .getByRole('link', { name: `Mở hồ sơ ${submittedId}` })
+        .click();
+      await applicant.getByText('Đạt', { exact: true }).waitFor();
+      await applicant.getByRole('link', { name: 'Hồ sơ của tôi' }).click();
+      await applicant.getByText('Kết quả Đạt', { exact: true }).waitFor();
+      await applicant.close();
       await page.goto(editorUrl);
       await page.getByLabel('Campaign name').waitFor();
       const output = '.cache/browser-check';
@@ -193,7 +241,7 @@ try {
         );
       }
       console.log(
-        'C3 browser: guarded direct route, draft save/reload, preview, publish validation, nested rows, public campaign and close passed.',
+        'PA3 browser: new campaign through application, screening, confirmation, interview, published result and owned notice passed.',
       );
     } finally {
       await browser.close();
