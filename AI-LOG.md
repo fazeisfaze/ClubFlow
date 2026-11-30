@@ -268,3 +268,10 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
 - **Correction** — The unknown-route assertion initially timed out against the old route fallback. HashRouter now renders a dedicated not-found view. The spacing-sensitive theme regression then failed after formatting, so its source assertion was redirected to the active shared toggle and the browser check verifies persistence after reload.
 - **Correction** — Component tests initially loaded React from both installs and threw an invalid hook error. Test dependencies now live in client and the root command delegates there. A subsequent file-input test showed the simulated list was not copied into FormData by jsdom. Apply now reads the native selected File and sets the multipart field explicitly, with both component and browser regressions.
 - **Rejected** — Replacing seeded fixtures with new demo records, claiming the lecturer's score from a local run, and copying the original PA2 screens into the active PA3 aliases.
+
+### 2026-11-30 — Member B scheduling review corrections
+
+- **Tools** — Codex with speckit-implement, Node tests, Playwright and Git.
+- **Request** — Implement the three findings raised on PR #10. The review reproduced mutable referenced slots, double booking across campaigns and an invalid closing date surviving publication.
+- **Changed** — Committed the scheduling rules in the contract first, then added HTTP regressions and provider guards for all three cases.
+- **Checked** — The failing HTTP assertions observed 200 for each prohibited write before the respective fix. Root tests passed 43/43 with both replay lanes, five component tests passed, and lint, formatting, build and the integrated walkthrough passed.

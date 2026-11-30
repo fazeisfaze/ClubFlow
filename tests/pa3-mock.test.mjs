@@ -800,6 +800,41 @@ test('Campaign publication validates saved rows and preserves historical discove
       body: JSON.stringify({ ...input, departments: campaign.departments }),
     });
     assert.equal(saved.status, 200);
+    const scheduleSetup = {
+      date: '2026-11-10',
+      durationMinutes: 20,
+      slots: [],
+      selectedRoomIds: [],
+      interviewers: [],
+    };
+    const setupUrl = `/api/campaigns/${campaign.id}/interview-setup`;
+    assert.equal(
+      (
+        await send(setupUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(scheduleSetup),
+        })
+      ).status,
+      200,
+    );
+    for (const closesAt of [null, '2026-11-10', '2026-11-11']) {
+      const response = await send(`/api/campaigns/${campaign.id}`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          ...input,
+          closesAt,
+          departments: campaign.departments,
+        }),
+      });
+      assert.equal(response.status, 400);
+      assert.ok((await response.json()).error.fields.closesAt);
+    }
+    assert.equal(
+      (await (await send(setupUrl, { headers })).json()).setup.date,
+      scheduleSetup.date,
+    );
     assert.equal((await publish(campaign.id)).status, 200);
     const current = await discover();
     assert.equal(current.id, campaign.id);
@@ -890,6 +925,19 @@ test('Campaign publication validates saved rows and preserves historical discove
     assert.equal(submitted.status, 201);
     const application = (await submitted.json()).application;
     assert.equal(application.screeningStatus, 'SUBMITTED');
+    const moved = {
+      ...setup,
+      slots: [{ ...slots[0], start: '10:00', end: '10:20' }],
+    };
+    assert.equal((await saveSetup(moved)).status, 409);
+    assert.equal(
+      (await saveSetup({ ...setup, date: '2026-11-11' })).status,
+      409,
+    );
+    assert.deepEqual(
+      (await (await send(setupPath, { headers })).json()).setup,
+      setup,
+    );
     const auth = (token) => ({ Authorization: `Bearer ${token}` });
     const mine = await send('/api/applications/mine', {
       headers: auth(applicantToken),
@@ -938,3 +986,162 @@ test('Campaign publication validates saved rows and preserves historical discove
     assert.equal(closed.closesAt, '2026-11-09');
     assert.equal((await submit(await login(send, 'studentb'))).status, 409);
   }));
+
+test(
+  'Superseded confirmed campaigns reserve shared applicant, interviewer and room time',
+  { timeout: 15000 },
+  () =>
+    withMock('normal', async (send) => {
+      const executive = await login(send, 'exec');
+      const applicant = await login(send, 'studentA');
+      async function call(
+        method,
+        path,
+        body,
+        expected = 200,
+        token = executive,
+      ) {
+        const response = await send(path, {
+          method,
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...(body instanceof FormData
+              ? {}
+              : { 'Content-Type': 'application/json' }),
+          },
+          body: body instanceof FormData ? body : JSON.stringify(body),
+        });
+        const data = await response.json();
+        assert.equal(
+          response.status,
+          expected,
+          `${method} ${path}: ${JSON.stringify(data)}`,
+        );
+        return data;
+      }
+
+      const date = '2026-11-12';
+      const setupSlots = [
+        { id: 'first', start: '10:00', end: '10:20' },
+        { id: 'second', start: '10:20', end: '10:40' },
+      ];
+      async function prepare(name, closesAt) {
+        const { campaign } = await call(
+          'POST',
+          '/api/campaigns',
+          {
+            name,
+            club: 'ClubFlow',
+            description: 'Recruit volunteers',
+            instructions: 'Apply online',
+            opensAt: closesAt,
+            closesAt,
+            departments: [
+              {
+                name: 'Content',
+                positions: [
+                  {
+                    title: 'Editor',
+                    description: 'Edit copy',
+                    requirements: 'Write clearly',
+                    quota: 1,
+                  },
+                ],
+              },
+            ],
+          },
+          201,
+        );
+        const base = `/api/campaigns/${campaign.id}`;
+        const positionId = campaign.departments[0].positions[0].id;
+        await call('POST', `${base}/publish`);
+        await call('PUT', `${base}/interview-setup`, {
+          date,
+          durationMinutes: 20,
+          slots: setupSlots,
+          selectedRoomIds: ['room-c101'],
+          interviewers: [
+            {
+              id: 'interviewer-mai',
+              positionIds: [positionId],
+              slotIds: ['first', 'second'],
+            },
+          ],
+        });
+        const form = new FormData();
+        for (const [key, value] of Object.entries({
+          positionId,
+          studentName: 'Demo Applicant',
+          studentId: 'DEMO-001',
+          studentEmail: 'demo@example.test',
+          statement: 'I want to help.',
+          slotIds: '["first","second"]',
+        }))
+          form.set(key, value);
+        form.set(
+          'cv',
+          new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
+          'sample.pdf',
+        );
+        const { application } = await call(
+          'POST',
+          `${base}/applications`,
+          form,
+          201,
+          applicant,
+        );
+        await call('POST', `${base}/demo/close-applications`);
+        await call('PATCH', `/api/applications/${application.id}/screening`, {
+          decision: 'SHORTLISTED',
+        });
+        return { path: `${base}/schedule`, application };
+      }
+
+      const settings = {
+        date,
+        durationMinutes: 20,
+        windowStart: '10:00',
+        windowEnd: '10:40',
+      };
+      const first = await prepare('First campaign', '2026-11-08');
+      const firstDraft = await call('POST', `${first.path}/generate`, settings);
+      const second = await prepare('Second campaign', '2026-11-09');
+      const secondDraft = await call(
+        'POST',
+        `${second.path}/generate`,
+        settings,
+      );
+      assert.equal(secondDraft.assignments[0].start, '10:00');
+      const confirmed = await call('POST', `${first.path}/confirm`, {
+        revision: firstDraft.revision,
+      });
+      const refusal = await call(
+        'POST',
+        `${second.path}/confirm`,
+        { revision: secondDraft.revision },
+        409,
+      );
+      const blocker = refusal.error.details.blockers.find(
+        ({ applicationId }) => applicationId === second.application.id,
+      );
+      for (const kind of ['applicant', 'interviewer', 'room'])
+        assert.match(blocker.reason, new RegExp(`same ${kind}`));
+      const safe = await call('POST', `${second.path}/generate`, settings);
+      assert.equal(safe.assignments[0].start, '10:20');
+      const edited = await call(
+        'PATCH',
+        `/api/schedules/${safe.id}/assignments/${safe.assignments[0].id}`,
+        {
+          start: '10:00',
+          interviewerId: 'interviewer-mai',
+          roomId: 'room-c101',
+        },
+      );
+      assert.equal(edited.assignments[0].status, 'CONFLICT');
+      assert.deepEqual(
+        edited.assignments[0].conflicts.map(({ kind }) => kind).sort(),
+        ['applicant', 'interviewer', 'room'],
+      );
+      assert.deepEqual(await call('GET', first.path), confirmed);
+    }),
+);

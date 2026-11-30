@@ -316,6 +316,10 @@ route('PUT', '/campaigns/:id', executive, async ({ params: [id], req }) => {
     conflict('Only an unlocked draft can be changed.');
   const draft = draftFrom(input, current);
   const setup = campaignSetups.get(id);
+  if (setup && (!draft.closesAt || setup.date <= draft.closesAt))
+    invalid({
+      closesAt: 'Choose a closing date before the saved interview date.',
+    });
   const positionIds = new Set(
     draft.departments.flatMap((department) =>
       department.positions.map(({ id }) => id),
@@ -348,6 +352,8 @@ route('POST', '/campaigns/:id/publish', executive, ({ params: [id] }) => {
   if (!current.opensAt) fields.opensAt = 'Enter an opening date.';
   if (!current.closesAt || current.opensAt > current.closesAt)
     fields.closesAt = 'Enter a closing date on or after opening.';
+  else if (campaignSetups.get(id)?.date <= current.closesAt)
+    fields.closesAt = 'Choose a closing date before the saved interview date.';
   if (!current.departments.length) fields.departments = 'Add a department.';
   current.departments.forEach((department, index) => {
     const path = `departments[${index}].`;
@@ -422,6 +428,17 @@ function existingSchedule(id) {
 
 function allSchedules() {
   return [state, ...campaignSchedules.values()];
+}
+
+function occupiedByOtherCampaigns(scope) {
+  if (scope.confirmed) return [];
+  return allSchedules()
+    .filter((other) => other !== scope && other.confirmed)
+    .flatMap((other) => other.assignments);
+}
+
+function workingSchedule(scope) {
+  return scheduleDto(scope, inspect(scope, occupiedByOtherCampaigns(scope)));
 }
 
 function startSchedule(campaign, setup) {
@@ -944,17 +961,29 @@ route(
         }),
       ),
     };
-    const existing = new Set(slots.map((slot) => slot.id));
+    const previous = scope?.setup ?? campaignSetups.get(id);
+    const previousSlots = new Map(
+      previous?.slots.map((slot) => [slot.id, slot]),
+    );
+    const nextSlots = new Map(next.slots.map((slot) => [slot.id, slot]));
     const records =
       selected === state.campaign
         ? state.applications
         : (newApplications.get(id) ?? []);
     if (
       records.some((record) =>
-        record.slotIds?.some((slotId) => !existing.has(slotId)),
+        record.slotIds?.some(
+          (slotId) =>
+            date !== previous?.date ||
+            !nextSlots.has(slotId) ||
+            !isDeepStrictEqual(
+              previousSlots.get(slotId),
+              nextSlots.get(slotId),
+            ),
+        ),
       )
     ) {
-      conflict('This setup removes a slot already selected on an application.');
+      conflict('This setup changes a slot already selected on an application.');
     }
     if (scope && !isDeepStrictEqual(next, scope.setup))
       invalidateSchedule(scope);
@@ -995,7 +1024,12 @@ route(
     if (!setup) conflict('Save interview setup before generating a schedule.');
     const scope = existing ?? startSchedule(selected, setup);
     const fields = {};
-    if (!isDate(date) || date !== setup.date)
+    if (
+      !isDate(date) ||
+      date !== setup.date ||
+      !isDate(selected.closesAt) ||
+      date <= selected.closesAt
+    )
       fields.date = 'Choose the configured date after closure.';
     if (!isDuration(durationMinutes))
       fields.durationMinutes = 'Choose 15, 20, or 30 minutes.';
@@ -1017,19 +1051,23 @@ route(
       )
     )
       conflict('No shortlisted applications.');
-    generate(scope, {
-      date,
-      windowStart,
-      windowEnd,
-      duration: durationMinutes,
-    });
+    generate(
+      scope,
+      {
+        date,
+        windowStart,
+        windowEnd,
+        duration: durationMinutes,
+      },
+      occupiedByOtherCampaigns(scope),
+    );
     if (!existing) campaignSchedules.set(id, scope);
-    return success(scheduleDto(scope));
+    return success(workingSchedule(scope));
   },
 );
 
 route('GET', '/campaigns/:id/schedule', executive, ({ params: [id] }) => {
-  return success(scheduleDto(existingSchedule(id)));
+  return success(workingSchedule(existingSchedule(id)));
 });
 
 route(
@@ -1063,7 +1101,7 @@ route(
       fields.roomId = 'Choose a room.';
     if (Object.keys(fields).length) invalid(fields);
     editAssignment(scope, assignmentId, values);
-    return success(scheduleDto(scope));
+    return success(workingSchedule(scope));
   },
 );
 
@@ -1071,7 +1109,7 @@ route('POST', '/campaigns/:id/schedule/save', executive, ({ params: [id] }) => {
   const scope = existingSchedule(id);
   unlocked(scope);
   if (scope.stale) conflict('Regenerate this draft before saving.');
-  return success(scheduleDto(scope));
+  return success(workingSchedule(scope));
 });
 
 route(
@@ -1086,9 +1124,9 @@ route(
       invalid({ revision: 'Use the revision of the draft you reviewed.' });
     if (revision !== scope.revision)
       conflict('The schedule changed. Review the latest draft.', {
-        currentSchedule: scheduleDto(scope),
+        currentSchedule: workingSchedule(scope),
       });
-    const review = inspect(scope);
+    const review = inspect(scope, occupiedByOtherCampaigns(scope));
     if (scope.stale || !review.allowed) {
       const rowBlockers = scheduleDto(scope, review)
         .assignments.filter(
@@ -1139,7 +1177,7 @@ route('GET', '/campaigns/:id/schedule.csv', executive, ({ params: [id] }) => {
     'room',
     'status',
   ];
-  const rows = mode === 'empty' ? [] : scheduleDto(scope).assignments;
+  const rows = mode === 'empty' ? [] : workingSchedule(scope).assignments;
   const csv = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
   return success(
     [

@@ -62,3 +62,22 @@ The lecturer runs the grading checks independently. The
 [self-assessment](../SELF_ASSESSMENT_REPORT.md) accounts for historical prompt
 and checkpoint gaps. The GitHub CI workflow is configured to run these gates
 for the staging PR.
+
+## Member B scheduling review follow-up
+
+The checks reproduced the incompatible draft deadline and the cross-campaign
+confirmation returning 200. After adding the deadline guard, the combined
+campaign check reached the same-ID slot edit and reproduced its 200 instead
+of 409. The provider changes now pass all three regressions.
+
+The refusal cases preserve existing setup. A second campaign prepared before
+the first confirmation is blocked at confirmation, skips the occupied
+interval when regenerated, and reports explicit applicant, interviewer and
+room collisions when edited back. The first campaign remains intact after
+it is superseded, and the adjacent interval remains available.
+
+The root suite with live replay passed 43/43, including 44 current contract
+examples and the original 22 Member B examples. Five component tests passed.
+Lint, format and build passed. The integrated browser flow passed with zero Nu
+errors across 33 rendered pages. The rebuilt frontend emitted the same
+production asset hashes.
