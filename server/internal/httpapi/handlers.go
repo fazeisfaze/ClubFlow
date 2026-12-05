@@ -327,9 +327,7 @@ func (h *Handler) handleSubmitApplication(w http.ResponseWriter, r *http.Request
 		var appErr *domain.AppError
 		if errors.As(err, &appErr) && appErr.Code == "VALIDATION_ERROR" {
 			for k, v := range preFields {
-				if _, exists := appErr.Fields[k]; !exists {
-					appErr.Fields[k] = v
-				}
+				appErr.Fields[k] = v
 			}
 		}
 		WriteError(w, err)

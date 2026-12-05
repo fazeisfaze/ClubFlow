@@ -23,6 +23,8 @@
 docker run -d --rm --name clubflow-postgres \
   -e POSTGRES_USER=clubflow -e POSTGRES_PASSWORD=clubflow \
   -e POSTGRES_DB=clubflow_dev -p 127.0.0.1:55432:5432 postgres:17
+# Wait until Postgres is ready, then create the separate disposable test database
+docker exec clubflow-postgres psql -U clubflow -d clubflow_dev -c "CREATE DATABASE clubflow_test;"
 
 cd server
 cp .env.example .env

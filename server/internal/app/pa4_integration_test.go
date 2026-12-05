@@ -755,4 +755,16 @@ func TestEnvelopeAndValidationEdgeCases(t *testing.T) {
 	resp, raw = env.doJSON(http.MethodGet, "/api/campaigns/recruitment-2026/applications?sort=bad", execTok, nil)
 	require.Equal(t, http.StatusBadRequest, resp.StatusCode, string(raw))
 	require.Contains(t, string(raw), "submittedDesc")
+
+	// Round 4 F2: malformed slotIds JSON preserves JSON parse error message
+	resp, raw = env.doMultipart("/api/campaigns/recruitment-2026/applications", stuTok, map[string]string{
+		"positionId":   "content-creator",
+		"studentName":  "An Nguyễn",
+		"studentId":    "DEMO-001",
+		"studentEmail": "studenta@clubflow.test",
+		"statement":    "Valid statement.",
+		"slotIds":      "{not-json",
+	}, "cv.pdf", "application/pdf", postgres.SampleSeedPDF)
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode, string(raw))
+	require.Contains(t, string(raw), "JSON array")
 }

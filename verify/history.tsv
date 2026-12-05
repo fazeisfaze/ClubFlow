@@ -310,3 +310,5 @@ ts	id	event	commit	hash	note	result
 2026-12-05T07:44:18Z	pa4-transition	sync	29e62ee	4ec5557d1a6da53b	Re-verified after Round 2 grind fixes (ValidateCampaignDraft ownerDept guard + ILIKE escaping)	holds
 2026-12-05T07:52:31Z	pa4-invariant	run	fbd368b	ae9351cb7bdb5eb3	exit 0, 4 s	holds
 2026-12-05T07:52:36Z	pa4-invariant	sync	fbd368b	ae9351cb7bdb5eb3	Re-verified after Round 3 UX/validation fixes	holds
+2026-12-05T07:58:10Z	pa4-invariant	run	8b0a4e6	b897ee5c6cf21d8c	exit 0, 3.7 s	holds
+2026-12-05T07:58:14Z	pa4-invariant	sync	8b0a4e6	b897ee5c6cf21d8c	Re-verified after Round 4 fixes (slotIds JSON error precedence)	holds
