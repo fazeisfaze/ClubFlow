@@ -25,14 +25,14 @@ Submit `multipart/form-data` with one part per field. Each field is required. Te
 Run from the repository root after the new setup example. Substitute the replay bindings and set `BASE_URL`, for example `http://127.0.0.1:3001`. Capture `applicationId` from this response.
 
 ```sh
-curl -sS -i "$BASE_URL/api/campaigns/{{campaignId}}/applications" \
+curl -sS -i "http://localhost:3001/api/campaigns/camp-2/applications" \
   -H 'Authorization: Bearer {{token:studentA}}' \
-  --form-string 'positionId={{positionId}}' \
-  --form-string 'studentName=An Nguyễn' \
-  --form-string 'studentId=DEMO-001' \
-  --form-string 'studentEmail=studenta@clubflow.test' \
-  --form-string 'statement=I want to help the club.' \
-  --form-string 'slotIds=["slot-0900"]' \
+  -F 'positionId=pos-3' \
+  -F 'studentName=An Nguyễn' \
+  -F 'studentId=DEMO-001' \
+  -F 'studentEmail=studenta@clubflow.test' \
+  -F 'statement=I want to help the club.' \
+  -F 'slotIds=["slot-0900"]' \
   -F 'cv=@mock/data/sample-cv.pdf;type=application/pdf'
 ```
 
@@ -40,20 +40,20 @@ curl -sS -i "$BASE_URL/api/campaigns/{{campaignId}}/applications" \
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"application":{"id":"{{applicationId}}","campaignId":"{{campaignId}}","positionId":"{{positionId}}","position":"Editor","screeningStatus":"SUBMITTED","submittedAt":"…","interview":null,"result":null}}
+{"application":{"id":"A07","campaignId":"camp-2","positionId":"pos-3","position":"Editor","screeningStatus":"SUBMITTED","submittedAt":"…","interview":null,"result":null}}
 ```
 
 ### Duplicate application
 
 ```sh
-curl -sS -i "$BASE_URL/api/campaigns/{{campaignId}}/applications" \
+curl -sS -i "http://localhost:3001/api/campaigns/camp-2/applications" \
   -H 'Authorization: Bearer {{token:studentA}}' \
-  --form-string 'positionId={{positionId}}' \
-  --form-string 'studentName=An Nguyễn' \
-  --form-string 'studentId=DEMO-001' \
-  --form-string 'studentEmail=studenta@clubflow.test' \
-  --form-string 'statement=I want to help the club.' \
-  --form-string 'slotIds=["slot-0900"]' \
+  -F 'positionId=pos-3' \
+  -F 'studentName=An Nguyễn' \
+  -F 'studentId=DEMO-001' \
+  -F 'studentEmail=studenta@clubflow.test' \
+  -F 'statement=I want to help the club.' \
+  -F 'slotIds=["slot-0900"]' \
   -F 'cv=@mock/data/sample-cv.pdf;type=application/pdf'
 ```
 
@@ -61,7 +61,7 @@ curl -sS -i "$BASE_URL/api/campaigns/{{campaignId}}/applications" \
 HTTP/1.1 409 Conflict
 Content-Type: application/json
 
-{"error":{"code":"DUPLICATE_APPLICATION","message":"An application already exists for this position.","fields":{},"details":{"existingApplicationId":"{{applicationId}}"}}}
+{"error":{"code":"DUPLICATE_APPLICATION","message":"An application already exists for this position.","fields":{},"details":{"existingApplicationId":"A07"}}}
 ```
 
 ### Closed submission
@@ -69,7 +69,7 @@ Content-Type: application/json
 Apply the [Executive close milestone](02-campaigns.md#post-apicampaignsiddemoclose-applications) first. The close response date is the day after the new campaign closes. Student B has no application for the new campaign and tests closure independently of the duplicate check.
 
 ```http
-POST /api/campaigns/{{campaignId}}/demo/close-applications
+POST /api/campaigns/camp-2/demo/close-applications
 Authorization: Bearer {{token:exec}}
 ```
 
@@ -77,18 +77,18 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaignId":"{{campaignId}}","today":"2026-11-10"}
+{"campaignId":"camp-2","today":"2026-11-10"}
 ```
 
 ```sh
-curl -sS -i "$BASE_URL/api/campaigns/{{campaignId}}/applications" \
+curl -sS -i "http://localhost:3001/api/campaigns/camp-2/applications" \
   -H 'Authorization: Bearer {{token:studentB}}' \
-  --form-string 'positionId={{positionId}}' \
-  --form-string 'studentName=Bảo Trần' \
-  --form-string 'studentId=DEMO-002' \
-  --form-string 'studentEmail=studentb@clubflow.test' \
-  --form-string 'statement=I want to help the club.' \
-  --form-string 'slotIds=["slot-0900"]' \
+  -F 'positionId=pos-3' \
+  -F 'studentName=Bảo Trần' \
+  -F 'studentId=DEMO-002' \
+  -F 'studentEmail=studentb@clubflow.test' \
+  -F 'statement=I want to help the club.' \
+  -F 'slotIds=["slot-0900"]' \
   -F 'cv=@mock/data/sample-cv.pdf;type=application/pdf'
 ```
 
@@ -112,7 +112,7 @@ Authorization: Bearer {{token:studentA}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"applications":[{"id":"{{applicationId}}","campaignId":"{{campaignId}}","positionId":"{{positionId}}","position":"Editor","screeningStatus":"SUBMITTED","submittedAt":"…","interview":null,"result":null},"…","…"]}
+{"applications":[{"id":"A07","campaignId":"camp-2","positionId":"pos-3","position":"Editor","screeningStatus":"SUBMITTED","submittedAt":"…","interview":null,"result":null},"…","…"]}
 ```
 
 ## Changes
@@ -120,3 +120,4 @@ Content-Type: application/json
 - 2026-11-30 — Drafted Applicant multipart submission, duplicate and closed application feedback, and owner-scoped dashboard. Reuses existing slots, CV, confirmed assignments and published outcomes.
 
 P8 correction draft (2026-11-30): active-campaign/time guards and distinct-applicant semantics are specified before implementation. Named B review and staging checkpoint remain pending; original B example pairs are preserved.
+- 2026-12-05 — PA4 Go backend alignment: used literal `http://localhost:3001` URLs and deterministic freshly-seeded IDs (`camp-2`, `pos-3`, `A07`) for `tools/contract-check.mjs`.

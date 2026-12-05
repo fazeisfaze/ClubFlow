@@ -22,7 +22,7 @@ Unknown, repeated and invalid query parameters return 400 mapped to the paramete
 No body. `200 {applications:ReviewRow[],summary:{total,uniqueApplicants,submitted,shortlisted,rejected},pagination:{page,pageSize,filteredTotal}}`. Counts are nonnegative integers. Summary counts cover the whole campaign. `uniqueApplicants` counts distinct authenticated owner IDs before filtering/pagination; two applications from one owner count as one applicant. Never expose owner IDs. `filteredTotal` counts all matches before pagination. A request past the last page or with zero matches returns an empty array with accurate metadata. For an empty campaign the counts are zero.
 
 ```http
-GET /api/campaigns/{{campaignId}}/applications?status=SUBMITTED&page=1&pageSize=20
+GET /api/campaigns/camp-2/applications?status=SUBMITTED&page=1&pageSize=20
 Authorization: Bearer {{token:exec}}
 ```
 
@@ -30,7 +30,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"applications":[{"id":"{{applicationId}}","positionId":"{{positionId}}","position":"Editor","applicant":"An Nguyễn","screeningStatus":"SUBMITTED","submittedAt":"…"}],"summary":{"total":1,"uniqueApplicants":1,"submitted":1,"shortlisted":0,"rejected":0},"pagination":{"page":1,"pageSize":20,"filteredTotal":1}}
+{"applications":[{"id":"A07","positionId":"pos-3","position":"Editor","applicant":"An Nguyễn","screeningStatus":"SUBMITTED","submittedAt":"…"}],"summary":{"total":1,"uniqueApplicants":1,"submitted":1,"shortlisted":0,"rejected":0},"pagination":{"page":1,"pageSize":20,"filteredTotal":1}}
 ```
 
 ## `GET /api/applications/:id`
@@ -38,7 +38,7 @@ Content-Type: application/json
 No body. `200 {application:ReviewDetail}`. Internal notes and identity fields here are Executive-only.
 
 ```http
-GET /api/applications/{{applicationId}}
+GET /api/applications/A07
 Authorization: Bearer {{token:exec}}
 ```
 
@@ -46,7 +46,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application":{"id":"{{applicationId}}","positionId":"{{positionId}}","position":"Editor","applicant":"An Nguyễn","screeningStatus":"SUBMITTED","submittedAt":"…","campaignId":"{{campaignId}}","studentName":"An Nguyễn","studentId":"DEMO-001","studentEmail":"studenta@clubflow.test","statement":"I want to help the club.","note":"","cvPath":"/api/applications/{{applicationId}}/cv"}}
+{"application":{"id":"A07","positionId":"pos-3","position":"Editor","applicant":"An Nguyễn","screeningStatus":"SUBMITTED","submittedAt":"…","campaignId":"camp-2","studentName":"An Nguyễn","studentId":"DEMO-001","studentEmail":"studenta@clubflow.test","statement":"I want to help the club.","note":"","cvPath":"/api/applications/A07/cv"}}
 ```
 
 ## `PUT /api/applications/:id/screening-note`
@@ -54,7 +54,7 @@ Content-Type: application/json
 JSON requires `note`, a string of up to 2,000 characters. Empty string clears the note. Returns `200 {application:ReviewDetail}`. 400 field errors for invalid note and 409 for a confirmed lock. The mutation affects only the named application's note.
 
 ```http
-PUT /api/applications/{{applicationId}}/screening-note
+PUT /api/applications/A07/screening-note
 Authorization: Bearer {{token:studentA}}
 Content-Type: application/json
 
@@ -69,7 +69,7 @@ Content-Type: application/json
 ```
 
 ```http
-PUT /api/applications/{{applicationId}}/screening-note
+PUT /api/applications/A07/screening-note
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
@@ -80,7 +80,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application":{"id":"{{applicationId}}","positionId":"{{positionId}}","position":"Editor","applicant":"An Nguyễn","screeningStatus":"SUBMITTED","submittedAt":"…","campaignId":"{{campaignId}}","studentName":"An Nguyễn","studentId":"DEMO-001","studentEmail":"studenta@clubflow.test","statement":"I want to help the club.","note":"Relevant editorial experience.","cvPath":"/api/applications/{{applicationId}}/cv"}}
+{"application":{"id":"A07","positionId":"pos-3","position":"Editor","applicant":"An Nguyễn","screeningStatus":"SUBMITTED","submittedAt":"…","campaignId":"camp-2","studentName":"An Nguyễn","studentId":"DEMO-001","studentEmail":"studenta@clubflow.test","statement":"I want to help the club.","note":"Relevant editorial experience.","cvPath":"/api/applications/A07/cv"}}
 ```
 
 ## `PATCH /api/applications/:id/screening`
@@ -88,7 +88,7 @@ Content-Type: application/json
 JSON requires `decision` equal to `SHORTLISTED` or `REJECTED`. Returns `200 {application:ReviewRow}`. 400 for invalid decision and 409 for confirmed lock. Refusals leave state intact. Accepted changes do not update siblings, notes or results. When shortlist membership changes and an existing draft is present, mark that draft stale and advance its revision. An unchanged decision leaves the revision intact. Generation uses only shortlisted applications. [Confirmation rules](07-schedules.md)
 
 ```http
-PATCH /api/applications/{{applicationId}}/screening
+PATCH /api/applications/A07/screening
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
@@ -99,7 +99,7 @@ Content-Type: application/json
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"application":{"id":"{{applicationId}}","positionId":"{{positionId}}","position":"Editor","applicant":"An Nguyễn","screeningStatus":"SHORTLISTED","submittedAt":"…"}}
+{"application":{"id":"A07","positionId":"pos-3","position":"Editor","applicant":"An Nguyễn","screeningStatus":"SHORTLISTED","submittedAt":"…"}}
 ```
 
 ## `GET /api/campaigns/:id/applications.csv`
@@ -107,7 +107,7 @@ Content-Type: application/json
 No body. Accepts the same search, filter and sort parameters. `page` and `pageSize` are rejected with 400. `200 text/csv; charset=utf-8` with `Content-Disposition: attachment; filename="application-review.csv"`. Include every matching row in selected order, without pagination. Serialize using UTF-8 with a header and proper escaping for commas, quotes and newlines. Treat spreadsheet formula-like user-supplied cells as literal text on export. Zero matches returns only the header. No private notes, CV links or contact details. [Schedule export](07-schedules.md) remains separate.
 
 ```http
-GET /api/campaigns/{{campaignId}}/applications.csv?status=SHORTLISTED&sort=submittedDesc
+GET /api/campaigns/camp-2/applications.csv?status=SHORTLISTED&sort=submittedDesc
 Authorization: Bearer {{token:exec}}
 ```
 
@@ -115,9 +115,6 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: text/csv; charset=utf-8
 Content-Disposition: attachment; filename="application-review.csv"
-
-applicationId,applicant,position,screeningStatus,submittedAt
-{{applicationId}},An Nguyễn,Editor,SHORTLISTED,…
 ```
 
 ## Changes
@@ -127,3 +124,4 @@ applicationId,applicant,position,screeningStatus,submittedAt
 P8 correction draft (2026-11-30): active-campaign/time guards and distinct-applicant semantics are specified before implementation. Named B review and staging checkpoint remain pending; original B example pairs are preserved.
 
 Empty mock mode returns zero summary scalars, no applications and filteredTotal=0. A filter with zero matches in normal mode preserves campaign-wide summary, including uniqueApplicants.
+- 2026-12-05 — PA4 Go backend alignment: bound deterministic freshly-seeded IDs (`camp-2`, `pos-3`, `A07`) and omitted non-JSON CSV body in answer block per `tools/contract-check-README.md`.

@@ -141,9 +141,6 @@ Authorization: Bearer {{token:exec}}
 ```http
 HTTP/1.1 200 OK
 Content-Type: text/csv; charset=utf-8
-
-applicationId,applicant,position,date,start,end,interviewer,room,status
-…
 ```
 
 ## Changes
@@ -153,3 +150,4 @@ applicationId,applicant,position,date,start,end,interviewer,room,status
 - 2026-11-29 — Confirmation requires the reviewed draft revision; generation considers configured slot starts.
 - 2026-11-30 — Drafted cross-module draft invalidation for Member A writes. The existing revision mismatch and confirm response shapes are unchanged.
 - 2026-11-30 — Confirmed assignments from other campaigns occupy the same applicant, interviewer and room resources on overlapping dates and times. Generation avoids them. Draft reads, edits and confirmation report conflicts using the existing DTO and 409 blockers, including for superseded campaigns. Generation reports invalid configured dates as 400 field errors.
+- 2026-12-05 — PA4 Go backend alignment: omitted non-JSON CSV body in answer block per `tools/contract-check-README.md`.
