@@ -30,6 +30,19 @@ func MountRoutes(r chi.Router, h *Handler, corsOrigin string) {
 	r.Use(RecoverMiddleware)
 	r.Use(CORSMiddleware(corsOrigin))
 
+	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
+		WriteError(w, domain.NewNotFound("Endpoint not found."))
+	})
+	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
+		WriteError(w, &domain.AppError{
+			Status:  http.StatusMethodNotAllowed,
+			Code:    "METHOD_NOT_ALLOWED",
+			Message: "HTTP method not allowed for this endpoint.",
+			Fields:  map[string]string{},
+			Details: map[string]any{},
+		})
+	})
+
 	r.Get("/api/ready", h.handleReady)
 	r.Post("/api/auth/login", h.handleLogin)
 	r.Get("/api/campaigns/published", h.handleGetPublishedCampaign)

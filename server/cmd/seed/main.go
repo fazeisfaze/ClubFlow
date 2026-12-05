@@ -5,10 +5,10 @@ import (
 	"errors"
 	"log"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
+	"clubflow/server/internal/config"
 	"clubflow/server/internal/repo/postgres"
 	"clubflow/server/internal/storage"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -27,11 +27,13 @@ func run() error {
 	}
 	uploadDir := strings.TrimSpace(os.Getenv("UPLOAD_DIR"))
 	if uploadDir == "" {
-		uploadDir = filepath.Join(".", "uploads")
+		uploadDir = config.DefaultUploadDir()
 	}
 	appToday := strings.TrimSpace(os.Getenv("APP_TODAY"))
 	if appToday == "" {
 		appToday = "2026-11-08"
+	} else if err := config.ValidateAppToday(appToday); err != nil {
+		return err
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -50,6 +52,6 @@ func run() error {
 	if err := postgres.Seed(ctx, pool, files, appToday); err != nil {
 		return err
 	}
-	log.Printf("clubflow-seed: seeded deterministic PA4 dataset (APP_TODAY=%s)", appToday)
+	log.Printf("clubflow-seed: seeded deterministic PA4 dataset (APP_TODAY=%s, UPLOAD_DIR=%s)", appToday, files.BaseDir())
 	return nil
 }

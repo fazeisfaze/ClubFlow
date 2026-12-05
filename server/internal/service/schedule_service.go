@@ -130,13 +130,17 @@ func (s *Service) loadScheduleResources(ctx context.Context, campaignID string, 
 	if setup != nil {
 		derivedWindows := domain.MergeAvailability(setup.Date, setup.Slots)
 		for _, rid := range setup.SelectedRoomIDs {
+			allAvail, err := s.Store.LoadRoomAvailability(ctx, rid)
+			if err != nil {
+				return nil, nil, nil, err
+			}
 			var windows []domain.TimeWindow
-			if campaignID == "recruitment-2026" {
-				windows, err = s.Store.LoadRoomAvailability(ctx, rid)
-				if err != nil {
-					return nil, nil, nil, err
+			for _, w := range allAvail {
+				if w.Date == setup.Date {
+					windows = append(windows, w)
 				}
-			} else {
+			}
+			if len(windows) == 0 {
 				windows = derivedWindows
 			}
 			rooms = append(rooms, domain.SchedRoom{
@@ -506,6 +510,8 @@ func (s *Service) EditAssignment(ctx context.Context, scheduleID, assignmentID s
 	startMin, okS := domain.ParseMinute(in.Start)
 	if !okS {
 		fields["start"] = "Use HH:mm time format."
+	} else if startMin+duration >= 24*60 {
+		fields["start"] = "Interview interval must end before 24:00."
 	}
 	ivCat, err := s.Store.LoadInterviewerCatalogue(ctx)
 	if err != nil {
@@ -547,6 +553,15 @@ func (s *Service) EditAssignment(ctx context.Context, scheduleID, assignmentID s
 	}
 	defer tx.Rollback(ctx)
 
+	var curStatus string
+	var curStale bool
+	if err := tx.QueryRow(ctx, `SELECT status, stale FROM schedules WHERE id = $1 FOR UPDATE`, scheduleID).Scan(&curStatus, &curStale); err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+	if curStatus == "CONFIRMED" || curStale {
+		return domain.ScheduleDTO{}, domain.NewConflict("STATE_CONFLICT", "Cannot edit a confirmed or stale schedule.", nil)
+	}
+
 	if _, err := tx.Exec(ctx, `
 		UPDATE schedule_assignments
 		SET start_time = $2, end_time = $3, interviewer_id = $4, room_id = $5, reason = NULL, generation_reason = NULL
@@ -560,24 +575,87 @@ func (s *Service) EditAssignment(ctx context.Context, scheduleID, assignmentID s
 		return domain.ScheduleDTO{}, err
 	}
 
-	if err := tx.Commit(ctx); err != nil {
-		return domain.ScheduleDTO{}, err
-	}
-
-	// Revalidate all rows (R6) and persist updated statuses/reasons
-	rec, rev, _, err := s.inspectCampaignSchedule(ctx, campaignID)
+	// Revalidate all rows (R6) inside the same transaction
+	c, _, _, err := s.Store.LoadCampaign(ctx, campaignID)
 	if err != nil {
 		return domain.ScheduleDTO{}, err
 	}
+	setup, err := s.Store.LoadSetup(ctx, campaignID)
+	if err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+	apps, interviewers, rooms, err := s.loadScheduleResources(ctx, campaignID, setup)
+	if err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+	extOccupied, err := s.Store.LoadCrossCampaignOccupied(ctx, campaignID)
+	if err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+	today, err := s.Store.GetToday(ctx, s.DefaultDate)
+	if err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+	var rec scheduleRecord
+	if err := tx.QueryRow(ctx, `
+		SELECT id, campaign_id, status, revision, stale, schedule_date, window_start, window_end, duration_minutes
+		FROM schedules WHERE id = $1
+	`, scheduleID).Scan(&rec.ID, &rec.CampaignID, &rec.Status, &rec.Revision, &rec.Stale, &rec.Date, &rec.WindowStart, &rec.WindowEnd, &rec.DurationMinutes); err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+	aRows, err := tx.Query(ctx, `
+		SELECT sa.id, sa.application_id, a.applicant_id, a.student_name, a.position_id, p.title,
+		       COALESCE(sa.interviewer_id, ''), COALESCE(u.name, ''),
+		       COALESCE(sa.room_id, ''), COALESCE(r.name, ''),
+		       sa.assign_date, COALESCE(sa.start_time, ''), COALESCE(sa.end_time, ''),
+		       sa.status, COALESCE(sa.reason, ''), COALESCE(sa.generation_reason, '')
+		FROM schedule_assignments sa
+		JOIN applications a ON a.id = sa.application_id
+		JOIN positions p ON p.id = a.position_id
+		LEFT JOIN users u ON u.resource_id = sa.interviewer_id AND u.role = 'interviewer'
+		LEFT JOIN rooms r ON r.id = sa.room_id
+		WHERE sa.schedule_id = $1
+		ORDER BY sa.sort_order ASC, sa.id ASC
+	`, scheduleID)
+	if err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+	var assigns []domain.WorkingAssignment
+	for aRows.Next() {
+		var w domain.WorkingAssignment
+		if err := aRows.Scan(
+			&w.ID, &w.ApplicationID, &w.ApplicantID, &w.Applicant, &w.PositionID, &w.Position,
+			&w.InterviewerID, &w.Interviewer, &w.RoomID, &w.Room,
+			&w.Date, &w.Start, &w.End, &w.Status, &w.Reason, &w.GenerationReason,
+		); err != nil {
+			aRows.Close()
+			return domain.ScheduleDTO{}, err
+		}
+		assigns = append(assigns, w)
+	}
+	aRows.Close()
+	if err := aRows.Err(); err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+
+	closed := c.ClosesAt != nil && today > *c.ClosesAt
+	rev := domain.ReviewSchedule(
+		rec.Date, rec.WindowStart, rec.WindowEnd, rec.DurationMinutes,
+		rec.Stale, false, closed,
+		apps, interviewers, rooms, assigns, extOccupied,
+	)
 	for _, r := range rev.Assignments {
 		var reason *string
 		if r.Reason != "" {
 			v := r.Reason
 			reason = &v
 		}
-		if _, err := s.Store.Pool.Exec(ctx, `UPDATE schedule_assignments SET status = $2, reason = $3 WHERE id = $1`, r.ID, r.Status, reason); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE schedule_assignments SET status = $2, reason = $3 WHERE id = $1`, r.ID, r.Status, reason); err != nil {
 			return domain.ScheduleDTO{}, err
 		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return domain.ScheduleDTO{}, err
 	}
 	return toScheduleDTO(rec, rev.Assignments), nil
 }
@@ -635,6 +713,11 @@ func (s *Service) ConfirmSchedule(ctx context.Context, campaignID string, expect
 	}
 	defer tx.Rollback(ctx)
 
+	// Serialize cross-campaign schedule confirmations to eliminate TOCTOU overlap races (R7)
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(420001)`); err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+
 	var currentStatus string
 	var currentRev int
 	if err := tx.QueryRow(ctx, `SELECT status, revision FROM schedules WHERE id = $1 FOR UPDATE`, rec.ID).Scan(&currentStatus, &currentRev); err != nil {
@@ -645,6 +728,62 @@ func (s *Service) ConfirmSchedule(ctx context.Context, campaignID string, expect
 	}
 	if currentRev != expectedRevision {
 		return domain.ScheduleDTO{}, domain.NewConflict("STATE_CONFLICT", "Schedule revision changed concurrently.", nil)
+	}
+
+	// Re-check cross-campaign confirmed occupancy inside the advisory-locked transaction
+	extRows, err := tx.Query(ctx, `
+		SELECT sa.id, sa.application_id, a.applicant_id, COALESCE(sa.interviewer_id, ''), COALESCE(sa.room_id, ''),
+		       sa.assign_date, COALESCE(sa.start_time, ''), COALESCE(sa.end_time, '')
+		FROM schedule_assignments sa
+		JOIN schedules sc ON sc.id = sa.schedule_id
+		JOIN applications a ON a.id = sa.application_id
+		WHERE sc.status = 'CONFIRMED' AND sc.campaign_id <> $1 AND sa.start_time IS NOT NULL AND sa.end_time IS NOT NULL
+	`, campaignID)
+	if err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+	var lockedExt []domain.OccupiedInterval
+	for extRows.Next() {
+		var o domain.OccupiedInterval
+		if err := extRows.Scan(&o.ID, &o.ApplicationID, &o.ApplicantID, &o.InterviewerID, &o.RoomID, &o.Date, &o.Start, &o.End); err != nil {
+			extRows.Close()
+			return domain.ScheduleDTO{}, err
+		}
+		lockedExt = append(lockedExt, o)
+	}
+	extRows.Close()
+	if err := extRows.Err(); err != nil {
+		return domain.ScheduleDTO{}, err
+	}
+	if len(lockedExt) > 0 {
+		setup, err := s.Store.LoadSetup(ctx, campaignID)
+		if err != nil {
+			return domain.ScheduleDTO{}, err
+		}
+		apps, interviewers, rooms, err := s.loadScheduleResources(ctx, campaignID, setup)
+		if err != nil {
+			return domain.ScheduleDTO{}, err
+		}
+		c, _, _, err := s.Store.LoadCampaign(ctx, campaignID)
+		if err != nil {
+			return domain.ScheduleDTO{}, err
+		}
+		today, err := s.Store.GetToday(ctx, s.DefaultDate)
+		if err != nil {
+			return domain.ScheduleDTO{}, err
+		}
+		recheck := domain.ReviewSchedule(
+			rec.Date, rec.WindowStart, rec.WindowEnd, rec.DurationMinutes,
+			rec.Stale, false, c.ClosesAt != nil && today > *c.ClosesAt,
+			apps, interviewers, rooms, rev.Assignments, lockedExt,
+		)
+		if !recheck.Allowed {
+			return domain.ScheduleDTO{}, domain.NewConflict(
+				"STATE_CONFLICT",
+				"The schedule is not ready to confirm.",
+				map[string]any{"blockers": recheck.Blockers},
+			)
+		}
 	}
 
 	if _, err := tx.Exec(ctx, `UPDATE schedules SET status = 'CONFIRMED', updated_at = NOW() WHERE id = $1`, rec.ID); err != nil {

@@ -180,7 +180,7 @@ func (s *Service) UpdateCampaign(ctx context.Context, campaignID string, in doma
 	for di, d := range in.Departments {
 		deptID := d.ID
 		if deptID == "" {
-			deptID = s.newID("dept")
+			deptID = s.nextSeqID(ctx, "departments", "dept", 0)
 			if _, err := tx.Exec(ctx, `INSERT INTO departments (id, campaign_id, name, sort_order) VALUES ($1,$2,$3,$4)`,
 				deptID, campaignID, d.Name, di); err != nil {
 				return domain.ExecutiveCampaignDTO{}, err
@@ -195,7 +195,7 @@ func (s *Service) UpdateCampaign(ctx context.Context, campaignID string, in doma
 		for pi, p := range d.Positions {
 			posID := p.ID
 			if posID == "" {
-				posID = s.newID("pos")
+				posID = s.nextSeqID(ctx, "positions", "pos", 0)
 				if _, err := tx.Exec(ctx, `
 					INSERT INTO positions (id, department_id, campaign_id, title, description, requirements, quota, sort_order)
 					VALUES ($1,$2,$3,$4,$5,$6,$7,$8)

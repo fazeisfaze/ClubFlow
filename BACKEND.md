@@ -13,7 +13,7 @@
   - `DATABASE_URL`: PostgreSQL 17 connection string (required).
   - `TEST_DATABASE_URL`: Disposable empty PostgreSQL 17 connection string for integration tests.
   - `JWT_SECRET`: Required HS256 signing secret — **no fallback secret**; missing value exits nonzero at startup.
-  - `UPLOAD_DIR`: Local directory outside source tree where uploaded PDFs are stored under random server-generated keys (default `./uploads`).
+  - `UPLOAD_DIR`: Local directory outside source tree where uploaded PDFs are stored under random server-generated keys (default `<os.TempDir()>/clubflow-uploads`, e.g., `/tmp/clubflow-uploads` on Linux).
   - `APP_TODAY`: Optional `YYYY-MM-DD` deterministic grading clock in `Asia/Ho_Chi_Minh` (default `2026-11-08`).
   - `CORS_ORIGIN`: Optional explicit allowed origin; when unset, no `Access-Control-Allow-Origin` header is emitted.
 

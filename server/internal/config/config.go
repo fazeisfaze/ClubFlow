@@ -4,11 +4,9 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
+	"time"
 )
-
-var datePattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 
 type Config struct {
 	Port        string
@@ -17,6 +15,20 @@ type Config struct {
 	UploadDir   string
 	AppToday    string
 	CORSOrigin  string
+}
+
+func DefaultUploadDir() string {
+	return filepath.Join(os.TempDir(), "clubflow-uploads")
+}
+
+func ValidateAppToday(val string) error {
+	if len(val) != 10 {
+		return errors.New("APP_TODAY must be a real calendar date formatted as YYYY-MM-DD")
+	}
+	if _, err := time.Parse("2006-01-02", val); err != nil {
+		return errors.New("APP_TODAY must be a real calendar date formatted as YYYY-MM-DD")
+	}
+	return nil
 }
 
 func Load() (Config, error) {
@@ -34,13 +46,13 @@ func Load() (Config, error) {
 	}
 	uploadDir := strings.TrimSpace(os.Getenv("UPLOAD_DIR"))
 	if uploadDir == "" {
-		uploadDir = filepath.Join(os.TempDir(), "clubflow-uploads")
+		uploadDir = DefaultUploadDir()
 	}
 	appToday := strings.TrimSpace(os.Getenv("APP_TODAY"))
 	if appToday == "" {
 		appToday = "2026-11-08"
-	} else if !datePattern.MatchString(appToday) {
-		return Config{}, errors.New("APP_TODAY must be formatted as YYYY-MM-DD")
+	} else if err := ValidateAppToday(appToday); err != nil {
+		return Config{}, err
 	}
 	corsOrigin := strings.TrimSpace(os.Getenv("CORS_ORIGIN"))
 

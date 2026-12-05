@@ -651,3 +651,33 @@ func TestS5_UploadLimitsMagicAndSafeStorage(t *testing.T) {
 	require.Equal(t, "application/pdf", resp.Header.Get("Content-Type"))
 	require.True(t, bytes.HasPrefix(cvBytes, []byte("%PDF-")))
 }
+
+// Regression tests for Round 1 Judge findings (F7, F8)
+func TestEnvelopeAndValidationEdgeCases(t *testing.T) {
+	env := setupPA4Env(t)
+	execTok := env.login("exec@clubflow.test", "exec-demo")
+
+	// F7: unknown route and disallowed method return single JSON error envelope
+	resp, raw := env.doJSON(http.MethodGet, "/api/does-not-exist", "", nil)
+	require.Equal(t, http.StatusNotFound, resp.StatusCode)
+	require.Equal(t, "application/json", resp.Header.Get("Content-Type"))
+	require.Contains(t, string(raw), `"NOT_FOUND"`)
+
+	resp, raw = env.doJSON(http.MethodDelete, "/api/campaigns/recruitment-2026", execTok, nil)
+	require.Equal(t, http.StatusMethodNotAllowed, resp.StatusCode)
+	require.Equal(t, "application/json", resp.Header.Get("Content-Type"))
+	require.Contains(t, string(raw), `"METHOD_NOT_ALLOWED"`)
+
+	// F8: midnight overflow in EditAssignment returns 400
+	resp, raw = env.doJSON(http.MethodPatch, "/api/schedules/S01/assignments/I04", execTok, map[string]string{
+		"start":         "23:50",
+		"interviewerId": "interviewer-bao",
+		"roomId":        "room-c102",
+	})
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode, string(raw))
+	require.Contains(t, string(raw), `"start"`)
+
+	// F8: impossible calendar date rejected by config.ValidateAppToday
+	require.Error(t, config.ValidateAppToday("2026-99-99"))
+	require.NoError(t, config.ValidateAppToday("2026-11-08"))
+}

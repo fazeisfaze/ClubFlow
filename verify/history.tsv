@@ -292,3 +292,15 @@ ts	id	event	commit	hash	note	result
 2026-12-05T07:18:11Z	pa4-transition	sync	b38668a	93b5d4a4e5be4a21	Re-verified after review fixes (PostgreSQL SEQUENCE IDs, UPLOAD_DIR outside repo, EditAssignment error check)	holds
 2026-12-05T07:18:11Z	pa4-invariant	sync	b38668a	0eefe8ded3c85564	Re-verified after review fixes (PostgreSQL SEQUENCE IDs, UPLOAD_DIR outside repo, EditAssignment error check)	holds
 2026-12-05T07:18:12Z	pa4-liveness	sync	b38668a	9aba45d4114d30ff	Re-verified after review fixes (PostgreSQL SEQUENCE IDs, UPLOAD_DIR outside repo, EditAssignment error check)	holds
+2026-12-05T07:34:31Z	pa4-state	run	1a1fa2d	7d58e6002e70a8b8	exit 0, 1.1 s	holds
+2026-12-05T07:34:32Z	pa4-state	sync	1a1fa2d	7d58e6002e70a8b8	Re-verified after Round 1 grind fixes	holds
+2026-12-05T07:34:32Z	pa4-transition	run	1a1fa2d	2d83fb835288f1ca	exit 0, 1.5 s	holds
+2026-12-05T07:34:34Z	pa4-transition	sync	1a1fa2d	2d83fb835288f1ca	Re-verified after Round 1 grind fixes	holds
+2026-12-05T07:34:34Z	pa4-precondition	run	1a1fa2d	d0005de65195ef02	exit 0, 2.4 s	holds
+2026-12-05T07:34:37Z	pa4-precondition	sync	1a1fa2d	d0005de65195ef02	Re-verified after Round 1 grind fixes	holds
+2026-12-05T07:34:37Z	pa4-postcondition	run	1a1fa2d	0284bc9176381a91	exit 0, 1.6 s	holds
+2026-12-05T07:34:38Z	pa4-postcondition	sync	1a1fa2d	0284bc9176381a91	Re-verified after Round 1 grind fixes	holds
+2026-12-05T07:34:39Z	pa4-invariant	run	1a1fa2d	cf8cef8c416a1823	exit 0, 3 s	holds
+2026-12-05T07:34:42Z	pa4-invariant	sync	1a1fa2d	cf8cef8c416a1823	Re-verified after Round 1 grind fixes	holds
+2026-12-05T07:34:42Z	pa4-liveness	run	1a1fa2d	9aba45d4114d30ff	exit 0, 1.5 s	holds
+2026-12-05T07:34:44Z	pa4-liveness	sync	1a1fa2d	9aba45d4114d30ff	Re-verified after Round 1 grind fixes	holds
