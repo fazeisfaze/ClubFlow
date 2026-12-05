@@ -680,4 +680,52 @@ func TestEnvelopeAndValidationEdgeCases(t *testing.T) {
 	// F8: impossible calendar date rejected by config.ValidateAppToday
 	require.Error(t, config.ValidateAppToday("2026-99-99"))
 	require.NoError(t, config.ValidateAppToday("2026-11-08"))
+
+	// Round 2 F1: UpdateCampaign rejects existing position placed under a new department (no silent cascade delete)
+	resp, raw = env.doJSON(http.MethodPost, "/api/campaigns", execTok, map[string]any{
+		"name":         "Draft Guard",
+		"club":         "ClubFlow",
+		"description":  "Desc",
+		"opensAt":      "2026-11-08",
+		"closesAt":     "2026-11-12",
+		"instructions": "Instructions",
+		"departments": []map[string]any{
+			{"name": "Editorial", "positions": []map[string]any{{"title": "Editor", "description": "D", "requirements": "R", "quota": 2}}},
+		},
+	})
+	require.Equal(t, http.StatusCreated, resp.StatusCode, string(raw))
+	var created struct {
+		Campaign domain.ExecutiveCampaignDTO `json:"campaign"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &created))
+	campID := created.Campaign.ID
+	posID := created.Campaign.Departments[0].Positions[0].ID
+
+	resp, raw = env.doJSON(http.MethodPut, "/api/campaigns/"+campID, execTok, map[string]any{
+		"name":         "Draft Guard",
+		"club":         "ClubFlow",
+		"description":  "Desc",
+		"opensAt":      "2026-11-08",
+		"closesAt":     "2026-11-12",
+		"instructions": "Instructions",
+		"departments": []map[string]any{
+			{"name": "NewDeptStealingPos", "positions": []map[string]any{{"id": posID, "title": "Editor", "description": "D", "requirements": "R", "quota": 2}}},
+		},
+	})
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode, string(raw))
+	require.Contains(t, string(raw), `"departments[0].positions[0].id"`)
+
+	// Original position MUST still exist
+	resp, raw = env.doJSON(http.MethodGet, "/api/campaigns/"+campID, execTok, nil)
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+	require.Contains(t, string(raw), posID)
+
+	// Round 2 F5: literal % and _ in search q do not match all applications
+	resp, raw = env.doJSON(http.MethodGet, "/api/campaigns/recruitment-2026/applications?q=%25", execTok, nil)
+	require.Equal(t, http.StatusOK, resp.StatusCode, string(raw))
+	var listResp struct {
+		Applications []domain.ReviewRowDTO `json:"applications"`
+	}
+	require.NoError(t, json.Unmarshal(raw, &listResp))
+	require.Empty(t, listResp.Applications)
 }

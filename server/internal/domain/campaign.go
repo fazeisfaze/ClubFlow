@@ -117,7 +117,7 @@ func ValidateCampaignDraft(in CampaignWriteInput, existingDeptIDs map[string]boo
 				seenPositions[pos.ID] = true
 				if existingPosToDept != nil {
 					ownerDept, ok := existingPosToDept[pos.ID]
-					if !ok || (dept.ID != "" && ownerDept != dept.ID) {
+					if !ok || ownerDept != dept.ID {
 						fields[prefix+".id"] = "Unknown or mismatched position ID."
 					}
 				}

@@ -321,9 +321,10 @@ func buildReviewFilter(campaignID string, q ReviewListQuery) (string, []any) {
 		conds = append(conds, fmt.Sprintf("a.position_id = $%d", len(args)))
 	}
 	if q.Q != "" {
-		args = append(args, "%"+q.Q+"%")
+		escaped := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(q.Q)
+		args = append(args, "%"+escaped+"%")
 		idx := len(args)
-		conds = append(conds, fmt.Sprintf("(a.student_name ILIKE $%d OR a.student_id ILIKE $%d OR a.id ILIKE $%d OR p.title ILIKE $%d)", idx, idx, idx, idx))
+		conds = append(conds, fmt.Sprintf(`(a.student_name ILIKE $%d ESCAPE '\' OR a.student_id ILIKE $%d ESCAPE '\' OR a.id ILIKE $%d ESCAPE '\' OR p.title ILIKE $%d ESCAPE '\')`, idx, idx, idx, idx))
 	}
 	return "WHERE " + strings.Join(conds, " AND "), args
 }

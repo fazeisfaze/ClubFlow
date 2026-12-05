@@ -304,3 +304,7 @@ ts	id	event	commit	hash	note	result
 2026-12-05T07:34:42Z	pa4-invariant	sync	1a1fa2d	cf8cef8c416a1823	Re-verified after Round 1 grind fixes	holds
 2026-12-05T07:34:42Z	pa4-liveness	run	1a1fa2d	9aba45d4114d30ff	exit 0, 1.5 s	holds
 2026-12-05T07:34:44Z	pa4-liveness	sync	1a1fa2d	9aba45d4114d30ff	Re-verified after Round 1 grind fixes	holds
+2026-12-05T07:44:14Z	pa4-state	run	29e62ee	41d6f9210b338f2a	exit 0, 1.5 s	holds
+2026-12-05T07:44:16Z	pa4-state	sync	29e62ee	41d6f9210b338f2a	Re-verified after Round 2 grind fixes (ValidateCampaignDraft ownerDept guard + ILIKE escaping)	holds
+2026-12-05T07:44:16Z	pa4-transition	run	29e62ee	4ec5557d1a6da53b	exit 0, 2 s	holds
+2026-12-05T07:44:18Z	pa4-transition	sync	29e62ee	4ec5557d1a6da53b	Re-verified after Round 2 grind fixes (ValidateCampaignDraft ownerDept guard + ILIKE escaping)	holds

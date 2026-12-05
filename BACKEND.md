@@ -30,7 +30,7 @@ cp .env.example .env
 export DATABASE_URL='postgres://clubflow:clubflow@127.0.0.1:55432/clubflow_dev?sslmode=disable'
 export TEST_DATABASE_URL="$DATABASE_URL"
 export JWT_SECRET='replace-with-random-secret-at-least-32-chars'
-export UPLOAD_DIR='./uploads'
+export UPLOAD_DIR='/tmp/clubflow-uploads'
 export APP_TODAY='2026-11-08'
 export PORT=3001
 
