@@ -1,33 +1,106 @@
-# Go backend test foundation
+# ClubFlow PA4 Go Backend
 
-Go 1.26 runs the Chi v5 router. pgx/v5 provides a PostgreSQL connection pool and Testify supplies
-assertions. The only API in this foundation is `GET /api/ready`. It returns HTTP 200 with
-`{"status":"ready"}` when PostgreSQL responds and HTTP 503 with `{"status":"unavailable"}`
-otherwise. The React prototype continues to use its existing fixtures. There are no recruitment
-tables or production persistence features in this foundation.
+## 1. Team
 
-Run with a disposable PostgreSQL 17 database. These commands use Bash syntax and test-only
-credentials:
+- Huynh Thanh Phuc — 24121705
+- Nguyen Diep Than — 24127120
+
+## 2. How to run it
+
+- **Stack:** Go 1.26 (`github.com/go-chi/chi/v5`, `github.com/jackc/pgx/v5/pgxpool`, `golang.org/x/crypto/bcrypt`, `github.com/stretchr/testify`) and **PostgreSQL 17** (lecturer-approved Go backend exception recorded in `.specify/memory/constitution.md`).
+- **Environment variables (`server/.env.example`):**
+  - `PORT`: HTTP listen port (default `3001`, binds `0.0.0.0:$PORT`).
+  - `DATABASE_URL`: PostgreSQL 17 connection string (required).
+  - `TEST_DATABASE_URL`: Disposable empty PostgreSQL 17 connection string for integration tests.
+  - `JWT_SECRET`: Required HS256 signing secret — **no fallback secret**; missing value exits nonzero at startup.
+  - `UPLOAD_DIR`: Local directory outside source tree where uploaded PDFs are stored under random server-generated keys (default `./uploads`).
+  - `APP_TODAY`: Optional `YYYY-MM-DD` deterministic grading clock in `Asia/Ho_Chi_Minh` (default `2026-11-08`).
+  - `CORS_ORIGIN`: Optional explicit allowed origin; when unset, no `Access-Control-Allow-Origin` header is emitted.
+
+### Local run (PostgreSQL 17 via Docker)
 
 ```sh
-docker run -d --rm --name clubflow-ci-postgres \
+docker run -d --rm --name clubflow-postgres \
   -e POSTGRES_USER=clubflow -e POSTGRES_PASSWORD=clubflow \
-  -e POSTGRES_DB=clubflow_test -p 127.0.0.1:55432:5432 postgres:17
-docker exec clubflow-ci-postgres pg_isready -U clubflow -d clubflow_test
+  -e POSTGRES_DB=clubflow_dev -p 127.0.0.1:55432:5432 postgres:17
 
 cd server
-export TEST_DATABASE_URL='postgres://clubflow:clubflow@127.0.0.1:55432/clubflow_test?sslmode=disable'
-test -z "$(gofmt -l .)"
-go vet -tags integration ./...
-go test -race -count=1 -timeout 4m ./...
-go test -race -tags integration -p 1 -count=1 -timeout 4m ./...
-go build ./...
+cp .env.example .env
+# Set DATABASE_URL, TEST_DATABASE_URL, and a random JWT_SECRET in .env
+export DATABASE_URL='postgres://clubflow:clubflow@127.0.0.1:55432/clubflow_dev?sslmode=disable'
+export TEST_DATABASE_URL="$DATABASE_URL"
+export JWT_SECRET='replace-with-random-secret-at-least-32-chars'
+export UPLOAD_DIR='./uploads'
+export APP_TODAY='2026-11-08'
+export PORT=3001
 
-DATABASE_URL="$TEST_DATABASE_URL" PORT=3001 go run ./cmd/api
-# In a second terminal: curl -i http://localhost:3001/api/ready
-# After stopping the API: docker stop clubflow-ci-postgres
+# TEST (empty PostgreSQL 17 database)
+go test -p 1 -count=1 -timeout 4m ./...
+# SEED (idempotent deterministic grading data)
+go run ./cmd/seed
+# START (bind 0.0.0.0:$PORT)
+go run ./cmd/api
 ```
 
-On Windows, use a compatible C compiler for Go's race detector. The tagged suite requires
-`TEST_DATABASE_URL` and fails if it cannot connect to PostgreSQL 17. It starts a real HTTP
-test server and checks both readiness responses. The untagged unit test runs without a database.
+### Offline Docker grading image (`server/Dockerfile`)
+
+```sh
+# Build image once with network access
+docker build -t clubflow-server ./server
+
+# Inside the prepared grading image (/app), offline (GOPROXY=off, GOSUMDB=off, GOTOOLCHAIN=local):
+# TEST (empty PostgreSQL 17 database)
+go test -p 1 -count=1 -timeout 4m ./...
+# SEED (deterministic grading data; repeatable)
+/usr/local/bin/clubflow-seed
+# START (bind 0.0.0.0:$PORT)
+/usr/local/bin/clubflow-api
+```
+
+## 3. Demo accounts
+
+| Name in examples | Role | Email | Password |
+|---|---|---|---|
+| `exec` | Executive | `exec@clubflow.test` | `exec-demo` |
+| `studentA` | Applicant (owns A01 Content, A02 Communications) | `studenta@clubflow.test` | `studenta-demo` |
+| `studentB` | Applicant (owns A03 Content) | `studentb@clubflow.test` | `studentb-demo` |
+| `int-content` | Interviewer (Content Creator) | `int-content@clubflow.test` | `int-content-demo` |
+| `int-comms` | Interviewer (Communications) | `int-comms@clubflow.test` | `int-comms-demo` |
+| `int-flex` | Interviewer (Content Creator & Communications) | `int-flex@clubflow.test` | `int-flex-demo` |
+
+**Seeded internal screening note on A01 (Executive-only, never leaked to Applicant or Interviewer):**
+```text
+INTERNAL_NOTE_A01: Strong portfolio and consistent club editorial experience; verify availability for both roles.
+```
+
+## 4. Data model
+
+PostgreSQL 17 schema defined in `server/migrations/001_init.sql`:
+
+- `app_meta(key, value)` — stores deterministic grading clock (`today`).
+- `users(id, handle, email, password_hash, name, role, resource_id)` — bcrypt-hashed accounts and server-trusted roles.
+- `campaigns(id, name, club, description, opens_at, closes_at, instructions, state, is_discoverable)` — linked 1:N to `departments(id, campaign_id, name, sort_order)` and `positions(id, department_id, campaign_id, title, description, requirements, quota, sort_order)`.
+- `rooms(id, name)` and `room_availability(room_id, avail_date, start_time, end_time)`.
+- `interview_setups(campaign_id, interview_date, duration_minutes)` linked to `club_slots(campaign_id, id, start_time, end_time)`, `setup_rooms`, `setup_interviewers`, `setup_interviewer_positions`, and `setup_interviewer_slots`.
+- `applications(id, campaign_id, position_id, applicant_user_id, applicant_id, student_name, student_id, student_email, statement, screening_status, submitted_at)` with `UNIQUE(campaign_id, position_id, applicant_user_id)`, linked to `application_slots`, `cv_files(application_id, storage_key, original_name, mime_type, size_bytes)`, and `screening_notes(application_id, note)`.
+- `schedules(id, campaign_id, status, revision, stale, schedule_date, window_start, window_end, duration_minutes)` linked 1:N to `schedule_assignments(id, schedule_id, application_id, interviewer_id, room_id, assign_date, start_time, end_time, status, reason)`.
+- `assessments(id, assignment_id, application_id, interviewer_id, feedback, submitted_at)` with `UNIQUE(assignment_id)`.
+- `results(application_id, decision, published_at)` and `notifications(id, applicant_user_id, application_id, position_id, decision, published_at)`.
+
+## 5. Rules and security checks
+
+| ID | Server enforcement | Proving test (`server/internal/app/pa4_integration_test.go`) |
+|---|---|---|
+| **R1** | `server/internal/domain/campaign.go` (`ValidateCampaignPublish`), `server/internal/service/campaign_service.go` (`PublishCampaign`) | `TestR1_CampaignPublishValidation` |
+| **R2** | `server/internal/domain/application.go` (`ValidateApplicationInput`), `server/internal/service/application_service.go` (`SubmitApplication`) | `TestR2_ApplicationValidationBeforeStore` |
+| **R3** | `server/migrations/001_init.sql` (`UNIQUE(campaign_id,position_id,applicant_user_id)`), `server/internal/service/application_service.go` | `TestR3_OneApplicationPerPosition` |
+| **R4** | `server/internal/service/application_service.go` (`UpdateScreeningDecision`, `UpdateScreeningNote`) | `TestR4_DecisionChangesOneApplication` |
+| **R5** | `server/internal/domain/schedule.go` (`GenerateSchedule`), `server/internal/service/schedule_service.go` | `TestR5_ScheduleGenerationRules` |
+| **R6** | `server/internal/domain/schedule.go` (`ReviewSchedule`, `Overlaps`), `server/internal/service/schedule_service.go` (`EditAssignment`) | `TestR6_EditRevalidationConflicts` |
+| **R7** | `server/internal/domain/schedule.go` (`ReviewSchedule`), `server/internal/service/schedule_service.go` (`ConfirmSchedule`) | `TestR7_ConfirmConditionsAndFreeze` |
+| **R8** | `server/internal/service/interview_result_service.go` (`SubmitAssessment`, `RecordResult`, `PublishResult`, `ListNotifications`) | `TestR8_AssessmentsResultsAndNotifications` |
+| **S1** | `server/internal/repo/postgres/store.go` (`ReviewSortClause` allowlist + `$1..$n` pgx placeholders everywhere) | `TestS1_SQLInjectionDefenses` |
+| **S2** | `server/internal/config/config.go` (`Load` requires non-empty `JWT_SECRET`, no fallback) | `TestS2_MissingJWTSecretFailsStartup` |
+| **S3** | `server/internal/httpapi/response.go` (`CORSMiddleware` emits no `*` and no echo of unknown `Origin`) | `TestS3_CORSRefusesHostileOrigin` |
+| **S4** | `server/internal/httpapi/response.go` (`RequireAuth`), `server/internal/service/application_service.go` (`ReadCV`, `ListMyApplications`), `interview_result_service.go` | `TestS4_OwnershipAndNoPrivateNoteLeak` |
+| **S5** | `server/internal/domain/application.go` (`HasPDFMagic`, `MaxCVBytes`), `server/internal/storage/local_fs.go` (`SavePDF`) | `TestS5_UploadLimitsMagicAndSafeStorage` |

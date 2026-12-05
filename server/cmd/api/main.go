@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"clubflow/server/internal/app"
+	"clubflow/server/internal/config"
+	"clubflow/server/internal/repo/postgres"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -21,36 +23,47 @@ func main() {
 }
 
 func run() error {
-	databaseURL := os.Getenv("DATABASE_URL")
-	if databaseURL == "" {
-		return errors.New("DATABASE_URL is required")
+	cfg, err := config.Load()
+	if err != nil {
+		return err
 	}
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "3001"
-	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	db, err := pgxpool.New(ctx, databaseURL)
+
+	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
 	if err != nil {
 		return errors.New("invalid DATABASE_URL")
 	}
-	defer db.Close()
+	defer pool.Close()
 
-	server := &http.Server{
-		Addr:              ":" + port,
-		Handler:           app.NewRouter(db),
+	if err := postgres.Migrate(ctx, pool); err != nil {
+		return err
+	}
+
+	router, _, _, err := app.NewFullRouter(pool, cfg)
+	if err != nil {
+		return err
+	}
+
+	srv := &http.Server{
+		Addr:              ":" + cfg.Port,
+		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	done := make(chan error, 1)
-	go func() { done <- server.ListenAndServe() }()
+	go func() { done <- srv.ListenAndServe() }()
+	log.Printf("clubflow-api listening on :%s", cfg.Port)
 
 	select {
 	case err := <-done:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
 		return err
 	case <-ctx.Done():
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		return server.Shutdown(shutdown)
+		return srv.Shutdown(shutdown)
 	}
 }
