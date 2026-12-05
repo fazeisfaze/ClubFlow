@@ -39,24 +39,23 @@ func (s *Service) newID(prefix string) string {
 }
 
 func (s *Service) nextSeqID(ctx context.Context, table, prefix string, zeroPad int) string {
-	var count int
+	var next int
 	query := ""
 	switch table {
 	case "campaigns":
-		query = `SELECT COUNT(*) FROM campaigns`
+		query = `SELECT nextval('seq_campaigns')`
 	case "departments":
-		query = `SELECT COUNT(*) FROM departments`
+		query = `SELECT nextval('seq_departments')`
 	case "positions":
-		query = `SELECT COUNT(*) FROM positions`
+		query = `SELECT nextval('seq_positions')`
 	case "applications":
-		query = `SELECT COUNT(*) FROM applications`
+		query = `SELECT nextval('seq_applications')`
 	default:
 		return s.newID(prefix)
 	}
-	if err := s.Store.Pool.QueryRow(ctx, query).Scan(&count); err != nil {
+	if err := s.Store.Pool.QueryRow(ctx, query).Scan(&next); err != nil {
 		return s.newID(prefix)
 	}
-	next := count + 1
 	if zeroPad > 0 {
 		num := itoa(next)
 		for len(num) < zeroPad {

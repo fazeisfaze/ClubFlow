@@ -52,6 +52,16 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, files *storage.LocalStore, ap
 	if _, err := tx.Exec(ctx, `INSERT INTO app_meta (key, value) VALUES ('today', $1)`, appToday); err != nil {
 		return err
 	}
+	for _, seqSQL := range []string{
+		`SELECT setval('seq_campaigns', 2, false)`,
+		`SELECT setval('seq_departments', 3, false)`,
+		`SELECT setval('seq_positions', 3, false)`,
+		`SELECT setval('seq_applications', 7, false)`,
+	} {
+		if _, err := tx.Exec(ctx, seqSQL); err != nil {
+			return err
+		}
+	}
 
 	type seedUser struct {
 		id, handle, email, password, name, role, resourceID string

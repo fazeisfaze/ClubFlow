@@ -575,7 +575,9 @@ func (s *Service) EditAssignment(ctx context.Context, scheduleID, assignmentID s
 			v := r.Reason
 			reason = &v
 		}
-		_, _ = s.Store.Pool.Exec(ctx, `UPDATE schedule_assignments SET status = $2, reason = $3 WHERE id = $1`, r.ID, r.Status, reason)
+		if _, err := s.Store.Pool.Exec(ctx, `UPDATE schedule_assignments SET status = $2, reason = $3 WHERE id = $1`, r.ID, r.Status, reason); err != nil {
+			return domain.ScheduleDTO{}, err
+		}
 	}
 	return toScheduleDTO(rec, rev.Assignments), nil
 }

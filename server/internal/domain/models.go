@@ -1,8 +1,14 @@
 package domain
 
-import (
-	"fmt"
-	"net/http"
+import "fmt"
+
+const (
+	statusBadRequest      = 400
+	statusUnauthorized    = 401
+	statusForbidden       = 403
+	statusNotFound        = 404
+	statusConflict        = 409
+	statusPayloadTooLarge = 413
 )
 
 type AppError struct {
@@ -25,7 +31,7 @@ func NewValidationError(message string, fields map[string]string) *AppError {
 		message = "Please correct the highlighted fields."
 	}
 	return &AppError{
-		Status:  http.StatusBadRequest,
+		Status:  statusBadRequest,
 		Code:    "VALIDATION_ERROR",
 		Message: message,
 		Fields:  fields,
@@ -38,7 +44,7 @@ func NewUnauthorized(message string) *AppError {
 		message = "Authentication required."
 	}
 	return &AppError{
-		Status:  http.StatusUnauthorized,
+		Status:  statusUnauthorized,
 		Code:    "UNAUTHENTICATED",
 		Message: message,
 		Fields:  map[string]string{},
@@ -51,7 +57,7 @@ func NewForbidden(message string) *AppError {
 		message = "You do not have permission to perform this action."
 	}
 	return &AppError{
-		Status:  http.StatusForbidden,
+		Status:  statusForbidden,
 		Code:    "FORBIDDEN",
 		Message: message,
 		Fields:  map[string]string{},
@@ -64,7 +70,7 @@ func NewNotFound(message string) *AppError {
 		message = "Resource not found."
 	}
 	return &AppError{
-		Status:  http.StatusNotFound,
+		Status:  statusNotFound,
 		Code:    "NOT_FOUND",
 		Message: message,
 		Fields:  map[string]string{},
@@ -80,7 +86,7 @@ func NewConflict(code, message string, details map[string]any) *AppError {
 		details = map[string]any{}
 	}
 	return &AppError{
-		Status:  http.StatusConflict,
+		Status:  statusConflict,
 		Code:    code,
 		Message: message,
 		Fields:  map[string]string{},
@@ -93,7 +99,7 @@ func NewPayloadTooLarge(message string) *AppError {
 		message = "Request payload exceeds the maximum allowed size."
 	}
 	return &AppError{
-		Status:  http.StatusRequestEntityTooLarge,
+		Status:  statusPayloadTooLarge,
 		Code:    "PAYLOAD_TOO_LARGE",
 		Message: message,
 		Fields:  map[string]string{},

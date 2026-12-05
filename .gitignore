@@ -16,3 +16,9 @@ Thumbs.db
 node_modules/
 .cache/
 coverage/
+
+# PA4 backend runtime secrets and uploads
+.env
+server/.env
+uploads/
+server/uploads/

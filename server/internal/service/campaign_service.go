@@ -80,21 +80,15 @@ func (s *Service) CreateCampaign(ctx context.Context, in domain.CampaignWriteInp
 		return domain.ExecutiveCampaignDTO{}, err
 	}
 
-	var deptBase, posBase int
-	_ = tx.QueryRow(ctx, `SELECT COUNT(*) FROM departments`).Scan(&deptBase)
-	_ = tx.QueryRow(ctx, `SELECT COUNT(*) FROM positions`).Scan(&posBase)
-	posOffset := 0
-
 	for di, d := range in.Departments {
-		deptID := "dept-" + itoa(deptBase+di+1)
+		deptID := s.nextSeqID(ctx, "departments", "dept", 0)
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO departments (id, campaign_id, name, sort_order) VALUES ($1,$2,$3,$4)
 		`, deptID, campaignID, d.Name, di); err != nil {
 			return domain.ExecutiveCampaignDTO{}, err
 		}
 		for pi, p := range d.Positions {
-			posOffset++
-			posID := "pos-" + itoa(posBase+posOffset)
+			posID := s.nextSeqID(ctx, "positions", "pos", 0)
 			if _, err := tx.Exec(ctx, `
 				INSERT INTO positions (id, department_id, campaign_id, title, description, requirements, quota, sort_order)
 				VALUES ($1,$2,$3,$4,$5,$6,$7,$8)

@@ -34,7 +34,7 @@ func Load() (Config, error) {
 	}
 	uploadDir := strings.TrimSpace(os.Getenv("UPLOAD_DIR"))
 	if uploadDir == "" {
-		uploadDir = filepath.Join(".", "uploads")
+		uploadDir = filepath.Join(os.TempDir(), "clubflow-uploads")
 	}
 	appToday := strings.TrimSpace(os.Getenv("APP_TODAY"))
 	if appToday == "" {

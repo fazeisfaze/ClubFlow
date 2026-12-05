@@ -282,3 +282,13 @@ ts	id	event	commit	hash	note	result
 2026-12-05T07:13:29Z	waived-server-internal-repo-postgres-migrate-go	waive	8e44b81		Single-statement embedded SQL migration runner exercised by every integration test.	waived
 2026-12-05T07:13:29Z	waived-server-internal-repo-postgres-seed-go	waive	8e44b81		Deterministic PA4 grading fixture loader exercised by every integration test and contract replay.	waived
 2026-12-05T07:13:29Z	waived-server-migrations-embed-go	waive	8e44b81		Go embed directive for 001_init.sql.	waived
+2026-12-05T07:17:38Z	pa4-state	run	b38668a	2870f5cd0d55ddb8	exit 0, 1.8 s	holds
+2026-12-05T07:17:40Z	pa4-transition	run	b38668a	93b5d4a4e5be4a21	exit 0, 2.6 s	holds
+2026-12-05T07:17:43Z	pa4-precondition	run	b38668a	d0005de65195ef02	exit 0, 3.7 s	holds
+2026-12-05T07:17:47Z	pa4-postcondition	run	b38668a	0284bc9176381a91	exit 0, 2.4 s	holds
+2026-12-05T07:17:49Z	pa4-invariant	run	b38668a	0eefe8ded3c85564	exit 0, 3.2 s	holds
+2026-12-05T07:17:53Z	pa4-liveness	run	b38668a	9aba45d4114d30ff	exit 0, 1.7 s	holds
+2026-12-05T07:18:11Z	pa4-state	sync	b38668a	2870f5cd0d55ddb8	Re-verified after review fixes (PostgreSQL SEQUENCE IDs, UPLOAD_DIR outside repo, EditAssignment error check)	holds
+2026-12-05T07:18:11Z	pa4-transition	sync	b38668a	93b5d4a4e5be4a21	Re-verified after review fixes (PostgreSQL SEQUENCE IDs, UPLOAD_DIR outside repo, EditAssignment error check)	holds
+2026-12-05T07:18:11Z	pa4-invariant	sync	b38668a	0eefe8ded3c85564	Re-verified after review fixes (PostgreSQL SEQUENCE IDs, UPLOAD_DIR outside repo, EditAssignment error check)	holds
+2026-12-05T07:18:12Z	pa4-liveness	sync	b38668a	9aba45d4114d30ff	Re-verified after review fixes (PostgreSQL SEQUENCE IDs, UPLOAD_DIR outside repo, EditAssignment error check)	holds
