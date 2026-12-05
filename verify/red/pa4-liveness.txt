@@ -1,0 +1,4 @@
+# clubflow/server/internal/service
+internal/service/interview_result_service.go:103:2: declared and not used: today
+FAIL	clubflow/server/internal/app [build failed]
+FAIL

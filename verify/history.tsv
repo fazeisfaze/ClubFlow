@@ -254,3 +254,31 @@ ts	id	event	commit	hash	note	result
 2026-11-29T16:02:41Z	pa3-ui-transition	sync	d91d9e0	98721548cb3c3ec5	Reviewed revision and decision checks prevent stale writes; original contract, role and browser properties still pass.	holds
 2026-11-29T16:02:41Z	pa3-ui-postcondition	sync	d91d9e0	3226421c57291972	Reviewed revision and decision checks prevent stale writes; original contract, role and browser properties still pass.	holds
 2026-11-29T16:02:41Z	pa3-ui-system	sync	d91d9e0	ce4ff0d80a4f54ee	Reviewed revision and decision checks prevent stale writes; original contract, role and browser properties still pass.	holds
+2026-12-05T07:11:23Z	pa4-state	add	8e44b81	8866700a3e73ef9c	Campaign, screening, schedule, assignment, and result states stay within contract-defined enums and R1 rejects incomplete publish.	unchecked
+2026-12-05T07:11:23Z	pa4-transition	add	8e44b81	ff4571c0a95d5a4c	Screening decisions mutate only the target applicationId (R4) and schedule confirmation freezes campaign, screening, and schedule writes with 409 (R7).	unchecked
+2026-12-05T07:11:23Z	pa4-precondition	add	8e44b81	d0005de65195ef02	Application submission rejects invalid statement, slots, closed window, duplicates, oversized or HTML-spoofed CVs with zero DB or disk persistence (R2, R3, S5).	unchecked
+2026-12-05T07:11:23Z	pa4-postcondition	add	8e44b81	0284bc9176381a91	Manual schedule edits revalidate all rows and mark both sides of any applicant, interviewer, or room overlap as CONFLICT naming each other (R5, R6).	unchecked
+2026-12-05T07:11:23Z	pa4-invariant	add	8e44b81	9bd72d12a1d732e1	SQLi payloads fail safely (S1), missing JWT_SECRET blocks startup (S2), hostile Origin gets no CORS echo (S3), and private screening notes never leak to Applicant or Interviewer (S4).	unchecked
+2026-12-05T07:11:24Z	pa4-liveness	add	8e44b81	0832089fedd16c20	From confirmed completed interviews, assigned interviewer assessment and Executive publication reach applicant result and in-app notification (R8).	unchecked
+2026-12-05T07:11:36Z	pa4-state	run	8e44b81	8866700a3e73ef9c	exit 1, 1.4 s	broken
+2026-12-05T07:11:37Z	pa4-transition	run	8e44b81	ff4571c0a95d5a4c	exit 1, 2.7 s	broken
+2026-12-05T07:11:40Z	pa4-precondition	run	8e44b81	d0005de65195ef02	exit 0, 4.5 s	holds
+2026-12-05T07:11:45Z	pa4-postcondition	run	8e44b81	0284bc9176381a91	exit 0, 2.7 s	holds
+2026-12-05T07:11:48Z	pa4-invariant	run	8e44b81	9bd72d12a1d732e1	exit 0, 2.9 s	holds
+2026-12-05T07:11:51Z	pa4-liveness	run	8e44b81	0832089fedd16c20	exit 0, 1.1 s	holds
+2026-12-05T07:12:45Z	pa4-state	run	8e44b81	8866700a3e73ef9c	exit 0, 0.9 s	holds
+2026-12-05T07:12:46Z	pa4-transition	run	8e44b81	ff4571c0a95d5a4c	exit 0, 1.6 s	holds
+2026-12-05T07:12:48Z	pa4-precondition	run	8e44b81	d0005de65195ef02	exit 0, 2.4 s	holds
+2026-12-05T07:12:51Z	pa4-postcondition	run	8e44b81	0284bc9176381a91	exit 0, 1.8 s	holds
+2026-12-05T07:12:53Z	pa4-invariant	run	8e44b81	9bd72d12a1d732e1	exit 0, 2.3 s	holds
+2026-12-05T07:12:55Z	pa4-liveness	run	8e44b81	0832089fedd16c20	exit 0, 1.1 s	holds
+2026-12-05T07:13:28Z	waived-server-cmd-api-main-go	waive	8e44b81		Thin CLI entrypoint wiring config, migrations, and Chi router; tested via TestS2 and integration suite.	waived
+2026-12-05T07:13:28Z	waived-server-cmd-seed-main-go	waive	8e44b81		Thin CLI entrypoint invoking idempotent postgres.Seed; verified by Docker and contract-check runs.	waived
+2026-12-05T07:13:28Z	waived-server-internal-app-router-go	waive	8e44b81		Pure dependency composition wiring Chi routes and services; exercised by all R1-R8/S1-S5 tests.	waived
+2026-12-05T07:13:28Z	waived-server-internal-app-pa4-integration-test-go	waive	8e44b81		HTTP + PostgreSQL 17 test suite itself, not shipped runtime code.	waived
+2026-12-05T07:13:28Z	waived-server-internal-auth-jwt-test-go	waive	8e44b81		Unit test file, not shipped runtime code.	waived
+2026-12-05T07:13:29Z	waived-server-internal-domain-models-go	waive	8e44b81		Pure DTO and error struct definitions with no business branching.	waived
+2026-12-05T07:13:29Z	waived-server-internal-domain-schedule-test-go	waive	8e44b81		Unit test file, not shipped runtime code.	waived
+2026-12-05T07:13:29Z	waived-server-internal-repo-postgres-migrate-go	waive	8e44b81		Single-statement embedded SQL migration runner exercised by every integration test.	waived
+2026-12-05T07:13:29Z	waived-server-internal-repo-postgres-seed-go	waive	8e44b81		Deterministic PA4 grading fixture loader exercised by every integration test and contract replay.	waived
+2026-12-05T07:13:29Z	waived-server-migrations-embed-go	waive	8e44b81		Go embed directive for 001_init.sql.	waived

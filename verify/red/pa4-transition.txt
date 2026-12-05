@@ -1,0 +1,10 @@
+--- FAIL: TestR7_ConfirmConditionsAndFreeze (0.66s)
+    pa4_integration_test.go:430: 
+        	Error Trace:	/tmp/red-pa4/server/internal/app/pa4_integration_test.go:430
+        	Error:      	Not equal: 
+        	            	expected: 409
+        	            	actual  : 200
+        	Test:       	TestR7_ConfirmConditionsAndFreeze
+FAIL
+FAIL	clubflow/server/internal/app	1.230s
+FAIL

@@ -1,0 +1,4 @@
+# clubflow/server/internal/domain
+internal/domain/application.go:4:2: "bytes" imported and not used
+FAIL	clubflow/server/internal/app [build failed]
+FAIL
