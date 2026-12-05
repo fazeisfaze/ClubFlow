@@ -34,11 +34,11 @@ type testEnv struct {
 
 func setupPA4Env(t *testing.T) *testEnv {
 	t.Helper()
-	dbURL := os.Getenv("DATABASE_URL")
+	dbURL := os.Getenv("TEST_DATABASE_URL")
 	if dbURL == "" {
-		dbURL = os.Getenv("TEST_DATABASE_URL")
+		dbURL = os.Getenv("DATABASE_URL")
 	}
-	require.NotEmpty(t, dbURL, "DATABASE_URL or TEST_DATABASE_URL must be set for PA4 PostgreSQL 17 integration tests")
+	require.NotEmpty(t, dbURL, "TEST_DATABASE_URL or DATABASE_URL must be set for PA4 PostgreSQL 17 integration tests")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	t.Cleanup(cancel)
@@ -728,4 +728,31 @@ func TestEnvelopeAndValidationEdgeCases(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(raw, &listResp))
 	require.Empty(t, listResp.Applications)
+
+	// Round 3 F2: missing cv still returns all text-field validation errors together
+	stuTok := env.login("studenta@clubflow.test", "studenta-demo")
+	resp, raw = env.doMultipart("/api/campaigns/recruitment-2026/applications", stuTok, map[string]string{
+		"positionId":   "content-creator",
+		"studentName":  "",
+		"studentId":    "",
+		"studentEmail": "not-an-email",
+		"statement":    "",
+		"slotIds":      "[]",
+	}, "", "", nil)
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode, string(raw))
+	require.Contains(t, string(raw), `"studentName"`)
+	require.Contains(t, string(raw), `"studentEmail"`)
+	require.Contains(t, string(raw), `"cv"`)
+
+	// Round 3 F3: DecodeStrictJSON names unknown fields
+	resp, raw = env.doJSON(http.MethodPost, "/api/auth/login", "", map[string]any{
+		"email": "exec@clubflow.test", "password": "exec-demo", "extra": 1,
+	})
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode, string(raw))
+	require.Contains(t, string(raw), `"extra"`)
+
+	// Round 3 F7: invalid sort lists valid options
+	resp, raw = env.doJSON(http.MethodGet, "/api/campaigns/recruitment-2026/applications?sort=bad", execTok, nil)
+	require.Equal(t, http.StatusBadRequest, resp.StatusCode, string(raw))
+	require.Contains(t, string(raw), "submittedDesc")
 }

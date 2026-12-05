@@ -249,7 +249,9 @@ func (h *Handler) handleSubmitApplication(w http.ResponseWriter, r *http.Request
 	if err := r.ParseMultipartForm(domain.MaxMultipartBody); err != nil {
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
-			WriteError(w, domain.NewPayloadTooLarge("Request exceeds the 6 MB multipart upload limit."))
+			errTooLarge := domain.NewPayloadTooLarge("CV must be at most 5 MB.")
+			errTooLarge.Fields["cv"] = "CV must be at most 5 MB."
+			WriteError(w, errTooLarge)
 			return
 		}
 		WriteError(w, domain.NewValidationError("Invalid multipart form upload.", map[string]string{"cv": "Malformed multipart upload."}))
@@ -286,18 +288,19 @@ func (h *Handler) handleSubmitApplication(w http.ResponseWriter, r *http.Request
 	}
 
 	var slotIDs []string
+	preFields := map[string]string{}
 	rawSlots := strings.TrimSpace(r.FormValue("slotIds"))
 	if rawSlots == "" {
-		fields["slotIds"] = "Select at least one available interview slot."
+		preFields["slotIds"] = "Select at least one available interview slot."
 	} else if err := json.Unmarshal([]byte(rawSlots), &slotIDs); err != nil {
-		fields["slotIds"] = "slotIds must be a JSON array of slot IDs."
+		preFields["slotIds"] = "slotIds must be a JSON array of slot IDs."
 	}
 
 	var cvBytes []byte
 	var cvFilename, cvCT string
 	file, fh, err := r.FormFile("cv")
 	if err != nil {
-		fields["cv"] = "Upload a PDF CV."
+		preFields["cv"] = "Upload a PDF CV."
 	} else {
 		defer file.Close()
 		cvFilename = fh.Filename
@@ -305,12 +308,8 @@ func (h *Handler) handleSubmitApplication(w http.ResponseWriter, r *http.Request
 		// Read up to MaxCVBytes+1 to detect oversized files cleanly
 		cvBytes, err = io.ReadAll(io.LimitReader(file, domain.MaxCVBytes+1))
 		if err != nil {
-			fields["cv"] = "Could not read CV upload."
+			preFields["cv"] = "Could not read CV upload."
 		}
-	}
-	if len(fields) > 0 {
-		WriteError(w, domain.NewValidationError("Please correct the highlighted fields.", fields))
-		return
 	}
 
 	app, err := h.Svc.SubmitApplication(r.Context(), chi.URLParam(r, "id"), u.ID, u.ResourceID, domain.ApplicationInput{
@@ -325,7 +324,19 @@ func (h *Handler) handleSubmitApplication(w http.ResponseWriter, r *http.Request
 		CVBytes:      cvBytes,
 	})
 	if err != nil {
+		var appErr *domain.AppError
+		if errors.As(err, &appErr) && appErr.Code == "VALIDATION_ERROR" {
+			for k, v := range preFields {
+				if _, exists := appErr.Fields[k]; !exists {
+					appErr.Fields[k] = v
+				}
+			}
+		}
 		WriteError(w, err)
+		return
+	}
+	if len(preFields) > 0 {
+		WriteError(w, domain.NewValidationError("Please correct the highlighted fields.", preFields))
 		return
 	}
 	WriteJSON(w, http.StatusCreated, map[string]any{"application": app})
@@ -374,7 +385,7 @@ func parseReviewQuery(r *http.Request, allowPaging bool) (service.ReviewListQuer
 			q.PositionID = val
 		case "sort":
 			if val != "" && val != "submittedDesc" && val != "submittedAsc" && val != "applicantAsc" && val != "applicantDesc" {
-				fields["sort"] = "Invalid sort option."
+				fields["sort"] = "Choose submittedDesc, submittedAsc, applicantAsc, or applicantDesc."
 			} else if val != "" {
 				q.Sort = val
 			}

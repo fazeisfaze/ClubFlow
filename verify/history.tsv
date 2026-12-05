@@ -308,3 +308,5 @@ ts	id	event	commit	hash	note	result
 2026-12-05T07:44:16Z	pa4-state	sync	29e62ee	41d6f9210b338f2a	Re-verified after Round 2 grind fixes (ValidateCampaignDraft ownerDept guard + ILIKE escaping)	holds
 2026-12-05T07:44:16Z	pa4-transition	run	29e62ee	4ec5557d1a6da53b	exit 0, 2 s	holds
 2026-12-05T07:44:18Z	pa4-transition	sync	29e62ee	4ec5557d1a6da53b	Re-verified after Round 2 grind fixes (ValidateCampaignDraft ownerDept guard + ILIKE escaping)	holds
+2026-12-05T07:52:31Z	pa4-invariant	run	fbd368b	ae9351cb7bdb5eb3	exit 0, 4 s	holds
+2026-12-05T07:52:36Z	pa4-invariant	sync	fbd368b	ae9351cb7bdb5eb3	Re-verified after Round 3 UX/validation fixes	holds

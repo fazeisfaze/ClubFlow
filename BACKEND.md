@@ -26,20 +26,28 @@ docker run -d --rm --name clubflow-postgres \
 
 cd server
 cp .env.example .env
-# Set DATABASE_URL, TEST_DATABASE_URL, and a random JWT_SECRET in .env
-export DATABASE_URL='postgres://clubflow:clubflow@127.0.0.1:55432/clubflow_dev?sslmode=disable'
-export TEST_DATABASE_URL="$DATABASE_URL"
-export JWT_SECRET='replace-with-random-secret-at-least-32-chars'
-export UPLOAD_DIR='/tmp/clubflow-uploads'
-export APP_TODAY='2026-11-08'
-export PORT=3001
+# Edit .env with real local DATABASE_URL, TEST_DATABASE_URL (disposable DB; go test resets it), and a random JWT_SECRET
+set -a; . ./.env; set +a
 
-# TEST (empty PostgreSQL 17 database)
+# TEST (runs against TEST_DATABASE_URL first, falling back to DATABASE_URL; resets target DB)
 go test -p 1 -count=1 -timeout 4m ./...
 # SEED (idempotent deterministic grading data)
 go run ./cmd/seed
 # START (bind 0.0.0.0:$PORT)
 go run ./cmd/api
+```
+
+### Verify & connect frontend
+
+```sh
+# Health / readiness check
+curl -i http://127.0.0.1:3001/api/ready
+
+# Contract replay against freshly seeded Go API (from repository root)
+node tools/contract-check.mjs --base http://127.0.0.1:3001
+
+# Run PA3 React client against the Go API (Vite proxies /api -> http://localhost:3001)
+cd client && npm run preview
 ```
 
 ### Offline Docker grading image (`server/Dockerfile`)

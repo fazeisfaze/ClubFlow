@@ -70,6 +70,20 @@ func DecodeStrictJSON(r *http.Request, dst any) error {
 	dec := json.NewDecoder(io.LimitReader(r.Body, 2<<20))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(dst); err != nil {
+		var typeErr *json.UnmarshalTypeError
+		if errors.As(err, &typeErr) && typeErr.Field != "" {
+			return domain.NewValidationError("Please correct the highlighted fields.", map[string]string{
+				typeErr.Field: "Invalid value type.",
+			})
+		}
+		if msg := err.Error(); strings.HasPrefix(msg, "json: unknown field ") {
+			field := strings.Trim(strings.TrimPrefix(msg, "json: unknown field "), `"`)
+			if field != "" {
+				return domain.NewValidationError("Please correct the highlighted fields.", map[string]string{
+					field: "Unknown field.",
+				})
+			}
+		}
 		return domain.NewValidationError("Malformed or invalid JSON body.", map[string]string{})
 	}
 	var extra any
