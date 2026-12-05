@@ -48,7 +48,7 @@ Content-Type: application/json
 HTTP/1.1 201 Created
 Content-Type: application/json
 
-{"campaign":{"id":"camp-2","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"dept-3","name":"Editorial","positions":[{"id":"pos-3","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Draft","locked":false}}
+{"campaign":{"id":"{{campaignId}}","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"{{departmentId}}","name":"Editorial","positions":[{"id":"{{positionId}}","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Draft","locked":false}}
 ```
 
 ## `GET /api/campaigns/:id`
@@ -56,7 +56,7 @@ Content-Type: application/json
 No body. `200 {campaign:ExecutiveCampaign}` for the editor or its Executive preview, including drafts.
 
 ```http
-GET /api/campaigns/camp-2
+GET /api/campaigns/{{campaignId}}
 Authorization: Bearer {{token:exec}}
 ```
 
@@ -64,7 +64,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign":{"id":"camp-2","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"dept-3","name":"Editorial","positions":[{"id":"pos-3","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Draft","locked":false}}
+{"campaign":{"id":"{{campaignId}}","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"{{departmentId}}","name":"Editorial","positions":[{"id":"{{positionId}}","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Draft","locked":false}}
 ```
 
 ## `PUT /api/campaigns/:id`
@@ -74,18 +74,18 @@ Replaces the editable fields of the selected Draft. Use the IDs returned by the 
 With a saved interview setup, `closesAt` is required and must precede the interview date. Updates and publication return 400 with a `closesAt` field error for an incompatible date.
 
 ```http
-PUT /api/campaigns/camp-2
+PUT /api/campaigns/{{campaignId}}
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"dept-3","name":"Editorial","positions":[{"id":"pos-3","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}]}
+{"name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"{{departmentId}}","name":"Editorial","positions":[{"id":"{{positionId}}","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}]}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign":{"id":"camp-2","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"dept-3","name":"Editorial","positions":[{"id":"pos-3","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Draft","locked":false}}
+{"campaign":{"id":"{{campaignId}}","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"{{departmentId}}","name":"Editorial","positions":[{"id":"{{positionId}}","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Draft","locked":false}}
 ```
 
 ## `POST /api/campaigns/:id/publish`
@@ -95,22 +95,22 @@ Uses the saved draft. No body. `200 {campaign:ExecutiveCampaign}`. 400 with inde
 Replay the following three steps on the newly created campaign in order. The first temporarily sets a draft quota to zero. The third repairs it before publication.
 
 ```http
-PUT /api/campaigns/camp-2
+PUT /api/campaigns/{{campaignId}}
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"dept-3","name":"Editorial","positions":[{"id":"pos-3","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":0}]}]}
+{"name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"{{departmentId}}","name":"Editorial","positions":[{"id":"{{positionId}}","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":0}]}]}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign":{"id":"camp-2","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"dept-3","name":"Editorial","positions":[{"id":"pos-3","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":0}]}],"state":"Draft","locked":false}}
+{"campaign":{"id":"{{campaignId}}","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"{{departmentId}}","name":"Editorial","positions":[{"id":"{{positionId}}","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":0}]}],"state":"Draft","locked":false}}
 ```
 
 ```http
-POST /api/campaigns/camp-2/publish
+POST /api/campaigns/{{campaignId}}/publish
 Authorization: Bearer {{token:exec}}
 ```
 
@@ -122,22 +122,22 @@ Content-Type: application/json
 ```
 
 ```http
-PUT /api/campaigns/camp-2
+PUT /api/campaigns/{{campaignId}}
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"dept-3","name":"Editorial","positions":[{"id":"pos-3","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}]}
+{"name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"{{departmentId}}","name":"Editorial","positions":[{"id":"{{positionId}}","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}]}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign":{"id":"camp-2","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"dept-3","name":"Editorial","positions":[{"id":"pos-3","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Draft","locked":false}}
+{"campaign":{"id":"{{campaignId}}","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"{{departmentId}}","name":"Editorial","positions":[{"id":"{{positionId}}","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Draft","locked":false}}
 ```
 
 ```http
-POST /api/campaigns/camp-2/publish
+POST /api/campaigns/{{campaignId}}/publish
 Authorization: Bearer {{token:exec}}
 ```
 
@@ -145,7 +145,7 @@ Authorization: Bearer {{token:exec}}
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"campaign":{"id":"camp-2","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"dept-3","name":"Editorial","positions":[{"id":"pos-3","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Published","locked":false}}
+{"campaign":{"id":"{{campaignId}}","name":"Winter recruitment","club":"ClubFlow Demo","description":"Recruit winter volunteers","opensAt":"2026-11-08","closesAt":"2026-11-09","instructions":"Choose a position and provide a sample PDF.","departments":[{"id":"{{departmentId}}","name":"Editorial","positions":[{"id":"{{positionId}}","title":"Editor","description":"Edit club stories.","requirements":"Work with a team.","quota":2}]}],"state":"Published","locked":false}}
 ```
 
 ## PA3 demo milestones
@@ -167,4 +167,3 @@ Requires a confirmed schedule for the campaign identified by `:id`, including a 
 
 P8 correction draft (2026-11-30): active-campaign/time guards and distinct-applicant semantics are specified before implementation. Named B review and staging checkpoint remain pending; original B example pairs are preserved.
 - 2026-11-30 — Draft updates and publication return 400 with a closesAt field error if the saved interview date is on or before the proposed closing date. A saved setup requires a closing date. Refused writes preserve both records.
-- 2026-12-05 — PA4 Go backend alignment: replaced template IDs with deterministic freshly-seeded IDs (`camp-2`, `dept-3`, `pos-3`) for `tools/contract-check.mjs`.

@@ -31,8 +31,8 @@ cp .env.example .env
 # Edit .env with real local DATABASE_URL, TEST_DATABASE_URL (disposable DB; go test resets it), and a random JWT_SECRET
 set -a; . ./.env; set +a
 
-# TEST (runs against TEST_DATABASE_URL first, falling back to DATABASE_URL; resets target DB)
-go test -p 1 -count=1 -timeout 4m ./...
+# TEST (unit tests without DB; add -tags integration for full R1-R8/S1-S5 PostgreSQL 17 suite)
+go test -race -tags integration -p 1 -count=1 -timeout 4m ./...
 # SEED (idempotent deterministic grading data)
 go run ./cmd/seed
 # START (bind 0.0.0.0:$PORT)
@@ -60,7 +60,7 @@ docker build -t clubflow-server ./server
 
 # Inside the prepared grading image (/app), offline (GOPROXY=off, GOSUMDB=off, GOTOOLCHAIN=local):
 # TEST (empty PostgreSQL 17 database)
-go test -p 1 -count=1 -timeout 4m ./...
+go test -tags integration -p 1 -count=1 -timeout 4m ./...
 # SEED (deterministic grading data; repeatable)
 /usr/local/bin/clubflow-seed
 # START (bind 0.0.0.0:$PORT)

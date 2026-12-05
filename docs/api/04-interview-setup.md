@@ -64,18 +64,18 @@ Content-Type: application/json
 After the seeded B examples on this page, configure the newly published campaign from the earlier campaign resource. The example uses one available slot for the new application. The old campaign's setup and revision stay intact.
 
 ```http
-PUT /api/campaigns/camp-2/interview-setup
+PUT /api/campaigns/{{campaignId}}/interview-setup
 Authorization: Bearer {{token:exec}}
 Content-Type: application/json
 
-{"date":"2026-11-10","durationMinutes":20,"slots":[{"id":"slot-0900","start":"09:00","end":"09:20"}],"selectedRoomIds":["room-c101"],"interviewers":[{"id":"interviewer-mai","positionIds":["pos-3"],"slotIds":["slot-0900"]}]}
+{"date":"2026-11-10","durationMinutes":20,"slots":[{"id":"slot-0900","start":"09:00","end":"09:20"}],"selectedRoomIds":["room-c101"],"interviewers":[{"id":"interviewer-mai","positionIds":["{{positionId}}"],"slotIds":["slot-0900"]}]}
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 
-{"setup":{"date":"2026-11-10","durationMinutes":20,"slots":[{"id":"slot-0900","start":"09:00","end":"09:20"}],"selectedRoomIds":["room-c101"],"interviewers":[{"id":"interviewer-mai","positionIds":["pos-3"],"slotIds":["slot-0900"]}]},"roomCatalogue":[…],"interviewerCatalogue":[…],"locked":false}
+{"setup":{"date":"2026-11-10","durationMinutes":20,"slots":[{"id":"slot-0900","start":"09:00","end":"09:20"}],"selectedRoomIds":["room-c101"],"interviewers":[{"id":"interviewer-mai","positionIds":["{{positionId}}"],"slotIds":["slot-0900"]}]},"roomCatalogue":[…],"interviewerCatalogue":[…],"locked":false}
 ```
 
 ## Changes
@@ -85,4 +85,3 @@ Content-Type: application/json
 
 - 2026-11-30 — Proposed deriving room availability from saved club slots for new campaigns, preserving the original seeded room windows. Pending named Member B review.
 - 2026-11-30 — Setup writes return 409 if they change the date or interval of a slot referenced by an application. This extends the existing deletion guard to same-ID edits. Refused writes preserve the setup and schedule revision.
-- 2026-12-05 — PA4 Go backend alignment: bound deterministic freshly-seeded IDs (`camp-2`, `pos-3`) for `tools/contract-check.mjs`.

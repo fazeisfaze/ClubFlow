@@ -81,6 +81,8 @@ Authorization: Bearer {{token:int-content}}
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/pdf
+
+…
 ```
 
 Student B cannot read the CV for Student A's A01.
@@ -120,4 +122,3 @@ Content-Type: application/json
 
 - 2026-11-29 — Proposed C10 and Member A's protected CV seam.
 - 2026-11-30 — Added ordered replay checks for demo completion, the confirmed screening lock and unrelated Applicant CV denial. Existing Interviewer and CV projections are unchanged.
-- 2026-12-05 — PA4 Go backend alignment: omitted non-JSON PDF body in answer block per `tools/contract-check-README.md`.
