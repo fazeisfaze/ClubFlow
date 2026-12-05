@@ -1,0 +1,8 @@
+--- FAIL: TestS2_MissingJWTSecretFailsStartup (0.42s)
+    pa4_integration_test.go:526: 
+        	Error Trace:	/tmp/red-pa4/server/internal/app/pa4_integration_test.go:526
+        	Error:      	"2026/12/05 14:12:44 JWT secret must not be empty\nexit status 1\n" does not contain "JWT_SECRET"
+        	Test:       	TestS2_MissingJWTSecretFailsStartup
+FAIL
+FAIL	clubflow/server/internal/app	2.487s
+FAIL

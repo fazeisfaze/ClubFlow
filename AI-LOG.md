@@ -275,3 +275,19 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
 - **Request** — Implement the three findings raised on PR #10. The review reproduced mutable referenced slots, double booking across campaigns and an invalid closing date surviving publication.
 - **Changed** — Committed the scheduling rules in the contract first, then added HTTP regressions and provider guards for all three cases.
 - **Checked** — The failing HTTP assertions observed 200 for each prohibited write before the respective fix. Root tests passed 43/43 with both replay lanes, five component tests passed, and lint, formatting, build and the integrated walkthrough passed.
+
+
+## PA#4
+
+### 2026-12-05 — PA4 Go Backend Specs, Implementation, Contract Replay, and Security Tests
+
+- **Tools** — Antigravity CLI (`/100x`), Go 1.26 (`go vet`, `go test`, `go build`), Docker (`postgres:17`, `golang:1.26-bookworm`), `tools/contract-check.mjs`, Git.
+- **Request** — Create modular PA4 Spec Kit artifacts (specs, plans, tasks) and implement the full ClubFlow PA4 Go backend (Chi v5 + `pgx/v5` + PostgreSQL 17 + Testify) under the lecturer-approved Go backend policy in `.specify/memory/constitution.md`.
+- **Changed** —
+  - Created 5 modular PA4 Spec Kit folders (`specs/pa4-01-foundation-auth` through `specs/pa4-05-interviews-results-ops`) with `spec.md`, `plan.md`, and `tasks.md` in commit `2547e6d`.
+  - Aligned `docs/api/` (`README.md`, `02`, `04`, `05`, `06`, `07`, `08`) with `## Changes` entries for automated `tools/contract-check.mjs` replay in commit `a3edd5c`.
+  - Implemented `server/migrations/001_init.sql`, `server/cmd/seed`, `server/cmd/api`, layered `server/internal/{config,auth,storage,domain,repo/postgres,service,httpapi,app}`, `server/Dockerfile`, `server/.env.example`, `BACKEND.md`, and real PostgreSQL 17 HTTP integration tests (`TestR1`–`TestR8`, `TestS1`–`TestS5`) in commit `8e44b81`.
+- **Correction (real bug caught by `tools/contract-check.mjs`)** — On the first live replay against PostgreSQL 17, `PUT /api/campaigns/recruitment-2026/interview-setup` with identical seeded data marked draft schedule `S01` stale (`revision=2`) because `setupEqual` compared slices positionally while PostgreSQL `ORDER BY` sorted `position_id` alphabetically (`communications` before `content-creator`). Fixed `setupEqual` in `server/internal/service/campaign_service.go` to compare rooms, slots, positions, and interviewers as sets by ID; replay then passed `44/44` with `0` failures.
+- **Correction (contract format mismatch caught by `tools/contract-check.mjs`)** — `tools/contract-check.mjs` did not match combined `GET, PUT` rows in `docs/api/README.md`, did not parse `--form-string` flags in `05-applications.md` curl blocks, and expected empty answer bodies for non-JSON CSV/PDF responses. Split the two combined rows, switched `--form-string` to `-F`, bound deterministic freshly-seeded replay IDs (`camp-2`, `dept-3`, `pos-3`, `A07`), and recorded each change under `## Changes`.
+- **Rejected** — Using an ORM, adding a fallback default for `JWT_SECRET`, or mocking PostgreSQL repositories in R1–R8/S1–S5 HTTP integration tests.
+- **Checked** — `gofmt -l server` empty, `go vet ./...` exit 0, `go test -v -p 1 -count=1 -timeout 4m ./...` 20/20 PASS in 8.1s against real PostgreSQL 17, `node tools/contract-check.mjs --base http://127.0.0.1:3001` 44/44 PASS (33/33 endpoints), `cd client && npm run build` PASS.
