@@ -10,6 +10,12 @@
 - Base PA3 work on reviewed green staging. Use scoped PRs targeting staging and get peer review and passing CI before merge. Keep evidence and Git chronology intact.
 - Exclude CDNs, remote fonts, university-account verification, prohibited template footer text and real student CVs. Report mock limitations accurately. Write submission documents in English. UI text may be Vietnamese.
 
+## PA5 harness and release
+
+- Use the format, lint, test and build commands in [HARNESS.md](HARNESS.md). Keep local instructions aligned with CI and record actual exit statuses. Use [BACKEND.md](BACKEND.md) for Go and PostgreSQL checks.
+- Keep secrets, private environment files, real student CVs and applicant data out of prompts, fixtures, Git and the submission. Use migrations for schema changes, disposable databases for checks and real fix commits for verified failures. Never skip or weaken a gate to get a pass.
+- Record dated, append-only evidence in `AI-LOG.md`. Obtain the required human approval before a destructive reset, protected merge, consequential live confirmation or publication, final tag or submission.
+
 ## Continuous Task Execution Policy
 
 When assigned a complete milestone, feature group, or implementation backlog, the agent MUST continue executing all approved, executable tasks until the applicable Definition of Done is satisfied.
