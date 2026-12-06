@@ -291,3 +291,28 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
 - **Correction (contract format mismatch caught by `tools/contract-check.mjs`)** — `tools/contract-check.mjs` did not match combined `GET, PUT` rows in `docs/api/README.md`, did not parse `--form-string` flags in `05-applications.md` curl blocks, and expected empty answer bodies for non-JSON CSV/PDF responses. Split the two combined rows, switched `--form-string` to `-F`, bound deterministic freshly-seeded replay IDs (`camp-2`, `dept-3`, `pos-3`, `A07`), and recorded each change under `## Changes`.
 - **Rejected** — Using an ORM, adding a fallback default for `JWT_SECRET`, or mocking PostgreSQL repositories in R1–R8/S1–S5 HTTP integration tests.
 - **Checked** — `gofmt -l server` empty, `go vet ./...` exit 0, `go test -v -p 1 -count=1 -timeout 4m ./...` 20/20 PASS in 8.1s against real PostgreSQL 17, `node tools/contract-check.mjs --base http://127.0.0.1:3001` 44/44 PASS (33/33 endpoints), `cd client && npm run build` PASS.
+
+
+
+## PA#5
+
+### 2026-12-06 — Human-only governance, release decisions, and honesty calibration
+
+- **Tool** — `none` (human-only team decisions by Huynh Thanh Phuc `24121705` and Nguyen Diep Than `24127120`).
+- **Request** — Review and retain human ownership of irreversible repository, database, and academic-integrity actions rather than delegating them to an assistant.
+- **Changed** — Kept PR merge approvals into `staging`/`main`, tagging `final`, secret/account hygiene, and final self-assessment score calibration under human sign-off; verified zero `.env` files or live secrets exist in git history.
+- **Rejected** — Delegating direct pushes to `main`, automated database resets on shared environments, or allowing the assistant to fabricate self-assessment scores or rewrite historical `AI-LOG.md` entries.
+- **Checked** — `git log --all -- "**/.env"` (0 results), `git grep` secret-pattern scan (0 matches), and branch protection / PR policy history on GitHub Actions.
+
+### 2026-12-06 — PA5 Harness Dossier, Fresh-Clone Gate Verification, and Grind Review
+
+- **Tools** — Antigravity CLI (`/100x` with grind mode), Git, GitHub CLI (`gh`), Docker (`postgres:17`), Node 26 / npm, Go 1.27, Headless Firefox (for GitHub Actions screenshot).
+- **Request** — Complete PA#5 Harness and AI Dossier (`AGENTS.md`, `HARNESS.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`, `checks/gates-final.txt`, `checks/ci-runs.png`, root `.env.example`) and run `100x` grind review rounds to verify everything.
+- **Changed** —
+  - Updated `AGENTS.md` in `ef41df6` to cover the full React/Vite/Tailwind + Go/Chi/pgx/PostgreSQL 17 stack, exact gate commands matching `HARNESS.md` and `.github/workflows/ci.yml`, and an explicit `## Never` list tracing directly to PA#3 and PA#4 incidents.
+  - Added root `.env.example` without secret values in `8b6ba12`.
+  - Rewrote `HARNESS.md` in `42f4db2` with all 7 required PA#5 sections (Team, The gates, How to run them, Rules file timeline, Self-review with 4 real incidents across PA#3 and PA#4, Human gates, and What we would change), and fixed the Docker PostgreSQL readiness check in `888e8c7` after the first fresh-clone run caught an `initdb` race where `pg_isready` succeeded before `clubflow_dev` existed.
+  - Captured genuine multi-milestone GitHub Actions history (PA#3 and PA#4, including red runs followed by green fixes) into `checks/ci-runs.png` and executed all 12 documented gates in a fresh clone into `checks/gates-final.txt`.
+  - Updated `SELF_ASSESSMENT_REPORT.md` to score all 6 PA#5 rubric criteria with concrete evidence and a candid `What we did not manage` section.
+- **Rejected** — Rewriting or editing any PA#2–PA#4 `AI-LOG.md` entries, weakening or `.skip`-ing any lint/format/test gate, staging the owner's untracked reference folders (`rubric/`, `ia6/`, `tools/`), or pushing directly to `origin`.
+- **Checked** — Verified `git diff c44d869 -- AI-LOG.md` is purely append-only; verified every commit hash cited in `HARNESS.md` exists in `git log`; ran all 12 documented gates in a fresh clone with disposable PostgreSQL 17 (`checks/gates-final.txt`) and ran planted-failure proofs to confirm gates exit nonzero on defects.
