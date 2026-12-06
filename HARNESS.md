@@ -52,7 +52,7 @@ npm ci --prefix client
 docker run -d --rm --name clubflow-pg-gate \
   -e POSTGRES_USER=clubflow -e POSTGRES_PASSWORD=clubflow \
   -e POSTGRES_DB=clubflow_dev -p 127.0.0.1:55432:5432 postgres:17
-until docker exec clubflow-pg-gate pg_isready -U clubflow -d clubflow_dev >/dev/null 2>&1; do sleep 1; done
+until docker exec clubflow-pg-gate psql -U clubflow -d clubflow_dev -c "SELECT 1" >/dev/null 2>&1; do sleep 1; done
 docker exec clubflow-pg-gate psql -U clubflow -d clubflow_dev -c "CREATE DATABASE clubflow_test;"
 ```
 
