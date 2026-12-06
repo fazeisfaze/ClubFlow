@@ -15,7 +15,7 @@
 
 ## Gate Commands (same as `HARNESS.md` and `.github/workflows/ci.yml`)
 
-- **Frontend (repository root):** `npm ci`, `npm ci --prefix client`, `npm run format:check`, `npm run lint`, `PA3_FULL_REPLAY=1 npm test`, `npm run test:client`, `npm run build`, `npm run test:browser`.
+- **Frontend (repository root):** `npm ci`, `npm ci --prefix client`, `npm run format:check`, `npm run lint`, `PA3_FULL_REPLAY=1 npm test`, `npm run test:client`, `npm run build`, and (with Chromium installed) `npm run test:browser`, `node scripts/check-pa3-a-campaign.mjs`, `node scripts/check-public-campaign.mjs`, `for mode in normal slow error empty; do MOCK_MODE="$mode" node scripts/check-pa3.mjs; done`.
 - **Backend (`server/`):** `gofmt -l .` (must be empty), `go vet -tags integration ./...`, `go test -race -count=1 -timeout 4m ./...`, `go test -race -tags integration -p 1 -count=1 -timeout 4m ./...` (with `TEST_DATABASE_URL` pointing to a disposable PostgreSQL 17 `clubflow_test` DB), `go build ./...`.
 - **Automation (repository root):** `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11` and `for s in .specify/scripts/bash/*.sh; do bash -n "$s" || exit 1; done`.
 
