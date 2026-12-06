@@ -45,4 +45,4 @@ T001 → T002 → T003/T004/T006. T008 depends on the available findings from th
 
 ## Execution checkpoint — 2026-12-07
 
-The local dossier, rules, evidence and provisional report are ready for review. T005 awaits the exact course hand-in copies; three local PA3 archives have already been compared. T007 awaits Member B's final-run output and screenshot. T009 awaits teammate review and the approved release revision. Resume by reconciling whichever original artifacts arrive first, then update the score and release record together.
+The requester authorized Member A to proceed without Member B review. T005 compared the local group-project PA2 and PA3 archives. The PA2 log has four discrepancies and PA4 remains unavailable. T007 now has `checks/ci-runs.png` and a supplemental red-to-green capture. T007 and T009 still require a single integrated release commit and gate output from its fresh checkout. The PA5 branch has only the readiness backend and the PA4 Go build is on a separate branch. See the [archive and release follow-up](../../checks/pa5-member-a.md#archive-and-release-follow-up).

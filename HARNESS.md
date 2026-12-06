@@ -1,6 +1,6 @@
 # ClubFlow PA5 Harness and AI Dossier
 
-**Status** Member A draft, 7 December 2026. Historical run links are verified where stated. The independent dossier review, archived submission comparison, fresh `final` checkout and official Actions screenshot are pending.
+**Status** Member A draft, 7 December 2026. Historical run links are verified where stated. Actions screenshots and the PA2/PA3 archive comparison are available. The PA4 archive and fresh `final` checkout remain pending.
 
 ## 1. Team
 
@@ -34,7 +34,7 @@ The [CI workflow](.github/workflows/ci.yml) runs on every push and on pull reque
 | Workflow validation, actionlint | `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11` | Root, automation job | `be39fbc` | Red example pending. |
 | Spec Kit shell syntax, Bash | `for script in .specify/scripts/bash/*.sh; do bash -n "$script" \|\| exit 1; done` | Root, automation job | `be39fbc` | Red example pending. |
 
-The first push of the CI workflow at `be39fbc` failed during Playwright setup. Commit `4883f73` selected Ubuntu 24.04 for the frontend job, and its push workflow passed. The subsequent integrated PA3 merge at `1ab5bd5` also passed. The visible run sequence supports the runner correction. A capture of the Actions page across milestones remains B's submission artifact. [Failed run](https://github.com/fazeisfaze/ClubFlow/actions/runs/46247628456) · [Green run](https://github.com/fazeisfaze/ClubFlow/actions/runs/46247722787) · [Integrated PA3 run](https://github.com/fazeisfaze/ClubFlow/actions/runs/46417647596)
+The first push of the CI workflow at `be39fbc` failed during Playwright setup. Commit `4883f73` selected Ubuntu 24.04 for the frontend job, and its push workflow passed. The subsequent integrated PA3 merge at `1ab5bd5` also passed. The visible run sequence supports the runner correction. The current Actions capture covers PA3 through PA5 and a second capture shows the historical correction. [Current runs](checks/ci-runs.png) [Failed run](https://github.com/fazeisfaze/ClubFlow/actions/runs/46247628456) · [Green run](https://github.com/fazeisfaze/ClubFlow/actions/runs/46247722787) · [Integrated PA3 run](https://github.com/fazeisfaze/ClubFlow/actions/runs/46417647596)
 
 ## 3. How to run them
 
@@ -42,7 +42,7 @@ After the team verifies and approves `final`, clone into a fresh directory and c
 
 From the root, run `npm ci`, `npm ci --prefix client`, and `npx --no-install playwright install --with-deps chromium` on Linux. Run each root command in the gates table with Bash syntax and its listed environment. Use a disposable PostgreSQL 17 database and set `TEST_DATABASE_URL` for the tagged tests using the [backend setup](BACKEND.md) and [environment template](server/.env.example). Keep local credentials outside Git. Run the Go commands from `server/`; the race detector needs a compatible C compiler. The documented Actions jobs provide the original formatter and browser setup steps.
 
-Capture every gate command's terminal output in `checks/gates-final.txt` against the verified revision. Include exit status and any failed gate's cause. Member B supplies that output and `checks/ci-runs.png`. Local results from the current working copy are recorded separately. [Actions](https://github.com/fazeisfaze/ClubFlow/actions) · [Member A development checks](checks/pa5-member-a.md)
+Capture every gate command's terminal output in `checks/gates-final.txt` against the verified revision. Include exit status and any failed gate's cause. The Actions screenshot is available. The final-checkout transcript remains pending. Local results from the current working copy are recorded separately. [Actions](https://github.com/fazeisfaze/ClubFlow/actions) · [Member A development checks](checks/pa5-member-a.md)
 
 ## 4. Rules-file timeline
 
@@ -72,7 +72,7 @@ Capture every gate command's terminal output in `checks/gates-final.txt` against
 | Protected-branch merge | Maintainer after requisite checks and peer review | Git history records PA3 merge `1ab5bd5`. Repository protection settings and a named peer approval for this PA5 change are pending verification. |
 | Confirm a live schedule or publish a live result | Authorized Executive | Project rules require the human gate. Dossier evidence concerns fixture walkthroughs. |
 | Use a real student's CV | Authorized data owner under course/project rules | The repository's assistant inputs, fixtures, and submissions use fictional CVs. Real CVs stay out of those surfaces. [Project rules](AGENTS.md) |
-| Release tag, archive and submission | Team approval, with one designated team submitter | B provides the verified release evidence and both members review the score. PA5 release approval is pending. |
+| Release tag, archive and submission | Team approval, with one designated team submitter | The requester waived Member B review for work on the remaining tasks. PA5 release approval and a verified integrated revision remain pending. |
 | Work the team cannot explain | Both members for shared changes | The PA3 team retained the decision to proceed past P8 while interface review and verification were pending. The implementation deferral and its reason appear under Rejected in the [P8 audit entry](AI-LOG.md#30-november-2026--member-a-p8-audit). |
 
 The environment template uses local placeholders. The limited filename-history audit and its limits are recorded with the local checks. [Environment template](server/.env.example) · [Audit](checks/pa5-member-a.md)

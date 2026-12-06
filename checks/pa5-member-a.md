@@ -27,8 +27,15 @@ These results are development evidence. The PA5 final run requires every documen
 
 ## Release handoff
 
-Available local evidence supports the draft claim only. The current checkout has no `final` tag and both required submission artifacts are pending. Member B supplies the fresh-checkout gate transcript and multi-milestone Actions capture. Both members review the report, original archive history and release revision before the approved submission. [Task register](../specs/029-pa5-member-a-harness/tasks.md)
+Available local evidence supports the draft claim only. The current checkout has no `final` tag. The Actions capture is available and the fresh-checkout transcript remains pending. The archive and approved release must identify the same integrated revision. [Task register](../specs/029-pa5-member-a-harness/tasks.md)
 
 ## Dossier validation
 
 Verified seven harness sections, 13 cited Git commit IDs and 54 relative links and anchors across the new dossier and design files. The six report rows sum to 73 out of 100. The tracked `brief.md` and `AI-LOG.md` entries remained intact, and the archived PA3 assessment matches the original bytes.
+
+## Archive and release follow-up
+
+- **PA2** — Compared `AI-LOG.md` from the locally available `Theory/group_proj/PA2/submit/24127105-24127120_94.zip` against the current log. The 118-line archive copy differs on lines 33, 56, 64 and 92. These edits changed historical evidence references and the wording about when browser/HTML verification was incomplete. The archived log SHA-256 is `7f2d69985660aac1a822a18c095e3e4af9e258528f57bed4fe3524621a127ab9`.
+- **PA3** — The 277-line log in the local `Theory/group_proj/PA3/24127105-24127120_92.zip` is an exact prefix after normalizing line endings and trailing whitespace. Its log SHA-256 is `f5b5dfce7114c58483a5653f9f26764529d3b2af109cf42741287c44d903d77f`.
+- **PA4** — The PA4 course archive remains unavailable in the project folders checked. The separate PA4 Go branch passed hosted CI. The PA5 dossier commit `946c982` passed both hosted CI and the PR policy workflow. The PA5 branch is based on the readiness-only backend in `main`; the separate Go branch is not part of that checkout. These runs establish separate branch results. [PA4 CI](https://github.com/fazeisfaze/ClubFlow/actions/runs/47497642257) · [PA5 CI](https://github.com/fazeisfaze/ClubFlow/actions/runs/47715134479) · [PR policy](https://github.com/fazeisfaze/ClubFlow/actions/runs/47715134482)
+- Captured the live Actions page in Edge. The current page shows the integrated PA3, PA4 Go and PA5 dossier runs. An additional capture filtered to the original CI branch shows the actual red run and its green correction. [Actions screenshot](ci-runs.png) · [Historical red-to-green screenshot](ci-runs-red-green.png)
