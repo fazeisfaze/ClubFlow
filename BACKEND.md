@@ -67,6 +67,12 @@ go test -tags integration -p 1 -count=1 -timeout 4m ./...
 /usr/local/bin/clubflow-api
 ```
 
+### Run PA4 checks from the 100x ledger
+
+Set `TEST_DATABASE_URL` to a disposable PostgreSQL 17 database before running a `pa4-*` property. The integration fixtures reset that database. Keep it separate from the development database and run ledger checks sequentially. The ledger enables the `integration` build tag so the selected HTTP tests are included.
+
+The ledger uses POSIX shell syntax. On Windows, set `ComSpec` to the installed Git Bash executable for the PowerShell session and invoke the 100x `bin/100x.mjs` entry point with `node`. Set `BROWSER_EXECUTABLE` for the PA3 browser checks if Playwright's bundled Chromium is unavailable.
+
 ## 3. Demo accounts
 
 | Name in examples | Role | Email | Password |
