@@ -1,50 +1,150 @@
-# ClubFlow CI and pull requests
+# ClubFlow — Harness and AI Dossier (PA#5)
 
-ClubFlow adapts LittleBird's separate frontend and backend verification, PostgreSQL integration
-tests, branch and title checks, path labels, and review checklist. ClubFlow uses `main` as the
-integration branch. Deployment, Jira, and release promotion through `staging` are specific
-to LittleBird's process.
+## 1. Team
 
-1. Start from the latest green `main`. Use `<type>/<short-description>`, for example
-   `ci/verify-clubflow`.
-2. Open a PR into `main` with a Conventional Commits title, for example
-   `ci: verify ClubFlow on pull requests`. Fill in the template with the change, applicable
-   requirements, test results, and evidence.
-3. Ask the other teammate to review both the implementation and tests. Merge after approval and
-   green checks. In GitHub, a maintainer should protect `main`, require one approval, and require
-   **React and Tailwind**, **Chi and Testify**, **PostgreSQL integration**,
-   **Workflow and Spec Kit checks**, and **Branch and PR title**.
+| Member | Student ID | Git Identity | Parts of ClubFlow Owned |
+| --- | --- | --- | --- |
+| **Huynh Thanh Phuc** | `24121705` | `fazeisfaze` / `Huỳnh Thanh Phúc` | PA#2 React + Tailwind prototype, university/dark theme & accessibility fixes; PA#3 Member B workflow (`M01` shared API transport, `M06` public campaign, scheduling/interviews/results, shared Node mock); PA#4 Go + Chi v5 + `pgx/v5` + PostgreSQL 17 backend (`server/`, `BACKEND.md`, R1–R8/S1–S5 integration tests); PA#5 harness dossier & fresh-clone gate verification. |
+| **Nguyen Diep Than** | `24127120` | `NDThan_Foreigner` / `NGUYEN DIEP THAN` | CI workflow & PR policy foundation (`.github/workflows/ci.yml`, `pr.yml`, `labeler.yml`, `eslint.config.js`, `.prettierrc.json`, `scripts/browser-check.mjs`, initial `HARNESS.md`); PA#3 Member A integration (Campaign Editor, Apply, Screening, `HashRouter`, full contract replay lane, integrated browser/Nu verification, slot integrity & shared calendar occupancy fixes). |
 
-The CI workflow runs on pushes, PRs to `main`, and manual dispatch. Labels are based on changed
-paths and applied using configuration from the base branch. The label job does not run PR code.
-The automation job runs actionlint and checks the Bash syntax of the existing Spec Kit scripts.
-To run these same checks locally from the repository root:
+---
+
+## 2. The Gates
+
+Every automated gate runs locally via a single documented command and runs identically in GitHub Actions (`.github/workflows/ci.yml` and `.github/workflows/pr.yml`). No gate has been weakened, skipped, or disabled to go green.
+
+| Gate | What it checks | Tool | Command | Where it runs | Added in commit | Red run or commit (evidence it bites) |
+| --- | --- | --- | --- | --- | --- | --- |
+| **JS/CI Formatting** | Consistent formatting of CI, ESLint, Prettier, browser-check, and `package.json` files | Prettier 3.6 | `npm run format:check` | Local CLI, CI (`React and Tailwind`) | `be39fbc` | Local planted-failure test in PA#5 (`.100x/must-not-break/`); trailing-space Markdown/diff gate caught in `AI-LOG.md` (`2026-11-30`). *(Never went red in hosted CI.)* |
+| **JS/React Linting** | Unused imports, React hook/JSX errors, and JS correctness across `client/`, `src/`, `scripts/`, `tests/`, `mock/` | ESLint 9.39 + `eslint-plugin-react` | `npm run lint` | Local CLI, CI (`React and Tailwind`) | `be39fbc` | Local red run before `be39fbc` caught unused import in application review screen (`checks/ci-validation.md`); also proven in PA#5 planted-failure test. |
+| **Root Unit & Contract Replay Tests** | Node transport tests, domain invariants, and full PA#3 HTTP contract replay (44 examples) | Node built-in test runner (`node --test`) | `PA3_FULL_REPLAY=1 npm test` | Local CLI, CI (`React and Tailwind`) | `be39fbc` (full replay added in `2089d13`) | Hosted CI red run `#40` (`47497353779`, commit `b1c408c`) when PA#4 `docs/api/` edits broke PA#3 replay; fixed in `c44d869` (green in CI `#42`, `47497642257`). Also TDD RED commits `6165247`, `100f91c`, `99a9da7`, `f9ec03e`, `45cc19b`. |
+| **React Component Tests** | React Router flows, Apply form validation, word/size limits, and session clearing in jsdom | Vitest + Testing Library (`client/`) | `npm run test:client` | Local CLI, CI (`React and Tailwind`) | `2089d13` | Local red runs on dual-React invalid hook error and jsdom `FormData` file-input mismatch (`AI-LOG.md`, `2026-11-30`; fixed in `b03b0e3` and `2089d13`). |
+| **Production Build** | Zero-error Vite + Tailwind CSS production bundle (`dist/` and `client/dist/`) | Vite 7.1 + `@tailwindcss/vite` | `npm run build` | Local CLI, CI (`React and Tailwind`) | `be39fbc` | Verified on every push in CI; proven to fail on syntax error in PA#5 planted-failure check. |
+| **Browser & Nu HTML Validation** | Renders `#/campaign`, `#/applications`, `#/schedule` at 360/768/1280 px, checks overflow/console/external requests, and runs Nu HTML Checker | Playwright 1.57 + `vnu-jar` (Java 21+) | `npm run test:browser` | Local CLI, CI (`React and Tailwind`) | `be39fbc` | Hosted CI red run `#1` (`46247628456`, commit `be39fbc`) failed Playwright Chromium install on Ubuntu 26.04; fixed in `4883f73` (`ubuntu-24.04`). |
+| **Go Formatting** | Canonical `gofmt` formatting across all Go packages in `server/` | `gofmt` | `cd server && test -z "$(gofmt -l .)"` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Verified on every push in CI; proven to exit nonzero on unformatted Go file in PA#5 planted-failure check. |
+| **Go Static Analysis** | Static correctness across unit and `integration`-tagged Go packages | `go vet` | `cd server && go vet -tags integration ./...` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Verified on every push in CI; proven to exit nonzero on unreachable/printf defect in PA#5 planted-failure check. |
+| **Go Unit Tests + Race Detector** | Pure domain, config, auth, and HTTP unit tests without PostgreSQL | `go test -race` + Testify | `cd server && go test -race -count=1 -timeout 4m ./...` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Hosted CI red run `#40` (`47497353779`, commit `b1c408c`) failed because `pa4_integration_test.go` lacked `//go:build integration`; fixed in `c44d869` (green in CI `#42`, `47497642257`). |
+| **Go PostgreSQL 17 Integration Tests** | Full R1–R8 business rules & S1–S5 security tests against disposable PostgreSQL 17 (`clubflow_test`) | `go test -race -tags integration` + PostgreSQL 17 | `cd server && go test -race -tags integration -p 1 -count=1 -timeout 4m ./...` | Local CLI (Docker PG17), CI (`PostgreSQL integration`) | `be39fbc` (PA#4 suite in `8e44b81`) | Local red TDD runs on `UPLOAD_DIR` safety, `TEST_DATABASE_URL` precedence, and JSON error precedence (`b38668a`; fixed in `29e62ee`, `8b0a4e6`, `b1c408c`). |
+| **Go Build** | Compiles `cmd/api`, `cmd/seed`, and all internal packages | `go build` | `cd server && go build ./...` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Verified on every push in CI (`Chi and Testify`). |
+| **Workflow & Shell Automation Checks** | GitHub Actions YAML linting and Bash syntax checks on Spec Kit scripts | `actionlint@v1.7.11` + `bash -n` | `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11` and `for s in .specify/scripts/bash/*.sh; do bash -n "$s" || exit 1; done` | Local CLI, CI (`Workflow and Spec Kit checks`) | `be39fbc` | Verified on every push in CI; proven to fail on invalid YAML/shell syntax in PA#5 planted-failure check. |
+| **Branch & PR Title Policy** | Enforces `<type>/<short-description>` branches and Conventional Commits PR titles | GitHub Actions script (`.github/workflows/pr.yml`) | Runs automatically on `pull_request` | CI (`Pull request policy`) | `be39fbc` | Hosted CI red runs `46251721514` (`pa3/b-contract-review`), `46417996483` (`Release PA3...`), and `47497389582` (`100x/pa4-go-backend`); green after renaming to `feat/pa4-go-backend` (`47497655736`). |
+
+---
+
+## 3. How to Run Them (From a Fresh Copy)
+
+- **GitHub Actions page:** <https://github.com/fazeisfaze/ClubFlow/actions>
+- **Prerequisites:** Node 24+ (with npm), Go 1.26+, Java 21+ (for Nu HTML Checker in `npm run test:browser`), and Docker (for disposable PostgreSQL 17).
+- **Environment variables:** Root `.env.example` lists every variable without values (`PORT`, `DATABASE_URL`, `TEST_DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `APP_TODAY`, `CORS_ORIGIN`). `server/.env.example` provides local Docker placeholder defaults. Never commit `.env`.
+
+### Fresh-copy setup
 
 ```sh
-go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11
-for script in .specify/scripts/bash/*.sh; do
-  bash -n "$script" || exit 1
-done
+git clone <repo-path-or-url> clubflow-fresh
+cd clubflow-fresh
+git checkout final
+
+# 1. Install frontend dependencies (root and client/)
+npm ci
+npm ci --prefix client
+
+# 2. Start disposable PostgreSQL 17 for backend integration tests
+docker run -d --rm --name clubflow-pg-gate \
+  -e POSTGRES_USER=clubflow -e POSTGRES_PASSWORD=clubflow \
+  -e POSTGRES_DB=clubflow_dev -p 127.0.0.1:55432:5432 postgres:17
+until docker exec clubflow-pg-gate pg_isready -U clubflow -d clubflow_dev >/dev/null 2>&1; do sleep 1; done
+docker exec clubflow-pg-gate psql -U clubflow -d clubflow_dev -c "CREATE DATABASE clubflow_test;"
 ```
 
-Run the frontend gates from the repository root with Node 24 and Java 21 or later:
+### Gate commands (one command per gate)
 
 ```sh
-npm ci
+# Frontend gates (from repository root)
 npm run format:check
 npm run lint
-npm test
+PA3_FULL_REPLAY=1 npm test
+npm run test:client
 npm run build
-npx --no-install playwright install chromium
-npm run test:browser
+# Optional browser + Nu HTML gate (requires Chromium via Playwright or BROWSER_EXECUTABLE):
+# npx --no-install playwright install chromium
+# npm run test:browser
+
+# Backend gates (from server/)
+(cd server && test -z "$(gofmt -l .)")
+(cd server && go vet -tags integration ./...)
+(cd server && go test -race -count=1 -timeout 4m ./...)
+(cd server && TEST_DATABASE_URL="postgres://clubflow:clubflow@127.0.0.1:55432/clubflow_test?sslmode=disable" go test -race -tags integration -p 1 -count=1 -timeout 4m ./...)
+(cd server && go build ./...)
+
+# Automation gates (from repository root)
+go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11
+for s in .specify/scripts/bash/*.sh; do bash -n "$s" || exit 1; done
+
+# Cleanup disposable Postgres container
+docker stop clubflow-pg-gate
 ```
 
-ESLint checks React and JavaScript sources, scripts, and tests. Prettier checks the new CI and
-JavaScript tooling files so the initial adoption does not reformat the prototype. The browser test
-opens all three existing hash routes at 360, 768, and 1280 px against `dist/`. It checks the screen
-heading, horizontal overflow, page errors and external requests, then validates each rendered HTML
-file with Nu HTML Checker. Screenshots and rendered HTML are written to `.cache/browser-check/`
-and uploaded by CI. Set `BROWSER_EXECUTABLE` to use an installed Chromium-based browser locally.
+*Note on `npm run test:browser`:* In hosted CI (`React and Tailwind`), Chromium is installed automatically on `ubuntu-24.04` and all browser/Nu HTML checks pass (see `checks/ci-runs.png`, run `#42` / `#43`). In environments without a preinstalled Chromium binary, run `npx --no-install playwright install chromium` (or set `BROWSER_EXECUTABLE`) before `npm run test:browser`.
 
-See [BACKEND.md](BACKEND.md) for the Go checks and the disposable PostgreSQL setup. The required
-checks and teammate review are repository settings. Workflow files alone cannot enforce them.
+---
+
+## 4. Rules File Timeline (`AGENTS.md`)
+
+Every commit that created or modified `AGENTS.md` (verified via `git log --follow -p -- AGENTS.md`):
+
+| Date | Commit | Line(s) Added, Changed, or Removed | What Made Us Change It |
+| --- | --- | --- | --- |
+| 2026-11-09 | `980f2bb` | Created `AGENTS.md` (17 lines): constitution/brief adherence, 3-screen order (`#/campaign`, `#/applications`, `#/schedule`), local React+Tailwind build, fixture consistency, conflict recheck before confirm, no CDNs/real CVs, English docs. | Initial PA#2 team decision to codify product invariants before building the React prototype (`AI-LOG.md`, `2026-11-09 — Project rules and feature specification`). |
+| 2026-11-09 | `ac148f3` | Preserved and isolated `AGENTS.md` in a dedicated rules & Spec Kit commit during history cleanup. | Team decision to split PA#2 history into scoped commits (`AI-LOG.md`, `2026-11-09 — Split project history into scoped commits`). |
+| 2026-11-29 | `166eb9e` | Added PA#3 contract-first rule: keep `client/dist/`, use committed `docs/api/` endpoints, relative `/api` calls, local mock; document interface changes before updating provider/consumers; do not invent missing Member A endpoints. | Team decision + PA#3 Member B contract review to prevent mock/UI drift between Member A and Member B (`AI-LOG.md`, `2026-11-29 — PA3 contract draft and first design`). |
+| 2026-11-30 | `50607ed` | Rewrote rules for integrated PA#3: React Router `HashRouter` (D01), M01 shared transport, `MOCK_MODE` (`normal/slow/error/empty`), root `npm test`/`lint`/`format:check`/`build`, scoped PRs targeting green `staging`. | PA#3 Member A integration planning & P8 audit remediation (`AI-LOG.md`, `30 November 2026 — Member A P8 audit`). |
+| 2026-11-30 | `9c11715` | Appended `## Continuous Task Execution Policy` (22 lines) requiring autonomous diagnosis/verification until Definition of Done without bypassing TDD, contract-first, or evidence integrity. | Team decision during PA#3 integrated verification so long agent runs do not stop mid-milestone or skip verification (`AI-LOG.md`, `2026-11-30 — Integrated Member A and Member B flow`). |
+| 2026-12-06 | `ef41df6` | Added PA#4 Go/Chi/pgx/PostgreSQL 17 stack, exact gate command parity with `HARNESS.md` & CI, and an explicit `## Never` list (no `.env`/secrets, no test weakening, no schema change outside `server/migrations/`, no `UPLOAD_DIR` inside repo, no untagged Postgres tests or unverified PA#3 `docs/api/` baseline edits, full cross-campaign conflict checks). | Directly triggered by Self-review Incidents 2, 3, and 4 below (`d529513`, `c44d869`, `29e62ee`) and PA#5 harness audit. |
+
+---
+
+## 5. Self-Review: What the Harness Caught
+
+### Incident 1 (PA#3 — Automated CI gate caught unsupported Playwright runner)
+- **What the assistant produced:** In `be39fbc` (`ci: add ClubFlow checks and pull request workflow`), the initial CI workflow configured `runs-on: ubuntu-latest` (which resolved to Ubuntu 26.04) for the `React and Tailwind` job while pinning Playwright `1.57.0`.
+- **Which check caught it:** Automated GitHub Actions CI run `#1` (`46247628456`, job `React and Tailwind`, failed in 15s on `npx --no-install playwright install --with-deps chromium`).
+- **Fix commit:** `4883f73` (`ci: use a supported Playwright runner`, pinned `runs-on: ubuntu-24.04` and documented the failure in `checks/ci-validation.md`).
+- **Rule added / why not:** No `AGENTS.md` line was needed because `.github/workflows/ci.yml` now pins `ubuntu-24.04` with an inline comment and enforces it on every push.
+
+### Incident 2 (PA#3 — Peer review + automated HTTP regression caught slot mutation and cross-campaign double-booking)
+- **What the assistant produced:** During PA#3 integration, the mock server allowed editing interview slots already referenced by scheduled assignments, allowed double-booking an interviewer or room across two campaigns on the same calendar date/time, and allowed publishing a campaign with an invalid closing date.
+- **Which check caught it:** Teammate code review on PR #10, immediately reproduced with failing automated HTTP assertions in `tests/pa3-mock.test.mjs` (each prohibited write returned HTTP `200` before the fix; recorded in `AI-LOG.md`, `2026-11-30 — Member B scheduling review corrections`).
+- **Fix commit:** `d529513` (`fix(pa3): enforce slot integrity and shared calendar occupancy`, preceded by contract-first commits `bfd0fa7` and `1554d30`).
+- **Rule added:** Added explicit `Never` rule in `AGENTS.md` (`ef41df6`): *"Never bypass conflict checks (applicant, interviewer, room, qualification, availability, and cross-campaign shared calendar occupancy) or mutate referenced interview slots."*
+
+### Incident 3 (PA#4 — Automated CI caught untagged Postgres tests and PA#3 contract baseline drift)
+- **What the assistant produced:** In `8e44b81`–`b1c408c`, the assistant placed PostgreSQL-dependent integration tests (`TestR1`–`TestR8`, `TestS1`–`TestS5`) in `server/internal/app/pa4_integration_test.go` without the `//go:build integration` build tag, and altered `docs/api/` examples for PA#4 replay in a way that broke the existing PA#3 `PA3_FULL_REPLAY=1 npm test` contract suite.
+- **Which check caught it:** Automated GitHub Actions CI run `#40` (`47497353779`) and `#41` (`47497389557`) on commit `b1c408c` — both `React and Tailwind` (`npm test`) and `Chi and Testify` (`go test -race -count=1 ./...` without Postgres) failed red.
+- **Fix commit:** `c44d869` (`fix(ci): tag PA4 Postgres integration tests and preserve PA3 docs/api baseline`), turning CI green in runs `#42` (`47497642257`) and `#43` (`47497655701`).
+- **Rule added:** Added explicit `Never` rule in `AGENTS.md` (`ef41df6`): *"Never place PostgreSQL-dependent Go tests outside `//go:build integration` or alter committed PA3 `docs/api/` replay baselines without re-running `PA3_FULL_REPLAY=1 npm test` and `go test -race -count=1 ./...`."*
+
+### Incident 4 (PA#4 — Independent review + integration test caught relative `UPLOAD_DIR` and unlocked schedule confirmation)
+- **What the assistant produced:** In `8e44b81`, the Go backend accepted a relative `UPLOAD_DIR` path that could write uploaded CVs inside the repository tree, omitted `server/.dockerignore`, and ran `ConfirmSchedule` without a PostgreSQL transaction/advisory lock against concurrent edits.
+- **Which check caught it:** Independent `100x` review Round 1 + new Go integration assertions added in `server/internal/app/pa4_integration_test.go`.
+- **Fix commit:** `29e62ee` (`fix(pa4): resolve Round 1 grind findings (UPLOAD_DIR, .dockerignore, tx/advisory lock, 404/405 envelope, date validation)`).
+- **Rule added:** Added explicit `Never` rules in `AGENTS.md` (`ef41df6`): *"Never store uploaded CVs inside the repository tree (`UPLOAD_DIR` must resolve outside the source tree)"* and transactional/advisory-lock conflict recheck invariant under `## Domain Invariants`.
+
+---
+
+## 6. Human Gates
+
+The following actions in ClubFlow cannot be undone with one command or require human judgment, and were intentionally kept under human control:
+
+| Irreversible / Human-Gated Action | Who Ran / Owns It | Where It Is Recorded |
+| --- | --- | --- |
+| **Merging PRs and pushing to `main` / `staging`** | `NDThan_Foreigner` (PR #5–#11 merges, e.g. `3ead6d6`, `1ab5bd5`) & `fazeisfaze` (PR #12–#13) | Git merge commits (`3ead6d6`, `1ab5bd5`), `.github/workflows/pr.yml` (branch/title policy), and `AGENTS.md` `## Never` ("Never push directly to `main`... without explicit human sign-off"). |
+| **Resetting or migrating a shared database** | Human operator only (`fazeisfaze` / `NDThan_Foreigner`); CI uses disposable `postgres:17` containers | `AGENTS.md` `## Never` ("Never change the database schema outside `server/migrations/`" and "Never reset/migrate a shared database without explicit human sign-off"); `server/migrations/001_init.sql` (commit `8e44b81`). |
+| **Confirming an interview schedule (becomes read-only) & publishing applicant results** | Executive human role in ClubFlow (never auto-confirmed on generation; explicit confirmation & publication endpoints) | Server-enforced in `server/internal/service/schedule_service.go` (`ConfirmSchedule`) and `interview_result_service.go` (`PublishResult`), proven by `TestR7_ConfirmConditionsAndFreeze` and `TestR8_AssessmentsResultsAndNotifications`. |
+| **Real student CV / PII & secret hygiene** | Both teammates (`fazeisfaze`, `NDThan_Foreigner`) | `AGENTS.md` `## Never` ("Never commit `.env` or any live secret/credential" and "Never put a real student's CV or personal data in a prompt, fixture, or seed data"). Verified by `git log --all -- "**/.env"` (0 commits) and `git grep` secret scan (0 matches); root `.env.example` (`8b6ba12`) lists all variables without values, and `server/.env.example` holds only local placeholder strings. |
+| **Work intentionally not delegated to the assistant** | `fazeisfaze` & `NDThan_Foreigner` — final PR merge/approval decisions, tagging `final`, zipping the submission, and calibrating honest self-assessment marks (`SELF_ASSESSMENT_REPORT.md`) because the assistant cannot hold academic accountability or merge authority | Recorded in `AI-LOG.md` under `PA#5` (`2026-12-06 — Human-only governance & release decisions`, `Tool: none`) and `PA#3` (`Rejected` lines refusing assistant claims of lecturer scores). |
+
+---
+
+## 7. What We Would Change
+
+On our next project, we would set up the full GitHub Actions CI workflow (`.github/workflows/ci.yml`) with strict formatting (`prettier --check` / `gofmt`), linting (`eslint` / `go vet`), and explicit build-tag separation (`//go:build integration`) on **Day 1 of the very first milestone**, before writing any feature code. In ClubFlow, CI was only introduced in `be39fbc` at the start of PA#3 — three weeks after PA#2 — which meant early formatting and unused-import defects were caught manually, and Prettier's scope had to be restricted to tooling files to avoid reformatting the PA#2 prototype. Having every gate active from commit 1 would ensure every milestone's history is guarded uniformly from the start and would catch cross-milestone regressions (like `b1c408c` breaking PA#3 contract replay during PA#4) on the very first push.
