@@ -1,6 +1,6 @@
 # ClubFlow PA#5 — Fresh-Clone Gate Verification Output
-# Date: 2026-12-06T20:08:07+07:00
-# Branch: 100x/pa5-harness-dossier  Commit: b1c5e72
+# Date: 2026-12-06T20:19:46+07:00
+# Branch: 100x/pa5-harness-dossier  Commit: 8c58759
 # Fresh clone directory: /tmp/clubflow-pa5-fresh
 
 ================================================================
@@ -27,49 +27,49 @@ CMD : PA3_FULL_REPLAY=1 npm test
 ----------------------------------------------------------------
 npm notice run clubflow-prototype@1.0.0 test
 npm notice run node --test tests/*.test.mjs
-✔ screen-to-screen navigation is exposed as hash-route links, not buttons (4.825867ms)
-✔ application search and filter controls have visible labels (1.137873ms)
-✔ small slate and status text meet WCAG AA contrast on their backgrounds (2.834734ms)
-✔ M01 sends JSON with the caller token and returns nested empty lists intact (36.815712ms)
-✔ M01 rejects off-origin and normalized paths outside the API before fetching (0.811231ms)
-✔ M01 passes multipart bodies through and leaves the boundary to the browser (0.569103ms)
-✔ M01 retains a JSON field error and does not repeat a failed request (0.704245ms)
-✔ M01 keeps a protected PDF binary and forwards cancellation (1.583372ms)
-✔ M01 preserves HTTP status if an upstream error response is not JSON (0.385604ms)
-✔ M01 allows explicit recovery when an unchanged session retries a failed read (0.720524ms)
-✔ campaign validation rejects missing fields and inverted dates (1.722774ms)
-✔ a campaign with a completed period may still be configured for a closed-out prototype (0.378859ms)
-✔ screening decisions update only the selected application (0.290931ms)
-✔ schedule conflicts identify overlapping applicant, interviewer, and room use (1.013705ms)
-✔ schedule can only be confirmed after every gate passes (3.539366ms)
-✔ schedule summary counts exactly match each row state (0.243096ms)
-✔ confirmed schedules count confirmed rows separately from draft states (0.284607ms)
-✔ schedule generation picks the first conflict-free qualified slot per shortlisted application (0.460083ms)
-✔ publishing validates every department and position, including integer quotas (0.390716ms)
-✔ generation rejects invalid dates and windows before producing a draft (1.071886ms)
-✔ changing any scheduling setting invalidates an existing draft (2.477305ms)
-✔ confirmation rechecks assignment data instead of trusting cached Proposed status (7.135789ms)
-✔ generation respects applicant, interviewer and room availability without rejecting applications (2.006184ms)
-✔ initial totals remain coherent and newly shortlisted applications cannot disappear (0.83919ms)
-✔ generation advances to a slot shared by the applicant, interviewer and room (0.518427ms)
-✔ legacy browser state gains fixture availability and persisted scheduling settings (0.467487ms)
-✔ draft campaigns and application dates outside the receiving period block confirmation (0.743787ms)
-✔ PA3 contract keeps the baseline assertions and pairs every draft example (4.044633ms)
-✔ PA3 mock replays all 44 current contract examples (7740.33221ms)
-✔ PA3 mock replays contract examples in resource file order (4095.657619ms)
-✔ Executive review keeps filter totals, private notes and schedule revisions scoped (2842.826311ms)
-✔ PA3 mock mode restarts preserve login tokens and empty nested data (2892.819966ms)
-✔ PA3 keeps assessments, results and notifications scoped to the application and role (4529.966401ms)
-✔ PA3 generates from offset club slots and explains missing selected rooms (1010.256998ms)
-✔ Executive drafts have independent identities and empty setup (1297.979587ms)
-✔ Executive draft replacement preserves nested IDs and rejects duplicates atomically (846.414488ms)
-✔ Campaign publication validates saved rows and preserves historical discovery by ID (6227.941455ms)
-✔ Superseded confirmed campaigns reserve shared applicant, interviewer and room time (3335.598974ms)
-✔ theme preference defaults to light and accepts only a saved dark preference (0.961476ms)
-✔ theme preference persists safely when storage is available or blocked (0.271715ms)
-✔ theme toggle switches between light and dark (0.973654ms)
-✔ the header exposes a labelled pressed-state theme switch and CSS dark surfaces (5.173171ms)
-✔ dark theme muted text keeps readable contrast on the dark page surface (2.037195ms)
+✔ screen-to-screen navigation is exposed as hash-route links, not buttons (7.400009ms)
+✔ application search and filter controls have visible labels (1.15946ms)
+✔ small slate and status text meet WCAG AA contrast on their backgrounds (1.964043ms)
+✔ M01 sends JSON with the caller token and returns nested empty lists intact (38.15881ms)
+✔ M01 rejects off-origin and normalized paths outside the API before fetching (0.822771ms)
+✔ M01 passes multipart bodies through and leaves the boundary to the browser (0.617655ms)
+✔ M01 retains a JSON field error and does not repeat a failed request (0.811073ms)
+✔ M01 keeps a protected PDF binary and forwards cancellation (1.818215ms)
+✔ M01 preserves HTTP status if an upstream error response is not JSON (0.407828ms)
+✔ M01 allows explicit recovery when an unchanged session retries a failed read (0.736436ms)
+✔ campaign validation rejects missing fields and inverted dates (2.426258ms)
+✔ a campaign with a completed period may still be configured for a closed-out prototype (0.667943ms)
+✔ screening decisions update only the selected application (0.454871ms)
+✔ schedule conflicts identify overlapping applicant, interviewer, and room use (1.607464ms)
+✔ schedule can only be confirmed after every gate passes (4.310698ms)
+✔ schedule summary counts exactly match each row state (0.200536ms)
+✔ confirmed schedules count confirmed rows separately from draft states (0.178276ms)
+✔ schedule generation picks the first conflict-free qualified slot per shortlisted application (0.420058ms)
+✔ publishing validates every department and position, including integer quotas (0.364865ms)
+✔ generation rejects invalid dates and windows before producing a draft (1.033028ms)
+✔ changing any scheduling setting invalidates an existing draft (2.437378ms)
+✔ confirmation rechecks assignment data instead of trusting cached Proposed status (7.05872ms)
+✔ generation respects applicant, interviewer and room availability without rejecting applications (2.046374ms)
+✔ initial totals remain coherent and newly shortlisted applications cannot disappear (0.783282ms)
+✔ generation advances to a slot shared by the applicant, interviewer and room (0.570849ms)
+✔ legacy browser state gains fixture availability and persisted scheduling settings (0.505415ms)
+✔ draft campaigns and application dates outside the receiving period block confirmation (0.72056ms)
+✔ PA3 contract keeps the baseline assertions and pairs every draft example (2.04392ms)
+✔ PA3 mock replays all 44 current contract examples (7753.571938ms)
+✔ PA3 mock replays contract examples in resource file order (4097.455346ms)
+✔ Executive review keeps filter totals, private notes and schedule revisions scoped (2850.469785ms)
+✔ PA3 mock mode restarts preserve login tokens and empty nested data (2891.252902ms)
+✔ PA3 keeps assessments, results and notifications scoped to the application and role (4544.930344ms)
+✔ PA3 generates from offset club slots and explains missing selected rooms (1018.845916ms)
+✔ Executive drafts have independent identities and empty setup (1304.042449ms)
+✔ Executive draft replacement preserves nested IDs and rejects duplicates atomically (844.257702ms)
+✔ Campaign publication validates saved rows and preserves historical discovery by ID (6224.484559ms)
+✔ Superseded confirmed campaigns reserve shared applicant, interviewer and room time (3342.012369ms)
+✔ theme preference defaults to light and accepts only a saved dark preference (0.979262ms)
+✔ theme preference persists safely when storage is available or blocked (0.337349ms)
+✔ theme toggle switches between light and dark (0.943847ms)
+✔ the header exposes a labelled pressed-state theme switch and CSS dark surfaces (4.561818ms)
+✔ dark theme muted text keeps readable contrast on the dark page surface (2.151882ms)
 ℹ tests 43
 ℹ suites 0
 ℹ pass 43
@@ -77,7 +77,7 @@ npm notice run node --test tests/*.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 34905.533435
+ℹ duration_ms 34971.7556
 [EXIT 0 — PASS]
 
 ================================================================
@@ -91,12 +91,12 @@ npm notice run vitest run
 
  RUN  v5.1.2 /tmp/clubflow-pa5-fresh/client
 
- ✓ src/features/pa3/workflow.client.test.jsx (5 tests) 300ms
+ ✓ src/features/pa3/workflow.client.test.jsx (5 tests) 289ms
 
  Test Files  1 passed (1)
       Tests  5 passed (5)
-   Start at  20:08:51
-   Duration  1.17s (environment 37%, tests 28%, transform 24%, import 11%)
+   Start at  20:20:28
+   Duration  1.10s (environment 39%, tests 29%, transform 21%, import 11%)
 
 [EXIT 0 — PASS]
 
@@ -116,7 +116,7 @@ computing gzip size...
 dist/index.html                   0.94 kB │ gzip:  0.55 kB
 dist/assets/index-CrXN4sEC.css   32.07 kB │ gzip:  7.34 kB
 dist/assets/index-Cua92BHF.js   319.76 kB │ gzip: 99.17 kB
-✓ built in 924ms
+✓ built in 892ms
 [EXIT 0 — PASS]
 
 ================================================================
@@ -139,10 +139,10 @@ CMD : (cd server && go test -race -count=1 -timeout 4m ./...)
 ----------------------------------------------------------------
 ?   	clubflow/server/cmd/api	[no test files]
 ?   	clubflow/server/cmd/seed	[no test files]
-ok  	clubflow/server/internal/app	1.014s
-ok  	clubflow/server/internal/auth	2.973s
+ok  	clubflow/server/internal/app	1.013s
+ok  	clubflow/server/internal/auth	3.014s
 ?   	clubflow/server/internal/config	[no test files]
-ok  	clubflow/server/internal/domain	1.010s
+ok  	clubflow/server/internal/domain	1.011s
 ?   	clubflow/server/internal/httpapi	[no test files]
 ?   	clubflow/server/internal/repo/postgres	[no test files]
 ?   	clubflow/server/internal/service	[no test files]
@@ -156,8 +156,8 @@ CMD : (cd server && TEST_DATABASE_URL="postgres://clubflow:clubflow@127.0.0.1:55
 ----------------------------------------------------------------
 ?   	clubflow/server/cmd/api	[no test files]
 ?   	clubflow/server/cmd/seed	[no test files]
-ok  	clubflow/server/internal/app	104.876s
-ok  	clubflow/server/internal/auth	3.096s
+ok  	clubflow/server/internal/app	104.637s
+ok  	clubflow/server/internal/auth	3.260s
 ?   	clubflow/server/internal/config	[no test files]
 ok  	clubflow/server/internal/domain	1.012s
 ?   	clubflow/server/internal/httpapi	[no test files]
