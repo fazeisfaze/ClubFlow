@@ -18,13 +18,20 @@ export default function MyApplications({ token }) {
       {({ applications }) =>
         applications.length ? (
           <div className="grid gap-4 md:grid-cols-2">
-            {applications.map((application) => (
+            {applications.map((application, index) => (
               <Card
                 key={application.id}
                 title={application.position}
-                subtitle={statuses[application.screeningStatus]}
+                action={
+                  <span
+                    className={`status-pill status-${String(application.screeningStatus).toLowerCase()}`}
+                  >
+                    {statuses[application.screeningStatus]}
+                  </span>
+                }
+                className={`bento-card-accent-${index % 4}`}
               >
-                <div className="space-y-2 p-5">
+                <div className="space-y-3 p-5">
                   {selected === application.id && (
                     <p role="status" className="font-semibold text-teal-800">
                       {params.get('submitted') === '1'
@@ -32,29 +39,42 @@ export default function MyApplications({ token }) {
                         : 'Hồ sơ đã nộp cho vị trí này.'}
                     </p>
                   )}
-                  <p className="break-all">Mã hồ sơ {application.id}</p>
-                  <p>
-                    Ngày nộp {formatDate(application.submittedAt.slice(0, 10))}
-                  </p>
-                  {application.interview ? (
-                    <p>
-                      Phỏng vấn ngày {formatDate(application.interview.date)},{' '}
-                      {application.interview.start}–{application.interview.end},{' '}
-                      {application.interview.room}
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <p className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-semibold text-slate-800">
+                      Mã hồ sơ{' '}
+                      <span className="tabular-mono">{application.id}</span>
                     </p>
-                  ) : (
-                    <p>Chưa có lịch phỏng vấn.</p>
-                  )}
-                  {application.result ? (
-                    <p>
-                      Kết quả{' '}
-                      {application.result.decision === 'PASS'
-                        ? 'Đạt'
-                        : 'Không đạt'}
+                    <p className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm text-slate-700">
+                      Ngày nộp {formatDate(application.submittedAt.slice(0, 10))}
                     </p>
-                  ) : (
-                    <p>Chưa công bố kết quả.</p>
-                  )}
+                  </div>
+                  <div className="rounded-lg border border-teal-200 bg-teal-50/60 px-3.5 py-2.5 text-sm text-slate-800">
+                    {application.interview ? (
+                      <p className="font-semibold text-teal-900">
+                        Phỏng vấn ngày {formatDate(application.interview.date)},{' '}
+                        {application.interview.start}–{application.interview.end}
+                        , {application.interview.room}
+                      </p>
+                    ) : (
+                      <p className="text-slate-600">
+                        Chưa có lịch phỏng vấn.
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-sm font-semibold">
+                    {application.result ? (
+                      <span
+                        className={`status-pill ${application.result.decision === 'PASS' ? 'status-confirmed' : 'status-rejected'}`}
+                      >
+                        Kết quả{' '}
+                        {application.result.decision === 'PASS'
+                          ? 'Đạt'
+                          : 'Không đạt'}
+                      </span>
+                    ) : (
+                      <p className="text-slate-600">Chưa công bố kết quả.</p>
+                    )}
+                  </div>
                 </div>
               </Card>
             ))}

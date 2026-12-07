@@ -228,14 +228,16 @@ export default function Apply({ token }) {
           );
         }
         return (
-          <div className="space-y-3">
-            <p>
-              {position
-                ? 'Chiến dịch đã đóng nhận hồ sơ.'
-                : 'Vị trí này không có trong chiến dịch đang công bố.'}
-            </p>
-            <ButtonLink href="#/public">Xem chiến dịch</ButtonLink>
-          </div>
+          <Card className="bento-card-accent-0 max-w-xl">
+            <div className="space-y-4 p-6">
+              <p className="font-semibold text-slate-800">
+                {position
+                  ? 'Chiến dịch đã đóng nhận hồ sơ.'
+                  : 'Vị trí này không có trong chiến dịch đang công bố.'}
+              </p>
+              <ButtonLink href="#/public">Xem chiến dịch</ButtonLink>
+            </div>
+          </Card>
         );
       }}
     </Resource>

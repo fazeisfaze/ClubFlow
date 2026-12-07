@@ -38,76 +38,93 @@ function ResultRow({ row, base, token }) {
   }
 
   return (
-    <article className="university-card rounded-2xl border border-slate-200 bg-white p-5">
-      <h3 className="break-all font-bold">
-        {id} · {row.applicant} — {row.position}
-      </h3>
-      {!row.assessment ? (
-        <p className="mt-3">Đang chờ đánh giá phỏng vấn.</p>
-      ) : (
-        <>
-          <p className="mb-4 mt-3 break-words">
-            <strong>Đánh giá:</strong> {row.assessment.feedback}
-          </p>
+    <article className="university-card bento-card-accent-0 flex flex-col justify-between rounded-xl bg-white p-5">
+      <div>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <h3 className="break-words font-display text-base font-extrabold text-slate-900">
+            {id} · {row.applicant} — {row.position}
+          </h3>
           {result?.publishedAt ? (
-            <div className="font-bold">
-              <p>Đã công bố {id}.</p>
-              <p>{result.decision === 'PASS' ? 'Đạt' : 'Không đạt'}</p>
-            </div>
+            <span
+              className={`status-pill ${result.decision === 'PASS' ? 'status-confirmed' : 'status-rejected'}`}
+            >
+              {result.decision === 'PASS' ? 'Đạt' : 'Không đạt'}
+            </span>
+          ) : !row.assessment ? (
+            <span className="status-pill status-unassigned">Chờ đánh giá</span>
           ) : (
-            <>
-              <form
-                className="space-y-3"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  action.run(
-                    async () =>
-                      setResult(
-                        await request(
-                          `/api/applications/${resourceId(id)}/result`,
-                          {
-                            method: 'PATCH',
-                            token,
-                            body: { decision },
-                          },
-                        ),
+            <span className="status-pill status-submitted">Chờ công bố</span>
+          )}
+        </div>
+        {!row.assessment ? (
+          <p className="mt-3 text-sm text-slate-600">
+            Đang chờ đánh giá phỏng vấn.
+          </p>
+        ) : (
+          <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-700">
+            <p className="break-words">
+              <strong className="text-slate-900">Đánh giá:</strong>{' '}
+              {row.assessment.feedback}
+            </p>
+          </div>
+        )}
+      </div>
+      {row.assessment && (
+        <div className="mt-4 border-t border-slate-100 pt-4">
+          {result?.publishedAt ? (
+            <p className="text-sm font-bold text-teal-800">Đã công bố {id}.</p>
+          ) : (
+            <form
+              className="space-y-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                action.run(
+                  async () =>
+                    setResult(
+                      await request(
+                        `/api/applications/${resourceId(id)}/result`,
+                        {
+                          method: 'PATCH',
+                          token,
+                          body: { decision },
+                        },
                       ),
-                    'Đã lưu quyết định.',
-                  );
-                }}
+                    ),
+                  'Đã lưu quyết định.',
+                );
+              }}
+            >
+              <Select
+                label={`Quyết định ${id}`}
+                id={`decision-${id}`}
+                value={decision}
+                onChange={(event) => setDecision(event.target.value)}
+                error={action.error?.fields?.decision}
+                required
               >
-                <Select
-                  label={`Quyết định ${id}`}
-                  id={`decision-${id}`}
-                  value={decision}
-                  onChange={(event) => setDecision(event.target.value)}
-                  error={action.error?.fields?.decision}
-                  required
-                >
-                  <option value="">Chọn quyết định</option>
-                  <option value="PASS">Đạt</option>
-                  <option value="FAIL">Không đạt</option>
-                </Select>
-                <div className="flex flex-wrap gap-2">
-                  <Button type="submit" disabled={action.busy}>
-                    Lưu {id}
+                <option value="">Chọn quyết định</option>
+                <option value="PASS">Đạt</option>
+                <option value="FAIL">Không đạt</option>
+              </Select>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={action.busy}>
+                  Lưu {id}
+                </Button>
+                {result?.decision === decision && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={action.busy}
+                    onClick={publish}
+                  >
+                    Công bố {id}
                   </Button>
-                  {result?.decision === decision && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      disabled={action.busy}
-                      onClick={publish}
-                    >
-                      Công bố {id}
-                    </Button>
-                  )}
-                </div>
-              </form>
-            </>
+                )}
+              </div>
+            </form>
           )}
           <ActionMessage action={action} />
-        </>
+        </div>
       )}
     </article>
   );
@@ -126,7 +143,7 @@ export default function Results({ base, token }) {
             applications.length === 0 ? (
               <p>Chưa có hồ sơ trong lịch đã xác nhận.</p>
             ) : (
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid items-start gap-3 md:grid-cols-2">
                 {applications.map((row) => (
                   <ResultRow
                     key={row.applicationId}

@@ -52,15 +52,15 @@ export function PageHeading({ eyebrow, title, description, action }) {
 }
 
 export function Card({ title, subtitle, action, children, className = '' }) {
-  return <section className={`university-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}>
-    {(title || subtitle || action) && <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6"><div>{title && <h2 className="font-display text-base font-extrabold text-slate-800">{title}</h2>}{subtitle && <p className="mt-1 text-base text-slate-500">{subtitle}</p>}</div>{action}</div>}
+  return <section className={`university-card overflow-hidden rounded-xl border border-teal-200 bg-white ${className}`}>
+    {(title || subtitle || action) && <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-slate-50/70 px-5 py-4 sm:px-6"><div>{title && <h2 className="font-display text-base font-extrabold text-slate-900">{title}</h2>}{subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}</div>{action}</div>}
     {children}
   </section>;
 }
 
 export function Notice({ children, tone = 'teal' }) {
   const styles = tone === 'amber' ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-teal-200 bg-teal-50 text-teal-950';
-  return <div className={`university-notice flex items-start gap-3 rounded-xl border px-4 py-3 text-base leading-6 ${styles}`} role="status"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white/70 font-extrabold">i</span><div>{children}</div></div>;
+  return <div className={`university-notice flex items-start gap-3 rounded-xl border px-4 py-3 text-base leading-6 ${styles}`} role="status"><svg aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4m0-4h.01" /></svg><div>{children}</div></div>;
 }
 
 export function StatusMessage({ children, role = 'status' }) {

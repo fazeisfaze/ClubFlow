@@ -34,22 +34,108 @@ function conflictText({ kind, otherApplicationId }) {
   return `Trùng ${resources[kind]}: ${otherApplicationId}`;
 }
 
-function Editor({ row, setup, onSave, action }) {
+function Editor({ row, setup, onSave, onClose, action }) {
   const fields = action.error?.fields;
+  const dialog = useRef(null);
   const start = useRef(null);
+
   useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
     start.current?.focus();
+    return () => element.close();
   }, []);
+
+  const statusKey = String(row.status || '').toLowerCase();
+
   return (
-    <Card title={`Chỉnh lượt ${row.applicationId}`}>
+    <dialog
+      ref={dialog}
+      aria-labelledby="schedule-editor-title"
+      className="m-auto max-h-[90dvh] w-[min(38rem,calc(100%-2rem))] overflow-auto rounded-xl border border-teal-200 bg-white p-0 text-slate-800 backdrop:bg-slate-950/60"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === dialog.current) onClose();
+      }}
+    >
+      <div className="flat-brand-header sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <svg
+            aria-hidden="true"
+            className="h-5 w-5 shrink-0 text-sky-300"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+          </svg>
+          <h2
+            id="schedule-editor-title"
+            className="font-display text-lg font-extrabold text-white"
+          >
+            Chỉnh lượt {row.applicationId}
+          </h2>
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          className="!border-sky-400/40 !bg-sky-950/50 !text-white hover:!bg-sky-900/80"
+          onClick={onClose}
+        >
+          <svg
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+          <span>Đóng</span>
+        </Button>
+      </div>
+
       <form
-        className="space-y-4 p-5"
+        className="space-y-5 p-5 sm:p-6"
         onSubmit={(event) => {
           event.preventDefault();
           onSave(Object.fromEntries(new FormData(event.currentTarget)));
         }}
       >
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3">
+          <div className="min-w-0">
+            <p className="font-display text-base font-extrabold text-slate-900">
+              {row.applicationId} · {row.applicant}
+            </p>
+            <p className="text-sm font-semibold text-teal-700">
+              {row.position}
+            </p>
+          </div>
+          <span className={`status-pill status-${statusKey}`}>
+            {statuses[row.status]}
+          </span>
+        </div>
+
+        {row.conflicts.length > 0 && (
+          <ul className="space-y-1 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700">
+            {row.conflicts.map(({ kind, otherApplicationId }) => (
+              <li key={`${kind}:${otherApplicationId}`}>
+                {conflictText({ kind, otherApplicationId })}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="grid gap-4 sm:grid-cols-3">
           <Input
             ref={start}
             id="edit-start"
@@ -97,11 +183,19 @@ function Editor({ row, setup, onSave, action }) {
               ))}
           </Select>
         </div>
-        <Button type="submit" disabled={action.busy}>
-          Cập nhật lượt
-        </Button>
+
+        <ActionMessage action={action} />
+
+        <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-200 pt-4">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Hủy
+          </Button>
+          <Button type="submit" disabled={action.busy}>
+            Cập nhật lượt
+          </Button>
+        </div>
       </form>
-    </Card>
+    </dialog>
   );
 }
 
@@ -113,7 +207,8 @@ function Timetable({
   conflictTarget,
   firstConflictId,
 }) {
-  if (rows.length === 0) return <p className="p-5">Chưa có lượt phỏng vấn.</p>;
+  if (rows.length === 0)
+    return <p className="p-6 text-slate-600">Chưa có lượt phỏng vấn.</p>;
   return (
     <div
       className="overflow-x-auto"
@@ -121,74 +216,171 @@ function Timetable({
       aria-label="Bảng lịch phỏng vấn"
       tabIndex={0}
     >
-      <table className="w-full text-left">
-        <thead className="bg-teal-50 text-teal-900">
+      <table className="w-full border-collapse text-left max-sm:block">
+        <thead className="border-b border-teal-200 bg-teal-50/80 text-xs font-extrabold uppercase tracking-wider text-teal-900 max-sm:sr-only">
           <tr>
-            <th scope="col" className="w-3/5 p-2 sm:p-3">
+            <th scope="col" className="w-3/5 px-4 py-3 sm:px-6">
               {locked ? 'Hồ sơ' : 'Hồ sơ và trạng thái'}
             </th>
-            <th scope="col" className="p-2 sm:p-3">
+            <th scope="col" className="px-4 py-3 sm:px-6">
               Giờ và phòng
             </th>
           </tr>
         </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr
-              key={row.id}
-              className="border-b border-slate-200 align-top"
-              ref={row.id === firstConflictId ? conflictTarget : undefined}
-              tabIndex={row.id === firstConflictId ? -1 : undefined}
-            >
-              <th scope="row" className="p-2 sm:p-3">
-                <span className="block break-all">
-                  {row.applicationId} · {row.applicant}
-                </span>
-                <span className="block break-normal font-normal">
-                  {row.position}
-                </span>
-                {!locked && (
-                  <div className="mt-2 font-normal">
-                    <p
-                      className={`font-bold ${row.status === 'CONFLICT' ? 'text-red-700' : 'text-teal-800'}`}
+        <tbody className="divide-y divide-slate-200 max-sm:block">
+          {rows.map((row) => {
+            const isConflict = row.status === 'CONFLICT';
+            const statusKey = String(row.status || '').toLowerCase();
+            return (
+              <tr
+                key={row.id}
+                className={`align-top transition-colors max-sm:block ${
+                  isConflict
+                    ? 'bg-red-50/50 hover:bg-red-50/80'
+                    : 'hover:bg-teal-50/35'
+                }`}
+                ref={row.id === firstConflictId ? conflictTarget : undefined}
+                tabIndex={row.id === firstConflictId ? -1 : undefined}
+              >
+                <th
+                  scope="row"
+                  className="px-4 py-4 font-normal max-sm:block max-sm:pb-2 sm:px-6"
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={`tabular-mono mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xs font-extrabold ${
+                        isConflict
+                          ? 'bg-red-100 text-red-800'
+                          : 'bg-teal-50 text-teal-800'
+                      }`}
                     >
-                      {statuses[row.status]}
-                    </p>
-                    {row.conflicts.length > 0 ? (
-                      <ul className="text-red-700">
-                        {row.conflicts.map(({ kind, otherApplicationId }) => (
-                          <li key={`${kind}:${otherApplicationId}`}>
-                            {conflictText({ kind, otherApplicationId })}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      row.reason && <p>{row.reason}</p>
-                    )}
+                      {String(row.applicationId || 'HS').slice(0, 4)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="break-words font-display text-base font-extrabold text-slate-900">
+                          {row.applicationId} · {row.applicant}
+                        </span>
+                        <span className={`status-pill status-${statusKey}`}>
+                          {statuses[row.status]}
+                        </span>
+                      </div>
+                      <p className="mt-1 break-words text-sm font-semibold text-teal-700">
+                        {row.position}
+                      </p>
+                      {!locked && (
+                        <div className="mt-2.5">
+                          {row.conflicts.length > 0 ? (
+                            <ul className="space-y-1 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+                              {row.conflicts.map(
+                                ({ kind, otherApplicationId }) => (
+                                  <li key={`${kind}:${otherApplicationId}`}>
+                                    {conflictText({ kind, otherApplicationId })}
+                                  </li>
+                                ),
+                              )}
+                            </ul>
+                          ) : (
+                            row.reason && (
+                              <p className="text-sm text-slate-600">
+                                {row.reason}
+                              </p>
+                            )
+                          )}
+                        </div>
+                      )}
+                      {editable && (
+                        <Button
+                          className="mt-3 whitespace-nowrap px-3"
+                          variant="secondary"
+                          type="button"
+                          onClick={() => onEdit(row.id)}
+                        >
+                          <svg
+                            aria-hidden="true"
+                            className="h-4 w-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                          </svg>
+                          <span>Sửa {row.applicationId}</span>
+                        </Button>
+                      )}
+                    </div>
                   </div>
-                )}
-                {editable && (
-                  <Button
-                    className="mt-2 px-2"
-                    variant="secondary"
-                    type="button"
-                    onClick={() => onEdit(row.id)}
-                  >
-                    Sửa {row.applicationId}
-                  </Button>
-                )}
-              </th>
-              <td className="p-2 sm:p-3">
-                <span className="whitespace-nowrap font-semibold">
-                  {row.start ? `${row.start}–${row.end}` : '—'}
-                </span>
-                {row.room && <span className="block">{row.room}</span>}
-                {row.interviewer && (
-                  <span className="block">{row.interviewer}</span>
-                )}
-              </td>
-            </tr>
-          ))}
+                </th>
+                <td className="px-4 py-4 max-sm:block max-sm:pt-2 sm:px-6">
+                  <div className="flex flex-col items-start gap-2">
+                    <span
+                      className={`tabular-mono inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-sm font-extrabold ${
+                        row.start
+                          ? 'border-teal-200 bg-teal-50 text-teal-900'
+                          : 'border-slate-200 bg-slate-50 text-slate-500'
+                      }`}
+                    >
+                      <svg
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.25"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                      <span>{row.start ? `${row.start}–${row.end}` : '—'}</span>
+                    </span>
+                    <div className="flex flex-wrap gap-1.5 text-sm">
+                      {row.room && (
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700">
+                          <svg
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 shrink-0 text-teal-700"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 9h2m-2 4h2m4-4h2m-2 4h2" />
+                          </svg>
+                          <span>{row.room}</span>
+                        </span>
+                      )}
+                      {row.interviewer && (
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700">
+                          <svg
+                            aria-hidden="true"
+                            className="h-3.5 w-3.5 shrink-0 text-slate-500"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                            <circle cx="12" cy="7" r="4" />
+                          </svg>
+                          <span>{row.interviewer}</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -340,20 +532,47 @@ function ScheduleBoard({ initial, setup, base, token }) {
         </Card>
       )}
       <ul
-        className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
         aria-label="Tổng hợp trạng thái"
       >
-        {Object.entries(statuses).map(([status, label]) => (
-          <li
-            key={status}
-            className="rounded-xl border border-slate-200 bg-white p-3"
-          >
-            <span className="block text-2xl font-extrabold">
-              {rows.filter((item) => item.status === status).length}
-            </span>
-            {label}
-          </li>
-        ))}
+        {Object.entries(statuses).map(([status, label]) => {
+          const accents = {
+            PROPOSED: ['kpi-accent-sky', 'bg-sky-500'],
+            CONFIRMED: ['kpi-accent-emerald', 'bg-emerald-600'],
+            UNASSIGNED: ['kpi-accent-amber', 'bg-amber-500'],
+            CONFLICT: ['kpi-accent-red', 'bg-red-600'],
+          };
+          const [accent, barColor] = accents[status] ?? [
+            'kpi-accent-primary',
+            'bg-teal-700',
+          ];
+          const count = rows.filter((item) => item.status === status).length;
+          const pct = rows.length ? Math.round((count / rows.length) * 100) : 0;
+          return (
+            <li
+              key={status}
+              className={`university-card ${accent} flex flex-col justify-between rounded-xl bg-white p-4`}
+            >
+              <div>
+                <span className="block text-xs font-bold uppercase tracking-wide text-slate-500">
+                  {label}
+                </span>
+                <span className="tabular-mono mt-1.5 block text-2xl font-extrabold text-slate-900">
+                  {count}
+                </span>
+              </div>
+              <span
+                aria-hidden="true"
+                className="mt-3 block h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+              >
+                <span
+                  className={`block h-full rounded-full ${barColor}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </span>
+            </li>
+          );
+        })}
       </ul>
       <Card title="Lịch theo hồ sơ">
         <Timetable
@@ -371,6 +590,7 @@ function ScheduleBoard({ initial, setup, base, token }) {
           row={row}
           setup={setup}
           action={action}
+          onClose={() => setSelected(null)}
           onSave={(body) =>
             change(
               `/api/schedules/${resourceId(schedule.id)}/assignments/${resourceId(row.id)}`,
