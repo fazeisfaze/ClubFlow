@@ -1,7 +1,7 @@
 name: Pull request labels
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, reopened, synchronize]
 
@@ -13,5 +13,4 @@ jobs:
   labeler:
     runs-on: ubuntu-latest
     steps:
-      # Read configuration from the base branch. Never check out or execute PR code here.
       - uses: actions/labeler@v5
