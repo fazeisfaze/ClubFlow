@@ -4,7 +4,7 @@
 
 | Member | Student ID | Git Identity | Parts of ClubFlow Owned |
 | --- | --- | --- | --- |
-| **Huynh Thanh Phuc** | `24121705` | `fazeisfaze` / `Huỳnh Thanh Phúc` | PA#2 React + Tailwind prototype, university/dark theme & accessibility fixes; PA#3 Member B workflow (`M01` shared API transport, `M06` public campaign, scheduling/interviews/results, shared Node mock); PA#4 Go + Chi v5 + `pgx/v5` + PostgreSQL 17 backend (`server/`, `BACKEND.md`, R1–R8/S1–S5 integration tests); PA#5 CI, fresh-clone gate verification, and release evidence. |
+| **Huynh Thanh Phuc** | `24127105` | `fazeisfaze` / `Huỳnh Thanh Phúc` | PA#2 React + Tailwind prototype, university/dark theme & accessibility fixes; PA#3 Member B workflow (`M01` shared API transport, `M06` public campaign, scheduling/interviews/results, shared Node mock); PA#4 Go + Chi v5 + `pgx/v5` + PostgreSQL 17 backend (`server/`, `BACKEND.md`, R1–R8/S1–S5 integration tests); Final Bento-Box Modern Flat UI upgrade (PR #17, `f4191b4` / `ef7a1b0`); PA#5 CI, fresh-clone gate verification, and release evidence. |
 | **Nguyen Diep Than** | `24127120` | `NDThan_Foreigner` / `NGUYEN DIEP THAN` | CI workflow & PR policy foundation (`.github/workflows/ci.yml`, `pr.yml`, `labeler.yml`, `eslint.config.js`, `.prettierrc.json`, `scripts/browser-check.mjs`, initial `HARNESS.md`); PA#3 Member A integration (Campaign Editor, Apply, Screening, `HashRouter`, full contract replay lane, integrated browser/Nu verification, slot integrity & shared calendar occupancy fixes); PA#5 Member A dossier (`specs/029-pa5-member-a-harness/`, `checks/pa5-member-a.md`, `checks/ci-runs-red-green.png`). |
 
 ---
@@ -19,18 +19,18 @@ Every automated gate runs locally via a single documented command and runs ident
 | **JS/React Linting** | Unused imports, React hook/JSX errors, and JS correctness across `client/`, `src/`, `scripts/`, `tests/`, `mock/` | ESLint 9.39 + `eslint-plugin-react` | `npm run lint` | Local CLI, CI (`React and Tailwind`) | `be39fbc` | Local red run before `be39fbc` caught unused import in application review screen (`checks/ci-validation.md`); also proven in PA#5 planted-failure test. |
 | **Root Unit & Contract Replay Tests** | Node transport tests, domain invariants, and full PA#3 HTTP contract replay (44 examples) | Node built-in test runner (`node --test`) | `PA3_FULL_REPLAY=1 npm test` | Local CLI, CI (`React and Tailwind`) | `be39fbc` (full replay added in `2089d13`) | Hosted CI red run `#40` (`47497353779`, commit `b1c408c`) when PA#4 `docs/api/` edits broke PA#3 replay; fixed in `c44d869` (green in CI `#42`, `47497642257`). Also stale schedule/result replay at `f3dbb3e` → `d91d9e0` and TDD RED commits `6165247`, `100f91c`, `99a9da7`, `f9ec03e`, `45cc19b`. |
 | **React Component Tests** | React Router flows, Apply form validation, word/size limits, and session clearing in jsdom | Vitest + Testing Library (`client/`) | `npm run test:client` | Local CLI, CI (`React and Tailwind`) | `2089d13` | Local red runs on dual-React invalid hook error and jsdom `FormData` file-input mismatch (`AI-LOG.md`, `2026-11-30`; fixed in `b03b0e3` and `2089d13`). |
-| **Production Build** | Zero-error Vite + Tailwind CSS production bundle (`client/dist/`, preserving PA#2 `dist/`) | Vite 7 + `@tailwindcss/vite` | `npm run build` | Local CLI, CI (`React and Tailwind`) | `be39fbc` | Verified on every push in CI; proven to fail on syntax error in PA#5 planted-failure check. |
+| **Production Build** | Zero-error Vite + Tailwind CSS production bundle (`client/dist/`, preserving PA#2 `dist/`) | Vite 7 + `@tailwindcss/vite` | `npm run build` | Local CLI, CI (`React and Tailwind`) | `be39fbc` | Verified on every push in CI; verbatim exit-1 failure on planted JSX syntax error captured in [checks/planted-failures.txt](checks/planted-failures.txt). |
 | **Browser & Nu HTML Validation** | Renders `#/campaign`, `#/applications`, `#/schedule` at 360/768/1280 px, checks overflow/console/external requests, and runs Nu HTML Checker | Playwright 1.57 + `vnu-jar` (Java 21+) | `npm run test:browser` | Local CLI (Chromium), CI (`React and Tailwind`) | `be39fbc` | Hosted CI red run `#1` (`46247628456`, commit `be39fbc`) failed Playwright Chromium setup on Ubuntu 26.04; fixed in `4883f73` (`ubuntu-24.04`, green run `46247722787`, captured in `checks/ci-runs-red-green.png`). |
-| **PA#3 Browser & Mock-Mode Walkthroughs** | End-to-end Playwright checks for Member A campaign flow, public campaign view, and Member B flow across `normal`, `slow`, `error`, and `empty` mock modes | Playwright 1.57 + Node | `node scripts/check-pa3-a-campaign.mjs`, `node scripts/check-public-campaign.mjs`, `for mode in normal slow error empty; do MOCK_MODE="$mode" node scripts/check-pa3.mjs; done` | Local CLI (Chromium), CI (`React and Tailwind`) | `2089d13` | Local red runs on unknown-route timeout and spacing-sensitive theme regression (`AI-LOG.md`, `2026-11-30`; fixed in `b03b0e3` and `2089d13`). |
-| **Go Formatting** | Canonical `gofmt` formatting across all Go packages in `server/` | `gofmt` | `cd server && test -z "$(gofmt -l .)"` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Verified on every push in CI; proven to exit nonzero on unformatted Go file in PA#5 planted-failure check. |
-| **Go Static Analysis** | Static correctness across unit and `integration`-tagged Go packages | `go vet` | `cd server && go vet -tags integration ./...` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Verified on every push in CI; proven to exit nonzero on unreachable/printf defect in PA#5 planted-failure check. |
+| **PA#3 Browser & Mock-Mode Walkthroughs** | End-to-end Playwright checks for Member A campaign flow, public campaign view, and Member B flow across `normal`, `slow`, `error`, and `empty` mock modes | Playwright 1.57 + Node | `node scripts/check-pa3-a-campaign.mjs`, `node scripts/check-public-campaign.mjs`, `for mode in normal slow error empty; do MOCK_MODE="$mode" node scripts/check-pa3.mjs; done` | Local CLI (Chromium), CI (`React and Tailwind`) | `2089d13` | Local red runs on unknown-route timeout and spacing-sensitive theme regression (`AI-LOG.md`, `2026-11-30`; fixed in `b03b0e3` and `2089d13`), plus Nu HTML `<dl>` validator failure during PR #17 UI review (`f4191b4`); verbatim exit-1 failure transcripts for `check-public-campaign.mjs` and `check-pa3.mjs` captured in [checks/planted-failures.txt](checks/planted-failures.txt). |
+| **Go Formatting** | Canonical `gofmt` formatting across all Go packages in `server/` | `gofmt` | `cd server && test -z "$(gofmt -l .)"` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Verified on every push in CI; verbatim exit-1 failure on unformatted `internal/domain/models.go` captured in [checks/planted-failures.txt](checks/planted-failures.txt). |
+| **Go Static Analysis** | Static correctness across unit and `integration`-tagged Go packages | `go vet` | `cd server && go vet -tags integration ./...` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Verified on every push in CI; verbatim exit-1 failure on self-assignment defect in `internal/app/router.go` captured in [checks/planted-failures.txt](checks/planted-failures.txt). |
 | **Go Unit Tests + Race Detector** | Pure domain, config, auth, and HTTP unit tests without PostgreSQL | `go test -race` + Testify | `cd server && go test -race -count=1 -timeout 4m ./...` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Hosted CI red run `#40` (`47497353779`, commit `b1c408c`) failed because `pa4_integration_test.go` lacked `//go:build integration`; fixed in `c44d869` (green in CI `#42`, `47497642257`). Also readiness 404 before route wiring in `checks/ci-validation.md`. |
 | **Go PostgreSQL 17 Integration Tests** | Full R1–R8 business rules & S1–S5 security tests against disposable PostgreSQL 17 (`clubflow_test`) | `go test -race -tags integration` + PostgreSQL 17 | `cd server && go test -race -tags integration -p 1 -count=1 -timeout 4m ./...` | Local CLI (Docker PG17), CI (`PostgreSQL integration`) | `be39fbc` (PA#4 suite in `8e44b81`) | Local red runs recorded in `b38668a` (`verify/red/pa4-*.txt`: `TestR1_CampaignPublishValidation`, `TestR6_EditRevalidationConflicts`, `TestR7_ConfirmConditionsAndFreeze`, `TestS2_MissingJWTSecretFailsStartup`); later review-driven regressions fixed in `29e62ee`, `8b0a4e6`, `b1c408c`, and Windows startup fix `c6be943`. |
-| **Go Build** | Compiles `cmd/api`, `cmd/seed`, and all internal packages | `go build` | `cd server && go build ./...` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Verified on every push in CI (`Chi and Testify`). |
-| **Workflow & Shell Automation Checks** | GitHub Actions YAML linting and Bash syntax checks on Spec Kit scripts | `actionlint@v1.7.11` + `bash -n` | `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11` and `for s in .specify/scripts/bash/*.sh; do bash -n "$s" \|\| exit 1; done` | Local CLI, CI (`Workflow and Spec Kit checks`) | `be39fbc` | Verified on every push in CI; proven to fail on invalid YAML/shell syntax in PA#5 planted-failure check. |
+| **Go Build** | Compiles `cmd/api`, `cmd/seed`, and all internal packages | `go build` | `cd server && go build ./...` | Local CLI, CI (`Chi and Testify`) | `be39fbc` | Verified on every push in CI; verbatim exit-1 failure on undefined symbol in `internal/app/router.go` captured in [checks/planted-failures.txt](checks/planted-failures.txt). |
+| **Workflow & Shell Automation Checks** | GitHub Actions YAML linting and Bash syntax checks on Spec Kit scripts | `actionlint@v1.7.11` + `bash -n` | `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11` and `for s in .specify/scripts/bash/*.sh; do bash -n "$s" \|\| exit 1; done` | Local CLI, CI (`Workflow and Spec Kit checks`) | `be39fbc` | Verified on every push in CI; verbatim exit-1 failure transcripts for both `actionlint` and `bash -n` captured in [checks/planted-failures.txt](checks/planted-failures.txt). |
 | **Branch & PR Title Policy** | Enforces `<type>/<short-description>` branches and Conventional Commits PR titles | GitHub Actions script (`.github/workflows/pr.yml`) | Runs automatically on `pull_request` | CI (`Pull request policy`) | `be39fbc` | Hosted CI red runs `46251721514` (`pa3/b-contract-review`), `46417996483` (`Release PA3...`), and `47497389582` (`100x/pa4-go-backend`); green after renaming to `feat/pa4-go-backend` (`47497655736`). |
 
-Visual evidence: [Current Actions runs](checks/ci-runs.png) · [Historical red-to-green capture](checks/ci-runs-red-green.png) · [Fresh-clone gate log](checks/gates-final.txt) · [Member A local verification](checks/pa5-member-a.md).
+Visual evidence: [Current Actions runs](checks/ci-runs.png) · [Historical red-to-green capture](checks/ci-runs-red-green.png) · [Fresh-clone gate log](checks/gates-final.txt) · [Planted-failure transcripts](checks/planted-failures.txt) · [Member A local verification](checks/pa5-member-a.md).
 
 ---
 
@@ -47,9 +47,10 @@ git clone <repo-path-or-url> clubflow-fresh
 cd clubflow-fresh
 git checkout final
 
-# 1. Install frontend dependencies (root and client/)
+# 1. Install frontend dependencies (root and client/) and Playwright Chromium
 npm ci
 npm ci --prefix client
+npx --no-install playwright install chromium
 
 # 2. Start disposable PostgreSQL 17 for backend integration tests
 docker run -d --rm --name clubflow-pg-gate \
@@ -68,12 +69,10 @@ npm run lint
 PA3_FULL_REPLAY=1 npm test
 npm run test:client
 npm run build
-# Optional browser, Nu HTML & PA#3 mock-mode gates (require Chromium via Playwright or BROWSER_EXECUTABLE):
-# npx --no-install playwright install chromium
-# npm run test:browser
-# node scripts/check-pa3-a-campaign.mjs
-# node scripts/check-public-campaign.mjs
-# for mode in normal slow error empty; do MOCK_MODE="$mode" node scripts/check-pa3.mjs; done
+npm run test:browser
+node scripts/check-pa3-a-campaign.mjs
+node scripts/check-public-campaign.mjs
+for mode in normal slow error empty; do MOCK_MODE="$mode" node scripts/check-pa3.mjs; done
 
 # Backend gates (from server/)
 (cd server && test -z "$(gofmt -l .)")
@@ -90,7 +89,7 @@ for s in .specify/scripts/bash/*.sh; do bash -n "$s" || exit 1; done
 docker stop clubflow-pg-gate
 ```
 
-*Note on `npm run test:browser`:* In hosted CI (`React and Tailwind`), Chromium is installed automatically on `ubuntu-24.04` and all browser/Nu HTML checks pass (see `checks/ci-runs.png`, run `#42` / `#43`). In environments without a preinstalled Chromium binary, run `npx --no-install playwright install chromium` (or set `BROWSER_EXECUTABLE`) before `npm run test:browser`.
+*Note on `npm run test:browser`:* Both local fresh-clone runs (after `npx --no-install playwright install chromium` or with `BROWSER_EXECUTABLE`) and hosted GitHub Actions CI (`React and Tailwind` on `ubuntu-24.04`, e.g. run `#62` / `47793284416`) execute all four Playwright/Nu HTML checks and pass cleanly (recorded verbatim in `checks/gates-final.txt` and `checks/ci-runs.png`).
 
 ---
 
@@ -157,8 +156,8 @@ The following actions in ClubFlow cannot be undone with one command or require h
 
 | Irreversible / Human-Gated Action | Who Ran / Owns It | Where It Is Recorded |
 | --- | --- | --- |
-| **Merging PRs and pushing to `main` / `staging`** | `NDThan_Foreigner` (PR #6–#11 merges, e.g. `3ead6d6`, `1ab5bd5`) & `fazeisfaze` (PR #1–#5 merges, e.g. `56a6e0d`; PR #13–#16 integration) | Git merge commits (`56a6e0d`, `3ead6d6`, `1ab5bd5`), `.github/workflows/pr.yml` (branch/title policy), `docs/decisions/PA3-A-integration-decisions.md`, and `AGENTS.md` `## Never` ("Never push directly to `main`... without explicit human sign-off"). |
-| **Resetting or migrating a shared database** | Human operator only (`fazeisfaze` / `NDThan_Foreigner`); CI uses disposable `postgres:17` containers | `AGENTS.md` `## Never` ("Never change the database schema outside `server/migrations/`" and "Never reset/migrate a shared database without explicit human sign-off"); `server/migrations/001_init.sql` (commit `8e44b81`). |
+| **Merging PRs and pushing to `main` / `staging`** | `NDThan_Foreigner` (PR #6–#11 merges, e.g. `3ead6d6`, `1ab5bd5`) & `fazeisfaze` (PR #1–#5 merges, e.g. `56a6e0d`; PR #13–#17 merges including `4e7d60c`, `74aa1b5`, `875baae`, `a86f8b4`, `ef7a1b0`) | Git merge commits (`56a6e0d`, `3ead6d6`, `1ab5bd5`, `4e7d60c`, `ef7a1b0`), `.github/workflows/pr.yml` (branch/title policy), GitHub repository branch protection on `main`, `docs/decisions/PA3-A-integration-decisions.md`, and `AGENTS.md` `## Never` ("Never push directly to `main`... without explicit human sign-off"). |
+| **Resetting or migrating a shared database** | Human operator only (`fazeisfaze` / `NDThan_Foreigner`); no shared production database was reset or migrated during development (all local and CI verification used disposable Docker/Actions `postgres:17` containers) | `AGENTS.md` `## Never` ("Never change the database schema outside `server/migrations/`" and "Never reset/migrate a shared database without explicit human sign-off"); `server/migrations/001_init.sql` (authored by `fazeisfaze` in `8e44b81`). |
 | **Confirming an interview schedule (becomes read-only) & publishing applicant results** | Executive human role in ClubFlow (never auto-confirmed on generation; explicit confirmation & publication endpoints) | Server-enforced in `server/internal/service/schedule_service.go` (`ConfirmSchedule`) and `interview_result_service.go` (`PublishResult`), proven by `TestR7_ConfirmConditionsAndFreeze` and `TestR8_AssessmentsResultsAndNotifications`. |
 | **Real student CV / PII & secret hygiene** | Both teammates (`fazeisfaze`, `NDThan_Foreigner`) | `AGENTS.md` `## Never` ("Never commit `.env` or any live secret/credential" and "Never put a real student's CV or personal data in a prompt, fixture, or seed data"). Verified by `git log --all -- "**/.env"` (0 commits) and `git grep` secret scan (0 matches); root `.env.example` (`8b6ba12`) lists all variables without values, and `server/.env.example` holds only local placeholder strings. |
 | **Work intentionally not delegated to the assistant** | `fazeisfaze` & `NDThan_Foreigner` — final PR merge/approval decisions, tagging `final`, zipping the submission, and calibrating honest self-assessment marks (`SELF_ASSESSMENT_REPORT.md`) because the assistant cannot hold academic accountability or merge authority | Recorded in `AI-LOG.md` under `PA#5` (`2026-12-06 — Human-only governance & release decisions`, `Tool: none`), `PA#3` (`Rejected` lines refusing assistant claims of lecturer scores), and `checks/pa5-member-a.md`. |

@@ -1,75 +1,91 @@
-# ClubFlow PA#5 — Fresh-Clone Gate Verification Output
-# Date: 2026-12-06T20:19:46+07:00
-# Branch: 100x/pa5-harness-dossier  Commit: 8c58759
-# Fresh clone directory: /tmp/clubflow-pa5-fresh
+# ClubFlow PA#5 Fresh-Clone Gate Verification Output
+# Date: 2026-12-07T17:07:49+07:00
+# Branch: docs/pa5-rubric-remediation  Commit: e00865e
+# Fresh Clone Path: /tmp/clubflow-fresh-gate
+# Prerequisites: Node v26.13.1, go version go1.27.4-X:nodwarf5 linux/amd64, Java openjdk version "27.0.1.1" 2026-11-17, PostgreSQL 17 (Docker)
 
 ================================================================
-GATE: JS/CI Formatting (Prettier)
-CMD : npm run format:check
+[SETUP] Fresh-copy dependency install (npm ci && npm ci --prefix client)
+----------------------------------------------------------------
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm warn deprecated eslint@9.39.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 313 packages in 2s
+npm warn install-scripts 2 packages had install scripts blocked because they are not covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   vnu-jar@26.11.28 (postinstall: node vnu-java-downloader.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+EXIT_CODE=0
+
+================================================================
+[1/16] Frontend Formatting (Prettier)
+CMD: npm run format:check
 ----------------------------------------------------------------
 npm notice run clubflow-prototype@1.0.0 format:check
 npm notice run prettier --check .github .prettierrc.json eslint.config.js scripts/browser-check.mjs package.json
 Checking formatting...
 All matched files use Prettier code style!
-[EXIT 0 — PASS]
+EXIT_CODE=0
 
 ================================================================
-GATE: JS/React Linting (ESLint)
-CMD : npm run lint
+[2/16] Frontend Linting (ESLint)
+CMD: npm run lint
 ----------------------------------------------------------------
 npm notice run clubflow-prototype@1.0.0 lint
 npm notice run eslint .
-[EXIT 0 — PASS]
+EXIT_CODE=0
 
 ================================================================
-GATE: Root Unit & Full PA3 Contract Replay Tests
-CMD : PA3_FULL_REPLAY=1 npm test
+[3/16] Root Unit & PA#3 Full Contract Replay (44 examples)
+CMD: PA3_FULL_REPLAY=1 npm test
 ----------------------------------------------------------------
 npm notice run clubflow-prototype@1.0.0 test
 npm notice run node --test tests/*.test.mjs
-✔ screen-to-screen navigation is exposed as hash-route links, not buttons (7.400009ms)
-✔ application search and filter controls have visible labels (1.15946ms)
-✔ small slate and status text meet WCAG AA contrast on their backgrounds (1.964043ms)
-✔ M01 sends JSON with the caller token and returns nested empty lists intact (38.15881ms)
-✔ M01 rejects off-origin and normalized paths outside the API before fetching (0.822771ms)
-✔ M01 passes multipart bodies through and leaves the boundary to the browser (0.617655ms)
-✔ M01 retains a JSON field error and does not repeat a failed request (0.811073ms)
-✔ M01 keeps a protected PDF binary and forwards cancellation (1.818215ms)
-✔ M01 preserves HTTP status if an upstream error response is not JSON (0.407828ms)
-✔ M01 allows explicit recovery when an unchanged session retries a failed read (0.736436ms)
-✔ campaign validation rejects missing fields and inverted dates (2.426258ms)
-✔ a campaign with a completed period may still be configured for a closed-out prototype (0.667943ms)
-✔ screening decisions update only the selected application (0.454871ms)
-✔ schedule conflicts identify overlapping applicant, interviewer, and room use (1.607464ms)
-✔ schedule can only be confirmed after every gate passes (4.310698ms)
-✔ schedule summary counts exactly match each row state (0.200536ms)
-✔ confirmed schedules count confirmed rows separately from draft states (0.178276ms)
-✔ schedule generation picks the first conflict-free qualified slot per shortlisted application (0.420058ms)
-✔ publishing validates every department and position, including integer quotas (0.364865ms)
-✔ generation rejects invalid dates and windows before producing a draft (1.033028ms)
-✔ changing any scheduling setting invalidates an existing draft (2.437378ms)
-✔ confirmation rechecks assignment data instead of trusting cached Proposed status (7.05872ms)
-✔ generation respects applicant, interviewer and room availability without rejecting applications (2.046374ms)
-✔ initial totals remain coherent and newly shortlisted applications cannot disappear (0.783282ms)
-✔ generation advances to a slot shared by the applicant, interviewer and room (0.570849ms)
-✔ legacy browser state gains fixture availability and persisted scheduling settings (0.505415ms)
-✔ draft campaigns and application dates outside the receiving period block confirmation (0.72056ms)
-✔ PA3 contract keeps the baseline assertions and pairs every draft example (2.04392ms)
-✔ PA3 mock replays all 44 current contract examples (7753.571938ms)
-✔ PA3 mock replays contract examples in resource file order (4097.455346ms)
-✔ Executive review keeps filter totals, private notes and schedule revisions scoped (2850.469785ms)
-✔ PA3 mock mode restarts preserve login tokens and empty nested data (2891.252902ms)
-✔ PA3 keeps assessments, results and notifications scoped to the application and role (4544.930344ms)
-✔ PA3 generates from offset club slots and explains missing selected rooms (1018.845916ms)
-✔ Executive drafts have independent identities and empty setup (1304.042449ms)
-✔ Executive draft replacement preserves nested IDs and rejects duplicates atomically (844.257702ms)
-✔ Campaign publication validates saved rows and preserves historical discovery by ID (6224.484559ms)
-✔ Superseded confirmed campaigns reserve shared applicant, interviewer and room time (3342.012369ms)
-✔ theme preference defaults to light and accepts only a saved dark preference (0.979262ms)
-✔ theme preference persists safely when storage is available or blocked (0.337349ms)
-✔ theme toggle switches between light and dark (0.943847ms)
-✔ the header exposes a labelled pressed-state theme switch and CSS dark surfaces (4.561818ms)
-✔ dark theme muted text keeps readable contrast on the dark page surface (2.151882ms)
+✔ screen-to-screen navigation is exposed as hash-route links, not buttons (7.534395ms)
+✔ application search and filter controls have visible labels (1.330305ms)
+✔ small slate and status text meet WCAG AA contrast on their backgrounds (3.144139ms)
+✔ M01 sends JSON with the caller token and returns nested empty lists intact (36.441875ms)
+✔ M01 rejects off-origin and normalized paths outside the API before fetching (0.58994ms)
+✔ M01 passes multipart bodies through and leaves the boundary to the browser (0.48566ms)
+✔ M01 retains a JSON field error and does not repeat a failed request (0.712531ms)
+✔ M01 keeps a protected PDF binary and forwards cancellation (1.305258ms)
+✔ M01 preserves HTTP status if an upstream error response is not JSON (0.309114ms)
+✔ M01 allows explicit recovery when an unchanged session retries a failed read (0.736008ms)
+✔ campaign validation rejects missing fields and inverted dates (1.687953ms)
+✔ a campaign with a completed period may still be configured for a closed-out prototype (0.316711ms)
+✔ screening decisions update only the selected application (0.194046ms)
+✔ schedule conflicts identify overlapping applicant, interviewer, and room use (0.834666ms)
+✔ schedule can only be confirmed after every gate passes (4.390366ms)
+✔ schedule summary counts exactly match each row state (0.195264ms)
+✔ confirmed schedules count confirmed rows separately from draft states (0.148876ms)
+✔ schedule generation picks the first conflict-free qualified slot per shortlisted application (0.360368ms)
+✔ publishing validates every department and position, including integer quotas (0.40351ms)
+✔ generation rejects invalid dates and windows before producing a draft (1.220928ms)
+✔ changing any scheduling setting invalidates an existing draft (2.627325ms)
+✔ confirmation rechecks assignment data instead of trusting cached Proposed status (8.486956ms)
+✔ generation respects applicant, interviewer and room availability without rejecting applications (1.955628ms)
+✔ initial totals remain coherent and newly shortlisted applications cannot disappear (0.882857ms)
+✔ generation advances to a slot shared by the applicant, interviewer and room (0.607801ms)
+✔ legacy browser state gains fixture availability and persisted scheduling settings (0.478126ms)
+✔ draft campaigns and application dates outside the receiving period block confirmation (0.665689ms)
+✔ PA3 contract keeps the baseline assertions and pairs every draft example (2.492704ms)
+✔ PA3 mock replays all 44 current contract examples (7762.782655ms)
+✔ PA3 mock replays contract examples in resource file order (4106.554364ms)
+✔ Executive review keeps filter totals, private notes and schedule revisions scoped (2862.292677ms)
+✔ PA3 mock mode restarts preserve login tokens and empty nested data (2878.382914ms)
+✔ PA3 keeps assessments, results and notifications scoped to the application and role (4531.846296ms)
+✔ PA3 generates from offset club slots and explains missing selected rooms (1010.395962ms)
+✔ Executive drafts have independent identities and empty setup (1300.681792ms)
+✔ Executive draft replacement preserves nested IDs and rejects duplicates atomically (850.421065ms)
+✔ Campaign publication validates saved rows and preserves historical discovery by ID (6284.239697ms)
+✔ Superseded confirmed campaigns reserve shared applicant, interviewer and room time (3318.043484ms)
+✔ theme preference defaults to light and accepts only a saved dark preference (1.434836ms)
+✔ theme preference persists safely when storage is available or blocked (0.507439ms)
+✔ theme toggle switches between light and dark (4.203626ms)
+✔ the header exposes a labelled pressed-state theme switch and CSS dark surfaces (7.714038ms)
+✔ dark theme muted text keeps readable contrast on the dark page surface (3.224004ms)
 ℹ tests 43
 ℹ suites 0
 ℹ pass 43
@@ -77,32 +93,32 @@ npm notice run node --test tests/*.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 34971.7556
-[EXIT 0 — PASS]
+ℹ duration_ms 34982.500263
+EXIT_CODE=0
 
 ================================================================
-GATE: React Component Tests (Vitest)
-CMD : npm run test:client
+[4/16] React Client Component Tests (Vitest)
+CMD: npm run test:client
 ----------------------------------------------------------------
 npm notice run clubflow-prototype@1.0.0 test:client
 npm notice run npm --prefix client run test:client
 npm notice run clubflow-prototype@1.0.0 test:client
 npm notice run vitest run
 
- RUN  v5.1.2 /tmp/clubflow-pa5-fresh/client
+ RUN  v5.1.2 /tmp/clubflow-fresh-gate/client
 
- ✓ src/features/pa3/workflow.client.test.jsx (5 tests) 289ms
+ ✓ src/features/pa3/workflow.client.test.jsx (5 tests) 372ms
 
  Test Files  1 passed (1)
       Tests  5 passed (5)
-   Start at  20:20:28
-   Duration  1.10s (environment 39%, tests 29%, transform 21%, import 11%)
+   Start at  17:08:30
+   Duration  1.41s (environment 42%, tests 28%, transform 20%, import 10%)
 
-[EXIT 0 — PASS]
+EXIT_CODE=0
 
 ================================================================
-GATE: Frontend Production Build (Vite + Tailwind)
-CMD : npm run build
+[5/16] Production Build (Vite + Tailwind CSS)
+CMD: npm run build
 ----------------------------------------------------------------
 npm notice run clubflow-prototype@1.0.0 build
 npm notice run vite build
@@ -113,78 +129,118 @@ client/node_modules/react-router/dist/development/dom-export.mjs (1:0): Module l
 ✓ 53 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                   0.94 kB │ gzip:  0.55 kB
-dist/assets/index-CrXN4sEC.css   32.07 kB │ gzip:  7.34 kB
-dist/assets/index-Cua92BHF.js   319.76 kB │ gzip: 99.17 kB
-✓ built in 892ms
-[EXIT 0 — PASS]
+dist/index.html                   0.94 kB │ gzip:   0.55 kB
+dist/assets/index-BWhnGGHg.css   43.98 kB │ gzip:   9.06 kB
+dist/assets/index-DSjYmFGS.js   346.66 kB │ gzip: 103.88 kB
+✓ built in 973ms
+EXIT_CODE=0
 
 ================================================================
-GATE: Go Formatting (gofmt)
-CMD : (cd server && test -z "$(gofmt -l .)" && echo "gofmt: clean (0 unformatted files)")
+[6/16] Browser & Nu HTML Validation (Playwright + vnu-jar)
+CMD: npm run test:browser
 ----------------------------------------------------------------
-gofmt: clean (0 unformatted files)
-[EXIT 0 — PASS]
+npm notice run clubflow-prototype@1.0.0 test:browser
+npm notice run node scripts/browser-check.mjs
+Verified 9 route/viewport combinations and rendered HTML files.
+EXIT_CODE=0
 
 ================================================================
-GATE: Go Static Analysis (go vet)
-CMD : (cd server && go vet -tags integration ./... && echo "go vet: clean")
+[7/16] PA#3 Member A Campaign Walkthrough (Playwright + Nu HTML)
+CMD: node scripts/check-pa3-a-campaign.mjs
+----------------------------------------------------------------
+Validated 33 integrated rendered pages.
+PA3 browser: new campaign through application, screening, confirmation, interview, published result and owned notice passed.
+EXIT_CODE=0
+
+================================================================
+[8/16] PA#3 Public Campaign Walkthrough (Playwright)
+CMD: node scripts/check-public-campaign.mjs
+----------------------------------------------------------------
+C1: three viewports, public-only view, Apply destination, loading, Retry and empty checks passed.
+EXIT_CODE=0
+
+================================================================
+[9/16] PA#3 Mock-Mode Walkthroughs (normal, slow, error, empty)
+CMD: for mode in normal slow error empty; do echo "--- MOCK_MODE=$mode ---"; MOCK_MODE="$mode" node scripts/check-pa3.mjs || exit 1; done
+----------------------------------------------------------------
+--- MOCK_MODE=normal ---
+PA3 browser check passed: normal.
+--- MOCK_MODE=slow ---
+PA3 browser check passed: slow.
+--- MOCK_MODE=error ---
+PA3 browser check passed: error.
+--- MOCK_MODE=empty ---
+PA3 browser check passed: empty.
+EXIT_CODE=0
+
+================================================================
+[10/16] Go Formatting (gofmt)
+CMD: cd server && test -z "$(gofmt -l .)" && echo "gofmt: clean"
+----------------------------------------------------------------
+gofmt: clean
+EXIT_CODE=0
+
+================================================================
+[11/16] Go Static Analysis (go vet)
+CMD: cd server && go vet -tags integration ./... && echo "go vet: clean"
 ----------------------------------------------------------------
 go vet: clean
-[EXIT 0 — PASS]
+EXIT_CODE=0
 
 ================================================================
-GATE: Go Unit Tests + Race Detector
-CMD : (cd server && go test -race -count=1 -timeout 4m ./...)
+[12/16] Go Unit Tests + Race Detector
+CMD: cd server && go test -race -count=1 -timeout 4m ./...
 ----------------------------------------------------------------
 ?   	clubflow/server/cmd/api	[no test files]
 ?   	clubflow/server/cmd/seed	[no test files]
-ok  	clubflow/server/internal/app	1.013s
-ok  	clubflow/server/internal/auth	3.014s
+ok  	clubflow/server/internal/app	1.014s
+ok  	clubflow/server/internal/auth	3.166s
 ?   	clubflow/server/internal/config	[no test files]
-ok  	clubflow/server/internal/domain	1.011s
+ok  	clubflow/server/internal/domain	1.015s
 ?   	clubflow/server/internal/httpapi	[no test files]
 ?   	clubflow/server/internal/repo/postgres	[no test files]
 ?   	clubflow/server/internal/service	[no test files]
 ?   	clubflow/server/internal/storage	[no test files]
 ?   	clubflow/server/migrations	[no test files]
-[EXIT 0 — PASS]
+EXIT_CODE=0
 
 ================================================================
-GATE: Go PostgreSQL 17 Integration Tests (R1-R8, S1-S5)
-CMD : (cd server && TEST_DATABASE_URL="postgres://clubflow:clubflow@127.0.0.1:55432/clubflow_test?sslmode=disable" go test -race -tags integration -p 1 -count=1 -timeout 4m ./...)
+[13/16] Go PostgreSQL 17 Integration Tests (R1-R8, S1-S5)
+CMD: cd server && TEST_DATABASE_URL="postgres://clubflow:clubflow@127.0.0.1:55432/clubflow_test?sslmode=disable" go test -race -tags integration -p 1 -count=1 -timeout 4m ./...
 ----------------------------------------------------------------
 ?   	clubflow/server/cmd/api	[no test files]
 ?   	clubflow/server/cmd/seed	[no test files]
-ok  	clubflow/server/internal/app	104.637s
-ok  	clubflow/server/internal/auth	3.260s
+ok  	clubflow/server/internal/app	117.250s
+ok  	clubflow/server/internal/auth	3.500s
 ?   	clubflow/server/internal/config	[no test files]
-ok  	clubflow/server/internal/domain	1.012s
+ok  	clubflow/server/internal/domain	1.014s
 ?   	clubflow/server/internal/httpapi	[no test files]
 ?   	clubflow/server/internal/repo/postgres	[no test files]
 ?   	clubflow/server/internal/service	[no test files]
 ?   	clubflow/server/internal/storage	[no test files]
 ?   	clubflow/server/migrations	[no test files]
-[EXIT 0 — PASS]
+EXIT_CODE=0
 
 ================================================================
-GATE: Go Build
-CMD : (cd server && go build ./... && echo "go build: clean")
+[14/16] Go Build
+CMD: cd server && go build -o /dev/null ./... && echo "go build: ok"
 ----------------------------------------------------------------
-go build: clean
-[EXIT 0 — PASS]
+go build: ok
+EXIT_CODE=0
 
 ================================================================
-GATE: GitHub Actions Workflow Lint (actionlint)
-CMD : go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11 && echo "actionlint: clean"
+[15/16] GitHub Actions Workflow Linting (actionlint)
+CMD: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11 && echo "actionlint: clean"
 ----------------------------------------------------------------
 actionlint: clean
-[EXIT 0 — PASS]
+EXIT_CODE=0
 
 ================================================================
-GATE: Spec Kit Shell Syntax (bash -n)
-CMD : for s in .specify/scripts/bash/*.sh; do bash -n "$s" || exit 1; done && echo "bash -n: all Spec Kit scripts valid"
+[16/16] Spec Kit Shell Syntax Checks (bash -n)
+CMD: for s in .specify/scripts/bash/*.sh; do bash -n "$s" || exit 1; done && echo "bash -n: all scripts ok"
 ----------------------------------------------------------------
-bash -n: all Spec Kit scripts valid
-[EXIT 0 — PASS]
+bash -n: all scripts ok
+EXIT_CODE=0
 
+================================================================
+ALL 16/16 DOCUMENTED GATES PASSED IN FRESH CLONE.

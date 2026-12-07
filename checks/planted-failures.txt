@@ -1,0 +1,113 @@
+# ClubFlow PA#5 Planted-Failure Proof Transcripts
+# Executed in isolated disposable clone at /tmp/clubflow-planted-proof (no repository files altered)
+# Base Commit: ef7a1b0 (Merge pull request #17 from fazeisfaze/feat/bento-flat-ui-upgrade)
+# Date: 2026-12-07T17:04:23+07:00
+
+================================================================
+GATE: Production Build (npm run build)
+COMMAND: npm run build
+----------------------------------------------------------------
+npm notice run clubflow-prototype@1.0.0 build
+npm notice run vite build
+vite v7.3.7 building client environment for production...
+✓ 0 modules transformed.
+✗ Build failed in 25ms
+error during build:
+[vite:build-html] Transform failed with 1 error:
+/tmp/clubflow-planted-proof/client/src/main.jsx:12:22: ERROR: Unexpected ";"
+file: /tmp/clubflow-planted-proof/client/src/main.jsx:12:22 (/tmp/clubflow-planted-proof/client/index.html)
+
+Unexpected ";"
+10 |  );
+11 |  
+12 |  const brokenSyntax = (;
+   |                        ^
+13 |  
+
+    at failureErrorWithLog (/home/faze01/ClubFlow/node_modules/esbuild/lib/main.js:1752:15)
+    at /home/faze01/ClubFlow/node_modules/esbuild/lib/main.js:1019:50
+    at responseCallbacks.<computed> (/home/faze01/ClubFlow/node_modules/esbuild/lib/main.js:886:9)
+    at handleIncomingPacket (/home/faze01/ClubFlow/node_modules/esbuild/lib/main.js:941:12)
+    at Socket.readFromStdout (/home/faze01/ClubFlow/node_modules/esbuild/lib/main.js:864:7)
+    at Socket.emit (node:events:514:20)
+    at addChunk (node:internal/streams/readable:605:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:556:3)
+    at Readable.push (node:internal/streams/readable:436:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23)
+EXIT_CODE=1
+
+================================================================
+GATE: Go Formatting (gofmt -l .)
+COMMAND: cd server && out=$(gofmt -l .) && echo "$out" && test -z "$out"
+----------------------------------------------------------------
+internal/domain/models.go
+EXIT_CODE=1
+
+================================================================
+GATE: Go Static Analysis (go vet)
+COMMAND: cd server && go vet -tags integration ./...
+----------------------------------------------------------------
+internal/app/router.go:51:22: self-assignment of x
+EXIT_CODE=1
+
+================================================================
+GATE: Go Build (go build ./...)
+COMMAND: cd server && go build ./...
+----------------------------------------------------------------
+# clubflow/server/internal/app
+internal/app/router.go:51:19: undefined: undefinedSymbol
+EXIT_CODE=1
+
+================================================================
+GATE: Workflow Automation Check (actionlint@v1.7.11)
+COMMAND: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11
+----------------------------------------------------------------
+.github/workflows/ci.yml:139:15: could not parse as YAML: did not find expected ',' or ']' [syntax-check]
+exit status 1
+EXIT_CODE=1
+
+================================================================
+GATE: Shell Automation Check (bash -n)
+COMMAND: for s in .specify/scripts/bash/*.sh; do bash -n "$s" || exit 1; done
+----------------------------------------------------------------
+.specify/scripts/bash/common.sh: line 945: syntax error: unexpected end of file from `if' command on line 944
+EXIT_CODE=1
+
+================================================================
+GATE: PA#3 Public Campaign Browser Walkthrough (check-public-campaign.mjs)
+COMMAND: node scripts/check-public-campaign.mjs
+----------------------------------------------------------------
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.getAttribute: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('article').filter({ has: getByRole('heading', { name: 'Communications' }) }).getByRole('link', { name: 'Đăng nhập để ứng tuyển' })[22m
+
+    at /tmp/clubflow-planted-proof/scripts/check-public-campaign.mjs:44:52 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.1
+EXIT_CODE=1
+
+================================================================
+GATE: PA#3 Mock-Mode Browser Walkthrough (MOCK_MODE=normal check-pa3.mjs)
+COMMAND: MOCK_MODE=normal node scripts/check-pa3.mjs
+----------------------------------------------------------------
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Lịch đã xác nhận.', { exact: true }) to be visible[22m
+
+    at /tmp/clubflow-planted-proof/scripts/check-pa3.mjs:214:64 {
+  name: 'TimeoutError'
+}
+
+Node.js v26.13.1
+EXIT_CODE=1
+

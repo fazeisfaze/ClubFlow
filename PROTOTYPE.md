@@ -2,7 +2,7 @@
 
 ## Team
 
-- Huynh Thanh Phuc — 24121705
+- Huynh Thanh Phuc — 24127105
 - Nguyen Diep Than — 24127120
 
 ## Opening the prototype
