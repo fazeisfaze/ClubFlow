@@ -275,3 +275,21 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
 - **Request** — Implement the three findings raised on PR #10. The review reproduced mutable referenced slots, double booking across campaigns and an invalid closing date surviving publication.
 - **Changed** — Committed the scheduling rules in the contract first, then added HTTP regressions and provider guards for all three cases.
 - **Checked** — The failing HTTP assertions observed 200 for each prohibited write before the respective fix. Root tests passed 43/43 with both replay lanes, five component tests passed, and lint, formatting, build and the integrated walkthrough passed.
+
+## PA#5
+
+### 2026-12-07 — Member A harness and AI dossier specification
+
+- **Actor and tools** — Codex with the Spec Kit template and path resolvers, Python and Git.
+- **Request** — Build Member A's PA5 specification from the final master plan. [Requester input](brief.md#pa5-member-a-specification-request--2026-12-07)
+- **Changed** — Added the Member A specification and quality checklist. Matched the six scoring criteria to the official PA5 rubric and documented B's CI and release evidence handoff. The local Spec Kit pointer now resolves to the PA5 draft. [Specification](specs/029-pa5-member-a-harness/spec.md)
+- **Rejected** — Treating local verification notes as proof of hosted red-to-green runs or counting an unverified incident toward the rubric minimum.
+- **Checks** — Verified four stories, twelve requirement mappings, eight relative links and six official rubric weights totaling 100. Team review and release evidence are pending. [Requirements checklist](specs/029-pa5-member-a-harness/checklists/requirements.md)
+
+### 2026-12-07 — Member A dossier implementation
+
+- **Actor and tools** — Codex assisting Member A, using Spec Kit, Git, GitHub Actions, Node, Edge and Go.
+- **Request** — Start the PA5 Member A implementation. [Requester input](brief.md#pa5-member-a-implementation-request--2026-12-07)
+- **Changed** — Added the seven dossier sections, PA5 rules, the provisional six-row score, and the local evidence report. Preserved the PA3 score report as a snapshot and appended the actual request. [Dossier](HARNESS.md) · [PA5 assessment](SELF_ASSESSMENT_REPORT.md)
+- **Rejected** — Counting the hosted browser setup failure as a browser assertion failure, treating the available PA3 packages as confirmed Classroom submissions, or calling a development run a clean `final` checkout. Release approval and official release evidence remain with the team.
+- **Checks** — Verified the real Actions red-to-green sequence, 43 Node tests, five client tests, format, lint, a redirected production build, nine route/viewport cases, 33 integrated HTML renders, Go unit tests and vet. [Evidence and scope](checks/pa5-member-a.md)

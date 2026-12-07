@@ -1,27 +1,20 @@
-﻿# Self-assessment — PA#3 React Front End, CSC13008 ClubFlow
+# Self-assessment — PA5 Harness and AI Dossier
 
 - 24121705 — Huynh Thanh Phuc
 - 24127120 — Nguyen Diep Than
 
-**Claimed total: 92 / 100.** This is the team's evidence-based submission claim. The lecturer's result is determined by the rubric and grading run.
+**Provisional claim** 69 / 100. Member A draft, 7 December 2026.
 
-| Criterion | Maximum | Claimed | Evidence |
+| Criterion | Maximum | Draft claim | Evidence |
 | --- | ---: | ---: | --- |
-| 1. Whole main flow in React | 25 | 24 | The [new-campaign walkthrough](scripts/check-pa3-a-campaign.mjs) creates two applications, rejects one, confirms the other's schedule and publishes its assessed result. The [seeded walkthrough](scripts/check-pa3.mjs) exercises the A01/A02 and A04 repair and independent publication flow. |
-| 2. Routing, sign-in and shared state | 10 | 10 | The [route check](scripts/browser-check.mjs) verifies direct aliases, reload, Back and role denial. [Component tests](client/src/features/pa3/workflow.client.test.jsx) cover safe Apply return, authenticated reads and session clearing. |
-| 3. API data and states | 10 | 9 | The [mode checks](scripts/check-pa3.mjs) verify loading, empty results and same-session Retry after a restart. [Transport tests](tests/api-transport.test.mjs) exercise multipart, binary and retry behavior. Mode coverage is sampled across screens. |
-| 4. Forms | 10 | 9 | The [walkthrough](scripts/check-pa3-a-campaign.mjs) checks campaign publication errors, duplicate application handoff, invalid PDF and a closed submission with fields retained. The [component tests](client/src/features/pa3/workflow.client.test.jsx) check word and file size limits and inline API errors. Seeded tests cover schedule validation and retained values. |
-| 5. Contract and mock | 15 | 15 | [Contract index](docs/api/README.md), [Node mock](mock/server.mjs) and [HTTP replay](tests/pa3-mock.test.mjs). All 44 examples and the separate 22 original Member B examples passed. The Member A contract is in commit ba182b3, before its provider and consumer work. |
-| 6. Responsive, semantic and valid | 5 | 5 | [Integrated verification](checks/pa3-integrated-verification.md) records the 360, 768 and 1280 px captures, 44 px target checks, single h1 assertions and Nu results. |
-| 7. Brief and rules file | 10 | 8 | The [brief](brief.md) preserves available prompt excerpts and the verbatim integration request. The [rules](AGENTS.md) cover the stack, contract and completion checks. Earlier prompt history has gaps. |
-| 8. AI log | 10 | 8 | The [AI log](AI-LOG.md#pa3) records work, test failures and fixes with actual runs and commits. Some historical requests and corrective exchanges lack complete verbatim evidence. |
-| 9. Commit history | 5 | 4 | The history contains separate contract, provider, UI, verification and build commits. Some earlier assistant requests have no pre-request checkpoint. |
-| **Total** | **100** | **92** | 24 + 10 + 9 + 9 + 15 + 5 + 8 + 8 + 4. |
+| 1. Rules file and evolution | 15 | 11 | The current [rules](AGENTS.md) explain the stack, gate commands and restrictions. The [timeline](HARNESS.md#4-rules-file-timeline) traces the relative API/contract-first rule and the routing checks to recorded decisions and log entries. The PA5 rules edit awaits peer review. |
+| 2. Gates that run and can fail | 25 | 17 | Format, lint and tests ran on the development checkout. The [gate inventory](HARNESS.md#2-the-gates) records the hosted runner failure, correction and green run. The multi-milestone capture is available. Final-checkout evidence and historical red examples for several commands remain open. |
+| 3. Self-review | 25 | 23 | Three documented incidents span PA2 and PA3, have fix SHAs and include automated detectors. The PA2 correction commit combines assertions and implementation. [Incident records](HARNESS.md#5-self-review) |
+| 4. AI log for the whole project | 20 | 10 | The [root log](AI-LOG.md) covers both members and PA2–PA5. The local group-project PA3 package matches the log prefix. The PA2 package contains four historical wording or reference differences, and the PA4 package is unavailable. [Archive comparison](checks/pa5-member-a.md#archive-and-release-follow-up) |
+| 5. Human gates | 10 | 6 | The [human gates](HARNESS.md#6-human-gates) identify who must approve consequential work and link documented decisions and the PA3 implementation deferral. Some named confirmations and repository settings remain unverified. |
+| 6. Harness commit history | 5 | 2 | The [rules timeline](HARNESS.md#4-rules-file-timeline) records the PA2 history split. CI and evidence sometimes share a commit. |
+| **Total** | **100** | **69** | 11 + 17 + 23 + 10 + 6 + 2 |
 
-## Remaining limitations
+## What we did not manage
 
-The PA3 mock uses fictional accounts, a shared demo clock and temporary data.
-CV validation uses file indicators and the download serves a fictional PDF.
-A mock restart resets all business data and preserves demo token validity.
-The report claims the recorded local verification. It leaves external marking
-and any later merge or release decision to the team and course staff.
+The team still needs the PA4 hand-in log and an all-gate run from a fresh checkout of the integrated release. Verified red examples remain missing for some gate commands. The PA3 assessment is preserved as a snapshot with its original repository-root link targets. [PA3 snapshot](checks/pa3-self-assessment.md) · [PA5 checks](checks/pa5-member-a.md)

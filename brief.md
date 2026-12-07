@@ -104,3 +104,19 @@ Verbatim requester input following the speckit-implement invocation:
 
 > tạo branch mới từ branch hiện tại, implement tiếp mà không cần review của thành viên B, có thể sửa code của thành viên B để phù hợp với thành viên A và đạt điểm tối đa trong rubric.
 > Sau mỗi chức năng mới được implement, commit. Sau khi implement xong hoàn toàn, push branch và tạo pull request.
+
+## PA5 Member A specification request — 2026-12-07
+
+Verbatim requester input
+
+> dựa trên ClubFlow_FINAL_MASTER_PLAN xây dựng spec cho PA5 của member A
+
+English translation — Build the specification for Member A's PA5 work based on the ClubFlow final master plan. [Specification](specs/029-pa5-member-a-harness/spec.md)
+
+## PA5 Member A implementation request — 2026-12-07
+
+Verbatim requester input
+
+> bắt đầu implement cho PA5 member A
+
+English translation — Start implementing PA5 for Member A. [Task register](specs/029-pa5-member-a-harness/tasks.md)
