@@ -1,27 +1,27 @@
-﻿# Self-assessment — PA#3 React Front End, CSC13008 ClubFlow
+﻿# Self-assessment — PA#5 Harness and AI dossier, CSC13008 ClubFlow
 
+Submitted by:
 - 24121705 — Huynh Thanh Phuc
 - 24127120 — Nguyen Diep Than
 
-**Claimed total: 92 / 100.** This is the team's evidence-based submission claim. The lecturer's result is determined by the rubric and grading run.
+**Total we claim: 93 / 100**
 
-| Criterion | Maximum | Claimed | Evidence |
+| Criterion | Max | We claim | Evidence |
 | --- | ---: | ---: | --- |
-| 1. Whole main flow in React | 25 | 24 | The [new-campaign walkthrough](scripts/check-pa3-a-campaign.mjs) creates two applications, rejects one, confirms the other's schedule and publishes its assessed result. The [seeded walkthrough](scripts/check-pa3.mjs) exercises the A01/A02 and A04 repair and independent publication flow. |
-| 2. Routing, sign-in and shared state | 10 | 10 | The [route check](scripts/browser-check.mjs) verifies direct aliases, reload, Back and role denial. [Component tests](client/src/features/pa3/workflow.client.test.jsx) cover safe Apply return, authenticated reads and session clearing. |
-| 3. API data and states | 10 | 9 | The [mode checks](scripts/check-pa3.mjs) verify loading, empty results and same-session Retry after a restart. [Transport tests](tests/api-transport.test.mjs) exercise multipart, binary and retry behavior. Mode coverage is sampled across screens. |
-| 4. Forms | 10 | 9 | The [walkthrough](scripts/check-pa3-a-campaign.mjs) checks campaign publication errors, duplicate application handoff, invalid PDF and a closed submission with fields retained. The [component tests](client/src/features/pa3/workflow.client.test.jsx) check word and file size limits and inline API errors. Seeded tests cover schedule validation and retained values. |
-| 5. Contract and mock | 15 | 15 | [Contract index](docs/api/README.md), [Node mock](mock/server.mjs) and [HTTP replay](tests/pa3-mock.test.mjs). All 44 examples and the separate 22 original Member B examples passed. The Member A contract is in commit ba182b3, before its provider and consumer work. |
-| 6. Responsive, semantic and valid | 5 | 5 | [Integrated verification](checks/pa3-integrated-verification.md) records the 360, 768 and 1280 px captures, 44 px target checks, single h1 assertions and Nu results. |
-| 7. Brief and rules file | 10 | 8 | The [brief](brief.md) preserves available prompt excerpts and the verbatim integration request. The [rules](AGENTS.md) cover the stack, contract and completion checks. Earlier prompt history has gaps. |
-| 8. AI log | 10 | 8 | The [AI log](AI-LOG.md#pa3) records work, test failures and fixes with actual runs and commits. Some historical requests and corrective exchanges lack complete verbatim evidence. |
-| 9. Commit history | 5 | 4 | The history contains separate contract, provider, UI, verification and build commits. Some earlier assistant requests have no pre-request checkpoint. |
-| **Total** | **100** | **92** | 24 + 10 + 9 + 9 + 15 + 5 + 8 + 8 + 4. |
+| 1. The rules file and how it changed | 15 | 14 | [AGENTS.md](AGENTS.md) is readable in under two minutes, covers the full React/Vite/Tailwind + Go/Chi/pgx/PostgreSQL 17 stack, exact gate commands matching [HARNESS.md](HARNESS.md) and [.github/workflows/ci.yml](.github/workflows/ci.yml), and a product-specific `## Never` list. `git log --follow -p -- AGENTS.md` shows 7 commits across PA#2–PA#5 (`980f2bb`, `ac148f3`, `166eb9e`, `50607ed`, `9c11715`, `ef41df6`, `ab8af4d`), with `Never` rules tracing directly to Incidents 2, 3, and 4 in [HARNESS.md](HARNESS.md) Section 4 & 5. Deducted 1 point because PA#4 backend rules and the explicit `Never` section were consolidated during PA#5 rather than immediately after `c44d869`. |
+| 2. Gates that run and can fail | 25 | 23 | Formatter (`npm run format:check`, `gofmt`), linter (`npm run lint`, `go vet`), tests (`PA3_FULL_REPLAY=1 npm test`, `npm run test:client`, `go test -race`, `go test -race -tags integration`), build (`npm run build`, `go build`), and automation (`actionlint`, `bash -n`) all pass 12/12 in a fresh clone with disposable PostgreSQL 17 in [checks/gates-final.txt](checks/gates-final.txt) and run identically in [.github/workflows/ci.yml](.github/workflows/ci.yml). [checks/ci-runs.png](checks/ci-runs.png) shows PA#3 and PA#4 Actions runs including red runs (`#40`/`47497353779`, `#41`, `#16`, `#15`) followed by green fixes (`#42`/`47497642257`, `#43`, `#17`). Deducted 2 points because `npm run test:browser` requires Chromium installation locally (verified in hosted CI `#42`/`#43`) and Prettier/`gofmt`/`actionlint` only failed in local/planted checks rather than organic hosted CI runs. |
+| 3. Self-review: what the harness caught | 25 | 24 | [HARNESS.md](HARNESS.md) Section 5 documents 4 concrete incidents across PA#3 and PA#4, including 2 caught by automated GitHub Actions CI (`46247628456` → `4883f73`; `47497353779` → `c44d869`), 1 caught by peer review + automated HTTP regressions (`d529513`), and 1 caught by independent review + integration tests (`29e62ee`). Every cited commit exists and matches its diff, with rules recorded in `ef41df6`. |
+| 4. `AI-LOG.md` for the whole project | 20 | 18 | [AI-LOG.md](AI-LOG.md) spans PA#2, PA#3, PA#4, and PA#5 in chronological order with concrete `Changed`, `Rejected`, and `Tool: none` entries across both teammates. All PA#2–PA#4 entries were preserved verbatim (`git diff c44d869 -- AI-LOG.md` is purely append-only in `b1c5e72`). Deducted 2 points because some early PA#2/PA#3 entries have shorter verbatim prompt excerpts. |
+| 5. Human gates | 10 | 10 | [HARNESS.md](HARNESS.md) Section 6 documents every irreversible action (merging/pushing to `main`/`staging`, DB resets/migrations, confirming read-only schedules, publishing results, CV/secret hygiene), who ran each, and where it is recorded. Non-delegated governance/release work is recorded under `Tool: none` in [AI-LOG.md](AI-LOG.md) (`b1c5e72`). Zero `.env` files or live secrets exist in git history; [.env.example](.env.example) (`8b6ba12`) lists all variables without values. |
+| 6. Commit history of the harness | 5 | 4 | Harness changes have dedicated commits across milestones (`be39fbc`, `4883f73`, `2089d13`, `ef41df6`, `8b6ba12`, `42f4db2`, `888e8c7`, `b1c5e72`, plus separate checks and self-assessment commits). Deducted 1 point because a few PA#3/PA#4 harness updates (`9c11715`, `b38668a`) were combined with milestone documentation commits. |
+| **Total** | **100** | **93** | 14 + 23 + 24 + 18 + 10 + 4 = 93. |
 
-## Remaining limitations
+## What we did not manage
 
-The PA3 mock uses fictional accounts, a shared demo clock and temporary data.
-CV validation uses file indicators and the download serves a fictional PDF.
-A mock restart resets all business data and preserves demo token validity.
-The report claims the recorded local verification. It leaves external marking
-and any later merge or release decision to the team and course staff.
+- We did not run `npm run test:browser` or the three PA#3 Playwright browser walkthrough scripts inside the local `checks/gates-final.txt` capture because no local Chromium binary was preinstalled in the Linux environment; those gates are verified in hosted GitHub Actions (`CI #42` / `#43`, `React and Tailwind` job on `ubuntu-24.04`, shown in `checks/ci-runs.png`), and `HARNESS.md` Section 3 notes the `npx --no-install playwright install chromium` prerequisite explicitly.
+- Prettier (`npm run format:check`), `gofmt`, and `actionlint` never went red organically in hosted CI (only in local/planted-failure verification), because developers ran them locally before pushing.
+- A few earlier PA#3 and PA#4 harness updates (`9c11715`, `b38668a`) were committed alongside milestone docs rather than in strictly separate commits.
+
+## What we would do differently
+
+Start the full CI workflow (`.github/workflows/ci.yml`), formatter/linter configs, and `//go:build integration` separation on Day 1 of PA#2, and update `AGENTS.md` in its own commit on the exact day each incident is fixed rather than consolidating rules later.
