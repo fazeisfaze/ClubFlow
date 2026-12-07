@@ -276,7 +276,52 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
 - **Changed** — Committed the scheduling rules in the contract first, then added HTTP regressions and provider guards for all three cases.
 - **Checked** — The failing HTTP assertions observed 200 for each prohibited write before the respective fix. Root tests passed 43/43 with both replay lanes, five component tests passed, and lint, formatting, build and the integrated walkthrough passed.
 
+## PA#4
+
+### 2026-12-05 — PA4 Go Backend Specs, Implementation, Contract Replay, and Security Tests
+
+- **Tools** — Antigravity CLI (`/100x`), Go 1.26 (`go vet`, `go test`, `go build`), Docker (`postgres:17`, `golang:1.26-bookworm`), `tools/contract-check.mjs`, Git.
+- **Request** — Create modular PA4 Spec Kit artifacts (specs, plans, tasks) and implement the full ClubFlow PA4 Go backend (Chi v5 + `pgx/v5` + PostgreSQL 17 + Testify) under the lecturer-approved Go backend policy in `.specify/memory/constitution.md`.
+- **Changed** —
+  - Created 5 modular PA4 Spec Kit folders (`specs/pa4-01-foundation-auth` through `specs/pa4-05-interviews-results-ops`) with `spec.md`, `plan.md`, and `tasks.md` in commit `2547e6d`.
+  - Aligned `docs/api/` (`README.md`, `02`, `04`, `05`, `06`, `07`, `08`) with `## Changes` entries for automated `tools/contract-check.mjs` replay in commit `a3edd5c`.
+  - Implemented `server/migrations/001_init.sql`, `server/cmd/seed`, `server/cmd/api`, layered `server/internal/{config,auth,storage,domain,repo/postgres,service,httpapi,app}`, `server/Dockerfile`, `server/.env.example`, `BACKEND.md`, and real PostgreSQL 17 HTTP integration tests (`TestR1`–`TestR8`, `TestS1`–`TestS5`) in commit `8e44b81`.
+- **Correction (real bug caught by `tools/contract-check.mjs`)** — On the first live replay against PostgreSQL 17, `PUT /api/campaigns/recruitment-2026/interview-setup` with identical seeded data marked draft schedule `S01` stale (`revision=2`) because `setupEqual` compared slices positionally while PostgreSQL `ORDER BY` sorted `position_id` alphabetically (`communications` before `content-creator`). Fixed `setupEqual` in `server/internal/service/campaign_service.go` to compare rooms, slots, positions, and interviewers as sets by ID; replay then passed `44/44` with `0` failures.
+- **Correction (contract format mismatch caught by `tools/contract-check.mjs`)** — `tools/contract-check.mjs` did not match combined `GET, PUT` rows in `docs/api/README.md`, did not parse `--form-string` flags in `05-applications.md` curl blocks, and expected empty answer bodies for non-JSON CSV/PDF responses. Split the two combined rows, switched `--form-string` to `-F`, bound deterministic freshly-seeded replay IDs (`camp-2`, `dept-3`, `pos-3`, `A07`), and recorded each change under `## Changes`.
+- **Rejected** — Using an ORM, adding a fallback default for `JWT_SECRET`, or mocking PostgreSQL repositories in R1–R8/S1–S5 HTTP integration tests.
+- **Checked** — `gofmt -l server` empty, `go vet ./...` exit 0, `go test -v -p 1 -count=1 -timeout 4m ./...` 20/20 PASS in 8.1s against real PostgreSQL 17, `node tools/contract-check.mjs --base http://127.0.0.1:3001` 44/44 PASS (33/33 endpoints), `cd client && npm run build` PASS.
+
+### 2026-12-07 - PA4 test failures and 100x rerun
+
+- **Tools** - Codex with the Spec Kit 100x companion, Go, PostgreSQL 17, Git Bash, Playwright and GitHub CLI.
+- **Request** - Fix the failing tests on the current PA4 branch.
+- **Changed** - At PA4 baseline c44d869, the S2 subprocess discarded Windows' temporary-directory settings. The integration race suite failed before the API reached JWT validation. Commit c6be943 preserves the Go environment, supplies a writable temporary directory and requires the startup diagnostic. An invalid database URL keeps a regression from reaching a database.
+- **Changed** - Commit 591693f pins LF for the covered sources, eliminating 12 stale statuses caused by Windows checkout conversion. Reviewed and reran the other 21 PA3 rows before syncing. Updated the six PA4 ledger commands to include the integration build tag added in c44d869 and use an explicit disposable database instead of a hardcoded development DSN.
+- **Checked** - The targeted S2 test passed. The full Go race and integration suite passed against PostgreSQL 17, including R1-R8/S1-S5. The full PA3 replay passed 43 of 43 without skips. The browser route and HTML check passed all nine combinations. Lint and format check passed. 100x reported 33 holding sampled properties and no stale or failed rows.
+- **Evidence limits** - The 100x status retains its warning about manually recorded RED evidence. Historical RED files were preserved. The PR #13 test jobs were already green before these local fixes. The separate Pull request labels run reported startup_failure with no jobs or log.
+
 ## PA#5
+
+### 2026-12-06 — Human-only governance, release decisions, and honesty calibration
+
+- **Tool** — `none` (human-only team decisions by Huynh Thanh Phuc `24121705` and Nguyen Diep Than `24127120`).
+- **Request** — Review and retain human ownership of irreversible repository, database, and academic-integrity actions rather than delegating them to an assistant.
+- **Changed** — Kept PR merge approvals into `staging`/`main`, tagging `final`, secret/account hygiene, and final self-assessment score calibration under human sign-off; verified zero `.env` files or live secrets exist in git history.
+- **Rejected** — Delegating direct pushes to `main`, automated database resets on shared environments, or allowing the assistant to fabricate self-assessment scores or rewrite historical `AI-LOG.md` entries.
+- **Checked** — `git log --all -- "**/.env"` (0 results), `git grep` secret-pattern scan (0 matches), and branch protection / PR policy history on GitHub Actions.
+
+### 2026-12-06 — PA5 Harness Dossier, Fresh-Clone Gate Verification, and Grind Review
+
+- **Tools** — Antigravity CLI (`/100x` with grind mode), Git, GitHub CLI (`gh`), Docker (`postgres:17`), Node 26 / npm, Go 1.27, Headless Firefox (for GitHub Actions screenshot).
+- **Request** — Complete PA#5 Harness and AI Dossier (`AGENTS.md`, `HARNESS.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`, `checks/gates-final.txt`, `checks/ci-runs.png`, root `.env.example`) and run `100x` grind review rounds to verify everything.
+- **Changed** —
+  - Updated `AGENTS.md` in `ef41df6` to cover the full React/Vite/Tailwind + Go/Chi/pgx/PostgreSQL 17 stack, exact gate commands matching `HARNESS.md` and `.github/workflows/ci.yml`, and an explicit `## Never` list tracing directly to PA#3 and PA#4 incidents.
+  - Added root `.env.example` without secret values in `8b6ba12`.
+  - Rewrote `HARNESS.md` in `42f4db2` with all 7 required PA#5 sections (Team, The gates, How to run them, Rules file timeline, Self-review with 4 real incidents across PA#3 and PA#4, Human gates, and What we would change), and fixed the Docker PostgreSQL readiness check in `888e8c7` after the first fresh-clone run caught an `initdb` race where `pg_isready` succeeded before `clubflow_dev` existed.
+  - Captured genuine multi-milestone GitHub Actions history (PA#3 and PA#4, including red runs followed by green fixes) into `checks/ci-runs.png` and executed all 12 documented gates in a fresh clone into `checks/gates-final.txt`.
+  - Updated `SELF_ASSESSMENT_REPORT.md` to score all 6 PA#5 rubric criteria with concrete evidence and a candid `What we did not manage` section.
+- **Rejected** — Rewriting or editing any PA#2–PA#4 `AI-LOG.md` entries, weakening or `.skip`-ing any lint/format/test gate, staging the owner's untracked reference folders (`rubric/`, `ia6/`, `tools/`), or pushing directly to `origin`.
+- **Checked** — Verified `git diff c44d869 -- AI-LOG.md` is purely append-only; verified every commit hash cited in `HARNESS.md` exists in `git log`; ran all 12 documented gates in a fresh clone with disposable PostgreSQL 17 (`checks/gates-final.txt`) and ran planted-failure proofs to confirm gates exit nonzero on defects.
 
 ### 2026-12-07 — Member A harness and AI dossier specification
 

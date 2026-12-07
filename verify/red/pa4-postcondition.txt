@@ -1,0 +1,17 @@
+--- FAIL: TestR6_EditRevalidationConflicts (0.74s)
+    pa4_integration_test.go:402: 
+        	Error Trace:	/tmp/red-pa4/server/internal/app/pa4_integration_test.go:402
+        	Error:      	Not equal: 
+        	            	expected: "CONFLICT"
+        	            	actual  : "PROPOSED"
+        	            	
+        	            	Diff:
+        	            	--- Expected
+        	            	+++ Actual
+        	            	@@ -1 +1 @@
+        	            	-CONFLICT
+        	            	+PROPOSED
+        	Test:       	TestR6_EditRevalidationConflicts
+FAIL
+FAIL	clubflow/server/internal/app	1.392s
+FAIL

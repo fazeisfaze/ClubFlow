@@ -1,0 +1,8 @@
+--- FAIL: TestR1_CampaignPublishValidation (0.59s)
+    pa4_integration_test.go:232: 
+        	Error Trace:	/tmp/red-pa4/server/internal/app/pa4_integration_test.go:232
+        	Error:      	map[string]string{"closesAt":"Closing date must not precede opening date.", "name":"Campaign name is required."} does not contain "departments[0].positions[0].quota"
+        	Test:       	TestR1_CampaignPublishValidation
+FAIL
+FAIL	clubflow/server/internal/app	0.594s
+FAIL
