@@ -1,2 +1,11 @@
 # Vite preserves line endings from the HTML entry point in dist/index.html.
 /index.html text eol=lf
+
+# 100x hashes each covered source file byte for byte.
+/vite.config.js text eol=lf
+/client/vite.config.js text eol=lf
+/client/src/**/*.js text eol=lf
+/client/src/**/*.jsx text eol=lf
+/client/src/**/*.mjs text eol=lf
+/mock/**/*.mjs text eol=lf
+/server/**/*.go text eol=lf

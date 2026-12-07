@@ -513,19 +513,21 @@ func TestS1_SQLInjectionDefenses(t *testing.T) {
 
 // S2 — Missing JWT_SECRET refuses to start (no fallback secret)
 func TestS2_MissingJWTSecretFailsStartup(t *testing.T) {
-	cmd := exec.Command("go", "run", "./cmd/api")
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "go", "run", "./cmd/api")
 	cmd.Dir = filepath.Join("..", "..")
-	cmd.Env = []string{
-		"PATH=" + os.Getenv("PATH"),
-		"HOME=" + os.Getenv("HOME"),
-		"GOPATH=" + os.Getenv("GOPATH"),
-		"GOCACHE=" + os.Getenv("GOCACHE"),
-		"DATABASE_URL=postgres://clubflow:clubflow@127.0.0.1:55432/clubflow_dev?sslmode=disable",
+	// Keep Go's build environment and prevent database access if startup validation regresses.
+	cmd.Env = append(cmd.Environ(),
+		"GOTMPDIR="+t.TempDir(),
+		"DATABASE_URL=postgres://%zz",
 		"JWT_SECRET=",
-	}
+	)
 	out, err := cmd.CombinedOutput()
-	require.Error(t, err, "server must exit nonzero when JWT_SECRET is empty")
-	require.Contains(t, string(out), "JWT_SECRET")
+	require.NoError(t, ctx.Err(), "startup test timed out: %s", out)
+	var exitErr *exec.ExitError
+	require.ErrorAs(t, err, &exitErr, "server must exit nonzero when JWT_SECRET is empty")
+	require.Contains(t, string(out), "JWT_SECRET is required")
 }
 
 // S3 — Hostile Origin receives no Access-Control-Allow-Origin header
