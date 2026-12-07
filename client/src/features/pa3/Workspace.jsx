@@ -85,6 +85,40 @@ const routes = {
   result: { title: 'Kết quả hồ sơ', role: 'applicant', page: Notifications },
 };
 
+const navIconPaths = {
+  campaign: 'M4 6h16M4 12h10M4 18h14',
+  setup:
+    'M12 6V4m0 2a2 2 0 1 0 0 4m0-4a2 2 0 1 1 0 4m-6 8a2 2 0 1 0 0-4m0 4a2 2 0 1 1 0-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 1 0 0-4m0 4a2 2 0 1 1 0-4m0 4v2m0-6V4',
+  review: 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  schedule:
+    'M8 2v4m8-4v4M3 10h18M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z',
+  results: 'M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6m6 0h6m-6 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m0 0h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-2',
+  interviews:
+    'M8 2v4m8-4v4M3 10h18M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z',
+  notifications:
+    'M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0',
+  mine: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+};
+
+function NavIcon({ id }) {
+  const path = navIconPaths[id];
+  if (!path) return null;
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-4 w-4 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={path} />
+    </svg>
+  );
+}
+
 function getConfig(path) {
   const match = /^\/pa3\/([a-z]+)(?:\/([A-Za-z0-9_-]+))?$/.exec(path);
   if (!match || !Object.hasOwn(routes, match[1])) return null;
@@ -110,8 +144,8 @@ function SignIn({ onSignIn }) {
     );
   }
   return (
-    <Card className="max-w-lg">
-      <form className="space-y-4 p-5" onSubmit={submit}>
+    <Card className="bento-card-accent-0 max-w-lg">
+      <form className="space-y-4 p-6" onSubmit={submit}>
         <Input
           id="email"
           name="email"
@@ -130,9 +164,21 @@ function SignIn({ onSignIn }) {
           error={fields?.password}
           required
         />
-        <Button type="submit" disabled={action.busy}>
-          Đăng nhập
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <Button
+            type="submit"
+            className="w-full sm:w-auto"
+            disabled={action.busy}
+          >
+            Đăng nhập
+          </Button>
+          <a
+            href="#/public"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-700 underline hover:text-teal-800"
+          >
+            Xem chiến dịch công khai
+          </a>
+        </div>
         <ActionMessage action={action} />
       </form>
     </Card>
@@ -206,17 +252,46 @@ export default function Workspace({ theme, onToggleTheme }) {
   const Page = path === 'apply' ? Apply : config?.page;
   return (
     <div className="university-page min-h-dvh text-slate-800">
-      <header className="university-header border-b border-slate-200 bg-white">
+      <header className="flat-brand-header sticky top-0 z-20">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
-          <ButtonLink href="#/public" variant="quiet">
-            ClubFlow
-          </ButtonLink>
-          <div className="flex flex-wrap items-center gap-3">
-            <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
+          <a
+            href="#/public"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-lg px-2 font-display text-lg font-extrabold text-white no-underline hover:bg-white/10"
+          >
+            <span
+              aria-hidden="true"
+              className="grid h-8 w-8 place-items-center rounded-md bg-teal-700 font-display text-base font-extrabold text-white"
+            >
+              C
+            </span>
+            <span>ClubFlow</span>
+          </a>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ThemeToggle
+              theme={theme}
+              onToggleTheme={onToggleTheme}
+              className="!border-sky-400/40 !bg-sky-950/50 !text-white hover:!bg-sky-900/70"
+            />
             {session && (
               <>
-                <span className="font-bold">{session.user.name}</span>
-                <Button variant="secondary" type="button" onClick={signOut}>
+                <span className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-sky-400/35 bg-sky-950/40 px-3 text-sm font-bold text-sky-50">
+                  <span
+                    aria-hidden="true"
+                    className="grid h-6 w-6 place-items-center rounded-full bg-teal-700 text-xs font-extrabold text-white"
+                  >
+                    {String(session.user.name || 'U')
+                      .trim()
+                      .slice(0, 1)
+                      .toUpperCase()}
+                  </span>
+                  <span>{session.user.name}</span>
+                </span>
+                <Button
+                  variant="secondary"
+                  type="button"
+                  className="brand-header-action"
+                  onClick={signOut}
+                >
                   Đăng xuất
                 </Button>
               </>
@@ -224,11 +299,11 @@ export default function Workspace({ theme, onToggleTheme }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-7">
-        {session && (
+      {session && (
+        <div className="flat-subnav">
           <nav
             aria-label="Trang theo vai trò"
-            className="mb-5 flex flex-wrap gap-2"
+            className="mx-auto flex max-w-6xl flex-wrap gap-2 px-5 py-2.5"
           >
             {Object.entries(routes)
               .filter(([id, item]) => item.role === role && id !== 'result')
@@ -238,11 +313,14 @@ export default function Workspace({ theme, onToggleTheme }) {
                   variant={key === id ? 'primary' : 'secondary'}
                   href={`#/pa3/${id}${campaignId && (item.campaign || id === 'campaign') ? `?campaignId=${resourceId(campaignId)}` : ''}`}
                 >
-                  {item.label}
+                  <NavIcon id={id} />
+                  <span>{item.label}</span>
                 </ButtonLink>
               ))}
           </nav>
-        )}
+        </div>
+      )}
+      <main className="mx-auto max-w-6xl px-5 py-7">
         <PageHeading
           eyebrow={signingIn ? 'Tài khoản mẫu' : 'ClubFlow · Tuyển thành viên'}
           title={title}

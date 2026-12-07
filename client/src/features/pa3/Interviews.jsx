@@ -42,11 +42,17 @@ function InterviewDetail({ data, token, path, onAssessed }) {
     <Card
       title={`Hồ sơ ${data.applicationId} · ${data.applicant}`}
       subtitle={data.position}
+      className="bento-card-accent-1"
     >
       <div className="space-y-4 p-5">
-        <p>
-          {formatDate(data.date)} · {data.start}–{data.end} · {data.room}
-        </p>
+        <div className="flex flex-wrap gap-2">
+          <span className="tabular-mono inline-flex items-center rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 text-sm font-bold text-teal-900">
+            {formatDate(data.date)} · {data.start}–{data.end}
+          </span>
+          <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-sm font-semibold text-slate-700">
+            {data.room}
+          </span>
+        </div>
         <Button
           variant="secondary"
           type="button"
@@ -121,38 +127,48 @@ function Detail({ id, token, onAssessed }) {
 export default function Interviews({ token, detail }) {
   const list = useResource('/api/interviews/mine', token);
   return (
-    <div className="grid gap-4 break-words md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-      <Card title="Buổi phỏng vấn được giao">
+    <div
+      className={`grid items-start gap-4 break-words ${detail ? 'md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]' : 'max-w-3xl'}`}
+    >
+      <Card title="Buổi phỏng vấn được giao" className="bento-card-accent-0">
         <div className="space-y-3 p-5">
           <Resource resource={list}>
             {({ interviews }) =>
               interviews.length === 0 ? (
-                <p>Chưa có lịch đã xác nhận cho bạn.</p>
+                <p className="text-slate-600">
+                  Chưa có lịch đã xác nhận cho bạn.
+                </p>
               ) : (
                 interviews.map((item) => (
                   <article
                     key={item.id}
-                    className="rounded-xl border border-slate-200 p-3"
+                    className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 transition-colors hover:border-teal-300"
                   >
-                    <h3>
-                      <a
-                        href={`#/pa3/interviews/${resourceId(item.id)}`}
-                        className="inline-block min-h-11 break-all font-bold text-teal-800"
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h3>
+                        <a
+                          href={`#/pa3/interviews/${resourceId(item.id)}`}
+                          className="inline-flex min-h-11 items-center break-words font-display font-extrabold text-teal-800 hover:underline"
+                        >
+                          {item.applicationId} · {item.applicant}
+                        </a>
+                      </h3>
+                      <span
+                        className={`status-pill ${item.assessed ? 'status-confirmed' : item.completed ? 'status-submitted' : 'status-unassigned'}`}
                       >
-                        {item.applicationId} · {item.applicant}
-                      </a>
-                    </h3>
-                    <p>{item.position}</p>
-                    <p>
+                        {item.assessed
+                          ? 'Đã đánh giá'
+                          : item.completed
+                            ? 'Đã hoàn thành'
+                            : 'Sắp diễn ra'}
+                      </span>
+                    </div>
+                    <p className="text-sm font-semibold text-teal-700">
+                      {item.position}
+                    </p>
+                    <p className="tabular-mono mt-2 text-sm text-slate-600">
                       {formatDate(item.date)} · {item.start}–{item.end} ·{' '}
                       {item.room}
-                    </p>
-                    <p className="mt-1 font-semibold">
-                      {item.assessed
-                        ? 'Đã đánh giá'
-                        : item.completed
-                          ? 'Đã hoàn thành'
-                          : 'Sắp diễn ra'}
                     </p>
                   </article>
                 ))

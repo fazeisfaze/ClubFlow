@@ -92,7 +92,7 @@ function SetupForm({ initial, campaign, path, token }) {
       {initial.locked && <Notice>Lịch đã xác nhận. Thiết lập chỉ đọc.</Notice>}
       <fieldset
         disabled={initial.locked || action.busy}
-        className="grid min-w-0 gap-4 md:grid-cols-2"
+        className="grid min-w-0 items-start gap-4 md:grid-cols-2"
       >
         <legend className="sr-only">Thông tin thiết lập</legend>
         <Card title="Khung giờ và thời lượng">

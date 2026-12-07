@@ -24,11 +24,22 @@ const statusLabels = {
   REJECTED: 'Không qua vòng hồ sơ',
 };
 
+function initialsFor(name) {
+  const parts = String(name || 'U')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'U';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts.at(-1)[0]}`.toUpperCase();
+}
+
 function ApplicationDetail({ application, token, refresh, locked }) {
   const [note, setNote] = useState(application.note);
   const [status, setStatus] = useState(application.screeningStatus);
   const action = useAction();
   const path = `/api/applications/${resourceId(application.id)}`;
+
   function update(suffix, method, body, message) {
     action.run(async () => {
       const result = await request(`${path}/${suffix}`, {
@@ -40,50 +51,158 @@ function ApplicationDetail({ application, token, refresh, locked }) {
       refresh();
     }, message);
   }
+
   return (
-    <div className="space-y-4 p-5">
-      <dl className="space-y-3 break-words">
-        <div>
-          <dt className="font-bold">Ứng viên</dt>
-          <dd>{application.studentName}</dd>
+    <div className="space-y-4 p-4 sm:p-5">
+      <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <span
+              aria-hidden="true"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-teal-700 font-display text-base font-extrabold text-white"
+            >
+              {initialsFor(application.studentName)}
+            </span>
+            <div className="min-w-0">
+              <p className="font-display text-xl font-extrabold text-slate-900">
+                {application.studentName}
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-teal-800">
+                {application.position}
+              </p>
+            </div>
+          </div>
+          <span
+            className={`status-pill status-${String(status).toLowerCase()}`}
+          >
+            {statusLabels[status] ?? status}
+          </span>
         </div>
-        <div>
-          <dt className="font-bold">Mã sinh viên</dt>
-          <dd>{application.studentId || 'Chưa cung cấp'}</dd>
+
+        <dl className="mt-4 grid gap-3 border-t border-teal-200/80 pt-4 sm:grid-cols-2">
+          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
+            <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Ứng viên
+            </dt>
+            <dd className="mt-0.5 font-semibold text-slate-900">
+              {application.studentName}
+            </dd>
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
+            <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Mã sinh viên
+            </dt>
+            <dd
+              className={`${application.studentId ? 'tabular-mono' : ''} mt-0.5 font-semibold text-slate-900`}
+            >
+              {application.studentId || 'Chưa cung cấp'}
+            </dd>
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
+            <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Email liên hệ
+            </dt>
+            <dd className="mt-0.5 break-all font-medium text-slate-800">
+              {application.studentEmail || 'Chưa cung cấp'}
+            </dd>
+          </div>
+          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
+            <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              Vị trí
+            </dt>
+            <dd className="mt-0.5 font-semibold text-slate-900">
+              {application.position}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+        <div className="flex items-center gap-2 text-teal-800">
+          <svg
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+            <path d="M14 2v6h6M8 13h8M8 17h6" />
+          </svg>
+          <h3 className="text-xs font-extrabold uppercase tracking-wider">
+            Lý do ứng tuyển
+          </h3>
         </div>
-        <div>
-          <dt className="font-bold">Email liên hệ</dt>
-          <dd>{application.studentEmail || 'Chưa cung cấp'}</dd>
+        <p className="mt-2.5 whitespace-pre-wrap text-base leading-6 text-slate-800">
+          {application.statement}
+        </p>
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-white px-4 py-3.5">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-teal-50 text-teal-700"
+          >
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 2v6h6" />
+            </svg>
+          </span>
+          <div>
+            <p className="text-sm font-bold text-slate-900">
+              Hồ sơ năng lực (PDF)
+            </p>
+            <p className="text-xs text-slate-500">
+              Tệp đính kèm được bảo vệ theo phân quyền
+            </p>
+          </div>
         </div>
-        <div>
-          <dt className="font-bold">Vị trí</dt>
-          <dd>{application.position}</dd>
-        </div>
-        <div>
-          <dt className="font-bold">Lý do ứng tuyển</dt>
-          <dd className="whitespace-pre-wrap">{application.statement}</dd>
-        </div>
-      </dl>
-      <Button
-        type="button"
-        variant="secondary"
-        disabled={action.busy}
-        onClick={() =>
-          action.run(async () =>
-            saveDownload(
-              await request(application.cvPath, {
-                token,
-                responseType: 'blob',
-              }),
-              'sample-cv.pdf',
-            ),
-          )
-        }
-      >
-        Tải CV mẫu
-      </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={action.busy}
+          onClick={() =>
+            action.run(async () =>
+              saveDownload(
+                await request(application.cvPath, {
+                  token,
+                  responseType: 'blob',
+                }),
+                'sample-cv.pdf',
+              ),
+            )
+          }
+        >
+          <svg
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>Tải CV mẫu</span>
+        </Button>
+      </div>
+
       <form
-        className="space-y-3"
+        className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"
         onSubmit={(event) => {
           event.preventDefault();
           update('screening-note', 'PUT', { note }, 'Đã lưu ghi chú.');
@@ -92,12 +211,13 @@ function ApplicationDetail({ application, token, refresh, locked }) {
         <Field
           id="screening-note"
           label="Ghi chú nội bộ"
+          hint={`Chỉ hiển thị với Ban điều hành · ${note.length}/2000 ký tự`}
           error={action.error?.fields?.note}
         >
           <textarea
             id="screening-note"
             className={`${inputClass} py-2`}
-            rows={4}
+            rows={3}
             maxLength={2000}
             value={note}
             onChange={(event) => setNote(event.target.value)}
@@ -105,47 +225,84 @@ function ApplicationDetail({ application, token, refresh, locked }) {
           />
         </Field>
         {!locked && (
-          <Button type="submit" variant="secondary" disabled={action.busy}>
-            Lưu ghi chú
-          </Button>
+          <div className="flex justify-end">
+            <Button type="submit" variant="secondary" disabled={action.busy}>
+              Lưu ghi chú
+            </Button>
+          </div>
         )}
       </form>
-      {locked ? (
-        <p role="status">Lịch đã xác nhận. Hồ sơ chỉ đọc.</p>
-      ) : (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            disabled={action.busy || status === 'SHORTLISTED'}
-            onClick={() =>
-              update(
-                'screening',
-                'PATCH',
-                { decision: 'SHORTLISTED' },
-                'Đã đưa vào danh sách phỏng vấn.',
-              )
-            }
-          >
-            Shortlist
-          </Button>
-          <Button
-            type="button"
-            variant="danger"
-            disabled={action.busy || status === 'REJECTED'}
-            onClick={() =>
-              update(
-                'screening',
-                'PATCH',
-                { decision: 'REJECTED' },
-                'Đã loại hồ sơ.',
-              )
-            }
-          >
-            Reject
-          </Button>
-        </div>
-      )}
-      <ActionMessage action={action} />
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        {locked ? (
+          <p role="status" className="font-semibold text-slate-700">
+            Lịch đã xác nhận. Hồ sơ chỉ đọc.
+          </p>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-slate-600">
+              Quyết định vòng hồ sơ
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <Button
+                type="button"
+                className="!border-transparent !bg-emerald-700 !text-white hover:!bg-emerald-800"
+                disabled={action.busy || status === 'SHORTLISTED'}
+                onClick={() =>
+                  update(
+                    'screening',
+                    'PATCH',
+                    { decision: 'SHORTLISTED' },
+                    'Đã đưa vào danh sách phỏng vấn.',
+                  )
+                }
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.25"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span>Shortlist</span>
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                disabled={action.busy || status === 'REJECTED'}
+                onClick={() =>
+                  update(
+                    'screening',
+                    'PATCH',
+                    { decision: 'REJECTED' },
+                    'Đã loại hồ sơ.',
+                  )
+                }
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.25"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+                <span>Reject</span>
+              </Button>
+            </div>
+          </div>
+        )}
+        <ActionMessage action={action} />
+      </div>
     </div>
   );
 }
@@ -162,18 +319,54 @@ function ReviewDetail({ id, token, close, refresh, locked }) {
     <dialog
       ref={dialog}
       aria-labelledby="review-detail-title"
-      className="m-auto max-h-[90dvh] w-[min(36rem,calc(100%-2rem))] overflow-auto rounded-xl border border-slate-200 bg-white p-0 text-slate-800 backdrop:bg-slate-900/40"
+      className="m-auto max-h-[90dvh] w-[min(44rem,calc(100%-2rem))] overflow-auto rounded-xl border border-teal-200 bg-white p-0 text-slate-800 backdrop:bg-slate-950/60"
       onCancel={(event) => {
         event.preventDefault();
         close();
       }}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-slate-200 p-4">
-        <h2 id="review-detail-title" className="text-lg font-bold">
-          Chi tiết hồ sơ
-        </h2>
-        <Button type="button" onClick={close} variant="quiet">
-          Đóng
+      <div className="flat-brand-header sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          <svg
+            aria-hidden="true"
+            className="h-5 w-5 shrink-0 text-sky-300"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 11h-6m3-3v6" />
+          </svg>
+          <h2
+            id="review-detail-title"
+            className="font-display text-lg font-extrabold text-white"
+          >
+            Chi tiết hồ sơ
+          </h2>
+        </div>
+        <Button
+          type="button"
+          onClick={close}
+          variant="secondary"
+          className="!border-sky-400/40 !bg-sky-950/50 !text-white hover:!bg-sky-900/80"
+        >
+          <svg
+            aria-hidden="true"
+            className="h-4 w-4 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+          <span>Đóng</span>
         </Button>
       </div>
       <Resource resource={resource} missing="Không tìm thấy hồ sơ.">
@@ -228,13 +421,49 @@ export default function Review({ campaign, base, token }) {
     (department) => department.positions,
   );
   return (
-    <div className="space-y-4">
-      <Card title={campaign.name}>
+    <div className="space-y-5">
+      <Card
+        title={campaign.name}
+        subtitle="Lọc, tìm kiếm và xem chi tiết từng hồ sơ ứng viên để đưa ra quyết định vòng hồ sơ."
+        action={
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={csv.busy || draft.trim() !== query.q}
+            onClick={() =>
+              csv.run(async () =>
+                saveDownload(
+                  await request(`${path}.csv?${params}`, {
+                    token,
+                    responseType: 'blob',
+                  }),
+                  'application-review.csv',
+                ),
+              )
+            }
+          >
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>Xuất CSV hồ sơ</span>
+          </Button>
+        }
+      >
         <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
           <Input
             id="review-query"
             label="Tìm hồ sơ"
             type="search"
+            placeholder="Tên ứng viên, MSSV..."
             maxLength={120}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -278,113 +507,203 @@ export default function Review({ campaign, base, token }) {
           </Select>
         </div>
       </Card>
-      <Button
-        type="button"
-        variant="secondary"
-        disabled={csv.busy || draft.trim() !== query.q}
-        onClick={() =>
-          csv.run(async () =>
-            saveDownload(
-              await request(`${path}.csv?${params}`, {
-                token,
-                responseType: 'blob',
-              }),
-              'application-review.csv',
-            ),
-          )
-        }
-      >
-        Xuất CSV hồ sơ
-      </Button>
       <ActionMessage action={csv} />
       <Resource resource={resource}>
-        {({ applications, summary, pagination }) => (
-          <>
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {[
-                ['Hồ sơ', summary.total],
-                ['Ứng viên', summary.uniqueApplicants],
-                ['Chờ duyệt', summary.submitted],
-                ['Qua vòng hồ sơ', summary.shortlisted],
-                ['Không qua vòng hồ sơ', summary.rejected],
-              ].map(([label, count]) => (
-                <div
-                  key={label}
-                  className="rounded-xl border border-slate-200 p-3"
-                >
-                  <dt>{label}</dt>
-                  <dd className="text-xl font-bold">{count}</dd>
-                </div>
-              ))}
-            </dl>
-            <p role="status">{pagination.filteredTotal} hồ sơ phù hợp</p>
-            {applications.length ? (
-              <ul className="grid gap-3 md:grid-cols-2">
-                {applications.map((application) => (
-                  <li key={application.id}>
-                    <Card
-                      title={application.applicant}
-                      subtitle={application.position}
-                    >
-                      <div className="space-y-2 p-4">
-                        <p>
-                          {statusLabels[application.screeningStatus]} ·{' '}
-                          {formatDate(application.submittedAt.slice(0, 10))}
-                        </p>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          onClick={() => setSelected(application.id)}
-                          aria-label={`Xem hồ sơ ${application.applicant}`}
-                        >
-                          Xem hồ sơ
-                        </Button>
-                      </div>
-                    </Card>
-                  </li>
+        {({ applications, summary, pagination }) => {
+          const total = Math.max(summary.total || 0, 1);
+          const kpis = [
+            ['Hồ sơ', summary.total, 'kpi-accent-primary', 'bg-teal-700', 100],
+            [
+              'Ứng viên',
+              summary.uniqueApplicants,
+              'kpi-accent-sky',
+              'bg-sky-500',
+              Math.round(((summary.uniqueApplicants || 0) / total) * 100),
+            ],
+            [
+              'Chờ duyệt',
+              summary.submitted,
+              'kpi-accent-amber',
+              'bg-amber-500',
+              Math.round(((summary.submitted || 0) / total) * 100),
+            ],
+            [
+              'Qua vòng hồ sơ',
+              summary.shortlisted,
+              'kpi-accent-emerald',
+              'bg-emerald-600',
+              Math.round(((summary.shortlisted || 0) / total) * 100),
+            ],
+            [
+              'Không qua vòng hồ sơ',
+              summary.rejected,
+              'kpi-accent-red',
+              'bg-red-600',
+              Math.round(((summary.rejected || 0) / total) * 100),
+            ],
+          ];
+          return (
+            <>
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                {kpis.map(([label, count, accent, barColor, pct], index) => (
+                  <div
+                    key={label}
+                    className={`university-card ${accent} ${index === kpis.length - 1 ? 'col-span-2 sm:col-span-1' : ''} flex flex-col justify-between rounded-xl bg-white p-4`}
+                  >
+                    <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                      {label}
+                    </dt>
+                    <dd className="mt-1.5">
+                      <span className="tabular-mono block text-2xl font-extrabold text-slate-900">
+                        {count}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="mt-3 block h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+                      >
+                        <span
+                          className={`block h-full rounded-full ${barColor}`}
+                          style={{
+                            width: `${summary.total ? Math.min(pct, 100) : 0}%`,
+                          }}
+                        />
+                      </span>
+                    </dd>
+                  </div>
                 ))}
-              </ul>
-            ) : (
-              <p>
-                {summary.total
-                  ? 'Không có hồ sơ phù hợp.'
-                  : 'Chiến dịch chưa có hồ sơ.'}
-              </p>
-            )}
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={pagination.page <= 1}
-                onClick={() =>
-                  setQuery((current) => ({
-                    ...current,
-                    page: current.page - 1,
-                  }))
-                }
-              >
-                Trang trước
-              </Button>
-              <span>Trang {pagination.page}</span>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={
-                  pagination.page * pagination.pageSize >=
-                  pagination.filteredTotal
-                }
-                onClick={() =>
-                  setQuery((current) => ({
-                    ...current,
-                    page: current.page + 1,
-                  }))
-                }
-              >
-                Trang sau
-              </Button>
-            </div>
-          </>
-        )}
+              </dl>
+
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p
+                  role="status"
+                  className="tabular-mono text-sm font-bold text-slate-600"
+                >
+                  {pagination.filteredTotal} hồ sơ phù hợp
+                </p>
+              </div>
+
+              {applications.length ? (
+                <ul className="grid gap-3.5 md:grid-cols-2">
+                  {applications.map((application, index) => (
+                    <li key={application.id} className="min-w-0">
+                      <article
+                        className={`university-card bento-card-accent-${index % 4} flex h-full min-w-0 flex-col justify-between rounded-xl bg-white p-4 sm:p-5`}
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2.5">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span
+                              aria-hidden="true"
+                              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-teal-50 font-display text-sm font-extrabold text-teal-800"
+                            >
+                              {initialsFor(application.applicant)}
+                            </span>
+                            <div className="min-w-0">
+                              <h3 className="break-words font-display text-base font-extrabold text-slate-900">
+                                {application.applicant}
+                              </h3>
+                              <p className="break-words text-sm font-semibold text-teal-700">
+                                {application.position}
+                              </p>
+                            </div>
+                          </div>
+                          <span
+                            className={`status-pill status-${String(application.screeningStatus).toLowerCase()}`}
+                          >
+                            {statusLabels[application.screeningStatus]}
+                          </span>
+                        </div>
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
+                          <p className="tabular-mono flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                            <svg
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 shrink-0"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M8 2v4m8-4v4M3 10h18M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" />
+                            </svg>
+                            <span>
+                              {formatDate(application.submittedAt.slice(0, 10))}
+                            </span>
+                          </p>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => setSelected(application.id)}
+                            aria-label={`Xem hồ sơ ${application.applicant}`}
+                          >
+                            <span>Xem hồ sơ</span>
+                            <svg
+                              aria-hidden="true"
+                              className="h-4 w-4 shrink-0"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M5 12h14m-6-6 6 6-6 6" />
+                            </svg>
+                          </Button>
+                        </div>
+                      </article>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="university-card p-6 text-slate-600">
+                  <p>
+                    {summary.total
+                      ? 'Không có hồ sơ phù hợp.'
+                      : 'Chiến dịch chưa có hồ sơ.'}
+                  </p>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                <span className="tabular-mono text-sm font-bold text-slate-600">
+                  Trang {pagination.page}
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={pagination.page <= 1}
+                    onClick={() =>
+                      setQuery((current) => ({
+                        ...current,
+                        page: current.page - 1,
+                      }))
+                    }
+                  >
+                    Trang trước
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={
+                      pagination.page * pagination.pageSize >=
+                      pagination.filteredTotal
+                    }
+                    onClick={() =>
+                      setQuery((current) => ({
+                        ...current,
+                        page: current.page + 1,
+                      }))
+                    }
+                  >
+                    Trang sau
+                  </Button>
+                </div>
+              </div>
+            </>
+          );
+        }}
       </Resource>
       {selected && (
         <ReviewDetail
