@@ -105,7 +105,7 @@ const success = (value, status = 200, type = 'application/json') => ({
 });
 
 route('GET', '/auth/capabilities', null, () =>
-  success({ emailSignUp: false, googleSignIn: false, googleSignUp: false }),
+  success({ emailSignUp: false, googleSignIn: false, googleSignUp: false, executiveSignUp: false }),
 );
 
 route('POST', '/auth/login', null, async ({ req }) => {

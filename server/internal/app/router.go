@@ -42,7 +42,9 @@ func NewFullRouter(pool *pgxpool.Pool, cfg config.Config) (http.Handler, *servic
 	svc := service.New(store, files, tokens, cfg.AppToday)
 	opts := cfg.Registration
 	origin := opts.Origin()
-	registration := &service.Registration{Service: svc, CodeSecret: opts.EmailCodeSecret, GoogleSignUp: opts.GoogleSignUp}
+	registration := &service.Registration{
+		Service: svc, CodeSecret: opts.EmailCodeSecret, GoogleSignUp: opts.GoogleSignUp, ExecutiveInvites: opts.ExecutiveInvites,
+	}
 	if opts.EmailSignUp {
 		if origin != "" && len(opts.EmailCodeSecret) >= 32 && opts.MailAPIKey != "" && opts.MailFrom != "" {
 			registration.Mailer = registrationprovider.Resend{Key: opts.MailAPIKey, From: opts.MailFrom}

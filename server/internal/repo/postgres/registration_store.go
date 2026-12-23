@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"errors"
+	"slices"
 	"time"
 
 	"clubflow/server/internal/domain"
@@ -11,7 +12,7 @@ import (
 )
 
 type EmailAttempt struct {
-	Email, Name, PasswordHash, ReturnTo string
+	Email, Name, PasswordHash, ReturnTo, Role string
 }
 
 func (s *Store) CleanupRegistration(ctx context.Context, now time.Time) error {
@@ -34,8 +35,8 @@ func (s *Store) TakeAuthLimit(ctx context.Context, key []byte, bucket time.Time,
 func (s *Store) PutEmailAttempt(ctx context.Context, key, code []byte, a EmailAttempt, now time.Time) error {
 	_, err := s.Pool.Exec(ctx, `
 		INSERT INTO email_registration_attempts
-		(key,email,name,password_hash,return_to,code_digest,sent_at,expires_at)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`, key, a.Email, a.Name, a.PasswordHash, a.ReturnTo, code, now, now.Add(10*time.Minute))
+		(key,email,name,password_hash,return_to,code_digest,sent_at,expires_at,role)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`, key, a.Email, a.Name, a.PasswordHash, a.ReturnTo, code, now, now.Add(10*time.Minute), a.Role)
 	return err
 }
 
@@ -57,16 +58,16 @@ func (s *Store) ResendEmailCode(ctx context.Context, key, code []byte, now time.
 	return tag.RowsAffected() == 1, err
 }
 
-func insertApplicant(ctx context.Context, tx pgx.Tx, user domain.User, password any, now time.Time) (bool, error) {
+func insertRegisteredUser(ctx context.Context, tx pgx.Tx, user domain.User, password any, now time.Time) (bool, error) {
 	tag, err := tx.Exec(ctx, `
 		INSERT INTO users (id,handle,email,password_hash,name,role,email_verified_at)
-		SELECT $1,$2,$3,$4,$5,'applicant',$6
-		WHERE NOT EXISTS (SELECT 1 FROM users WHERE lower(handle)=lower($3))
-		ON CONFLICT DO NOTHING`, user.ID, user.Handle, user.Email, password, user.Name, now)
+		SELECT $1,$2,$3,$4,$5,$6,$7
+		WHERE $6 IN ('applicant','executive') AND NOT EXISTS (SELECT 1 FROM users WHERE lower(handle)=lower($3))
+		ON CONFLICT DO NOTHING`, user.ID, user.Handle, user.Email, password, user.Name, user.Role, now)
 	return tag.RowsAffected() == 1, err
 }
 
-func (s *Store) VerifyEmailAttempt(ctx context.Context, key, code []byte, userID string, now time.Time) (domain.User, string, error) {
+func (s *Store) VerifyEmailAttempt(ctx context.Context, key, code []byte, userID string, executiveEmails []string, now time.Time) (domain.User, string, error) {
 	tx, err := s.Pool.Begin(ctx)
 	if err != nil {
 		return domain.User{}, "", err
@@ -74,9 +75,9 @@ func (s *Store) VerifyEmailAttempt(ctx context.Context, key, code []byte, userID
 	defer tx.Rollback(ctx)
 	var a EmailAttempt
 	var digest []byte
-	err = tx.QueryRow(ctx, `SELECT email,name,password_hash,return_to,code_digest
+	err = tx.QueryRow(ctx, `SELECT email,name,password_hash,return_to,code_digest,role
 		FROM email_registration_attempts WHERE key=$1 AND expires_at>$2 AND failures<5 FOR UPDATE`, key, now).
-		Scan(&a.Email, &a.Name, &a.PasswordHash, &a.ReturnTo, &digest)
+		Scan(&a.Email, &a.Name, &a.PasswordHash, &a.ReturnTo, &digest, &a.Role)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.User{}, "", nil
 	}
@@ -92,8 +93,11 @@ func (s *Store) VerifyEmailAttempt(ctx context.Context, key, code []byte, userID
 	if _, err := tx.Exec(ctx, `DELETE FROM email_registration_attempts WHERE key=$1`, key); err != nil {
 		return domain.User{}, "", err
 	}
-	user := domain.User{ID: userID, Handle: userID, Email: a.Email, Name: a.Name, Role: "applicant"}
-	inserted, err := insertApplicant(ctx, tx, user, a.PasswordHash, now)
+	if a.Role == "executive" && !slices.Contains(executiveEmails, a.Email) {
+		return domain.User{}, "", tx.Commit(ctx)
+	}
+	user := domain.User{ID: userID, Handle: userID, Email: a.Email, Name: a.Name, Role: a.Role}
+	inserted, err := insertRegisteredUser(ctx, tx, user, a.PasswordHash, now)
 	if err != nil {
 		return domain.User{}, "", err
 	}
@@ -104,19 +108,21 @@ func (s *Store) VerifyEmailAttempt(ctx context.Context, key, code []byte, userID
 }
 
 type GoogleAttempt struct {
-	Nonce, Verifier, ReturnTo string
+	Nonce, Verifier, ReturnTo, ExecutiveEmail string
 }
 
 func (s *Store) PutGoogleAttempt(ctx context.Context, state, browser []byte, a GoogleAttempt, expires time.Time) error {
-	_, err := s.Pool.Exec(ctx, `INSERT INTO google_auth_attempts VALUES ($1,$2,$3,$4,$5,$6)`,
-		state, browser, a.Nonce, a.Verifier, a.ReturnTo, expires)
+	_, err := s.Pool.Exec(ctx, `INSERT INTO google_auth_attempts
+		(state,browser,nonce,verifier,return_to,expires_at,executive_email) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+		state, browser, a.Nonce, a.Verifier, a.ReturnTo, expires, a.ExecutiveEmail)
 	return err
 }
 
 func (s *Store) TakeGoogleAttempt(ctx context.Context, state, browser []byte, now time.Time) (GoogleAttempt, error) {
 	var a GoogleAttempt
 	err := s.Pool.QueryRow(ctx, `DELETE FROM google_auth_attempts WHERE state=$1 AND browser=$2 AND expires_at>$3
-		RETURNING nonce,verifier,return_to`, state, browser, now).Scan(&a.Nonce, &a.Verifier, &a.ReturnTo)
+		RETURNING nonce,verifier,return_to,executive_email`, state, browser, now).
+		Scan(&a.Nonce, &a.Verifier, &a.ReturnTo, &a.ExecutiveEmail)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return a, nil
 	}
@@ -135,12 +141,12 @@ func (s *Store) CompleteGoogleIdentity(ctx context.Context, issuer, subject stri
 	}
 	var userID string
 	err = tx.QueryRow(ctx, `SELECT u.id FROM user_identities i JOIN users u ON u.id=i.user_id
-		WHERE issuer=$1 AND subject=$2 AND u.role='applicant'`, issuer, subject).Scan(&userID)
+		WHERE issuer=$1 AND subject=$2 AND u.role IN ('applicant','executive')`, issuer, subject).Scan(&userID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		if candidate.ID == "" {
 			return false, nil
 		}
-		inserted, err := insertApplicant(ctx, tx, candidate, nil, now)
+		inserted, err := insertRegisteredUser(ctx, tx, candidate, nil, now)
 		if err != nil || !inserted {
 			return false, err
 		}
@@ -162,7 +168,7 @@ func (s *Store) TakeAuthGrant(ctx context.Context, key []byte, now time.Time) (d
 	var user domain.User
 	var returnTo string
 	err := s.Pool.QueryRow(ctx, `DELETE FROM auth_session_grants g USING users u
-		WHERE g.key=$1 AND g.expires_at>$2 AND g.user_id=u.id AND u.role='applicant'
+		WHERE g.key=$1 AND g.expires_at>$2 AND g.user_id=u.id AND u.role IN ('applicant','executive')
 		RETURNING u.id,u.name,u.role,u.resource_id,g.return_to`, key, now).
 		Scan(&user.ID, &user.Name, &user.Role, &user.ResourceID, &returnTo)
 	if errors.Is(err, pgx.ErrNoRows) {

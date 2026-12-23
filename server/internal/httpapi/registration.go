@@ -32,7 +32,8 @@ func (h *Handler) mountRegistration(r chi.Router) {
 		reg := h.Registration
 		WriteJSON(w, http.StatusOK, map[string]bool{
 			"emailSignUp": reg != nil && reg.Mailer != nil, "googleSignIn": reg != nil && reg.Google != nil,
-			"googleSignUp": reg != nil && reg.Google != nil && reg.GoogleSignUp,
+			"googleSignUp":    reg != nil && reg.Google != nil && reg.GoogleSignUp,
+			"executiveSignUp": reg != nil && len(reg.ExecutiveInvites) > 0 && (reg.Mailer != nil || reg.Google != nil && reg.GoogleSignUp),
 		})
 	})
 	if h.Registration == nil {
@@ -170,12 +171,18 @@ func (h *Handler) startGoogle(w http.ResponseWriter, r *http.Request) {
 	if !h.registrationRequest(w, r, "application/x-www-form-urlencoded") {
 		return
 	}
-	if err := r.ParseForm(); err != nil || len(r.PostForm) > 1 || (len(r.PostForm) == 1 && len(r.PostForm["returnTo"]) != 1) {
+	if err := r.ParseForm(); err != nil {
 		WriteError(w, domain.NewValidationError("Invalid Google sign-in request.", nil))
 		return
 	}
+	for key, values := range r.PostForm {
+		if len(values) != 1 || (key != "returnTo" && key != "role" && key != "inviteCode") {
+			WriteError(w, domain.NewValidationError("Invalid Google sign-in request.", nil))
+			return
+		}
+	}
 	target := service.ApplicantReturn(r.PostForm.Get("returnTo"))
-	location, browser, err := h.Registration.StartGoogle(r.Context(), target, service.RegistrationPeer(r.RemoteAddr))
+	location, browser, err := h.Registration.StartGoogle(r.Context(), target, r.PostForm.Get("role"), r.PostForm.Get("inviteCode"), service.RegistrationPeer(r.RemoteAddr))
 	if err != nil {
 		h.googleFailure(w, r, target)
 		return

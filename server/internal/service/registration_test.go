@@ -7,6 +7,24 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestExecutiveInvitationIsBoundToEmail(t *testing.T) {
+	const invite = "fixture-invite-code-32-characters"
+	r := &Registration{ExecutiveInvites: map[string]string{"leader@example.test": invite}}
+	role, email, err := r.authorizeRole("executive", invite, "leader@example.test")
+	require.NoError(t, err)
+	require.Equal(t, "executive", role)
+	require.Equal(t, "leader@example.test", email)
+	_, _, err = r.authorizeRole("executive", invite, "another@example.test")
+	require.Error(t, err)
+	_, _, err = r.authorizeRole("executive", "", "leader@example.test")
+	require.Error(t, err)
+	_, _, err = r.authorizeRole("interviewer", invite, "leader@example.test")
+	require.Error(t, err)
+	role, _, err = r.authorizeRole("", "", "")
+	require.NoError(t, err)
+	require.Equal(t, "applicant", role)
+}
+
 func TestRegistrationInputAndReturn(t *testing.T) {
 	in, err := validateRegistration(RegistrationInput{Name: " New Applicant ", Email: " Student@EXAMPLE.test ", Password: "a long password for tests", ReturnTo: "/apply?campaignId=camp-2&positionId=pos-3"})
 	require.NoError(t, err)

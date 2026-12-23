@@ -27,6 +27,8 @@ import (
 )
 
 const registrationOrigin = "http://localhost:4173"
+const executiveInvite = "fixture-executive-invitation-code-32"
+const googleExecutiveInvite = "fixture-google-executive-invitation-32"
 
 type mailCapture struct {
 	code  string
@@ -91,6 +93,9 @@ func (fakeGoogle) Verify(_ context.Context, code, _, _ string) (service.GoogleId
 		account.Email = "exec@clubflow.test"
 	case "invalid":
 		return service.GoogleIdentity{}, errors.New("invalid provider claims or nonce")
+	case "executive":
+		account.Subject = "executive-fixture-subject"
+		account.Email = "google-leader@example.test"
 	}
 	return account, nil
 }
@@ -104,10 +109,77 @@ func registrationServer(t *testing.T, e *testEnv, mail *mailCapture) *httptest.S
 	httpapi.MountRoutes(router, &httpapi.Handler{DB: svc.Store, Svc: svc, Tokens: tokens,
 		RegistrationOrigin: registrationOrigin, Registration: &service.Registration{
 			Service: svc, Mailer: mail, CodeSecret: "test-only-registration-configuration", Google: fakeGoogle{}, GoogleSignUp: true,
+			ExecutiveInvites: map[string]string{"leader@example.test": executiveInvite, "google-leader@example.test": googleExecutiveInvite},
 		}}, "")
 	srv := httptest.NewServer(router)
 	t.Cleanup(srv.Close)
 	return srv
+}
+
+func TestExecutiveEmailRegistrationRequiresInvitationAndMailbox(t *testing.T) {
+	e := setupPA4Env(t)
+	mail := &mailCapture{}
+	srv := registrationServer(t, e, mail)
+	in := map[string]string{"role": "executive", "email": "other@example.test", "name": "Executive User", "password": "registration test phrase", "inviteCode": executiveInvite}
+	response, _ := registrationJSON(t, srv, "/api/auth/register", in, nil)
+	require.Equal(t, http.StatusBadRequest, response.StatusCode)
+	require.Zero(t, mail.count)
+	in["email"] = " LEADER@example.test "
+	response, data := registrationJSON(t, srv, "/api/auth/register", in, nil)
+	require.Equal(t, http.StatusAccepted, response.StatusCode, string(data))
+	require.Len(t, response.Cookies(), 1)
+	cookie := response.Cookies()[0]
+	var count int
+	require.NoError(t, e.pool.QueryRow(context.Background(), "SELECT count(*) FROM users WHERE email='leader@example.test'").Scan(&count))
+	require.Zero(t, count)
+	response, data = registrationJSON(t, srv, "/api/auth/register/verify", map[string]string{"code": mail.code}, cookie)
+	require.Equal(t, http.StatusCreated, response.StatusCode, string(data))
+	var session service.RegistrationSession
+	require.NoError(t, json.Unmarshal(data, &session))
+	require.Equal(t, "executive", session.User.Role)
+	req, err := http.NewRequest(http.MethodGet, srv.URL+"/api/campaigns/recruitment-2026", nil)
+	require.NoError(t, err)
+	req.Header.Set("Authorization", "Bearer "+session.Token)
+	response, err = srv.Client().Do(req)
+	require.NoError(t, err)
+	defer response.Body.Close()
+	require.Equal(t, http.StatusOK, response.StatusCode)
+}
+
+func TestExecutiveGoogleRegistrationRequiresInvitedProviderEmail(t *testing.T) {
+	e := setupPA4Env(t)
+	srv := registrationServer(t, e, &mailCapture{})
+	complete := func(code, role, invitation string) *http.Response {
+		t.Helper()
+		form := url.Values{"role": {role}, "inviteCode": {invitation}}
+		start, _ := registrationRequest(t, srv, "POST", "/api/auth/google/start", registrationOrigin, "application/x-www-form-urlencoded", strings.NewReader(form.Encode()), nil)
+		require.Equal(t, http.StatusSeeOther, start.StatusCode)
+		require.Len(t, start.Cookies(), 1)
+		location, err := start.Location()
+		require.NoError(t, err)
+		require.NotContains(t, location.String(), googleExecutiveInvite)
+		path := "/api/auth/google/callback?" + url.Values{"state": {location.Query().Get("state")}, "code": {code}}.Encode()
+		response, _ := registrationRequest(t, srv, "GET", path, "", "", nil, start.Cookies()[0])
+		return response
+	}
+	failed := complete("uninvited", "executive", googleExecutiveInvite)
+	require.Contains(t, failed.Header.Get("Location"), "/#/signin?")
+	for _, input := range []struct{ role, invite string }{{"executive", googleExecutiveInvite}, {"applicant", ""}} {
+		result := complete("executive", input.role, input.invite)
+		require.Equal(t, registrationOrigin+"/#/auth/google/complete", result.Header.Get("Location"))
+		var grant *http.Cookie
+		for _, cookie := range result.Cookies() {
+			if cookie.Name == "clubflow_google_grant" {
+				grant = cookie
+			}
+		}
+		require.NotNil(t, grant)
+		response, data := registrationJSON(t, srv, "/api/auth/google/session", struct{}{}, grant)
+		require.Equal(t, http.StatusOK, response.StatusCode, string(data))
+		var session service.RegistrationSession
+		require.NoError(t, json.Unmarshal(data, &session))
+		require.Equal(t, "executive", session.User.Role)
+	}
 }
 
 func registrationRequest(t *testing.T, srv *httptest.Server, method, path, origin, contentType string, body io.Reader, cookie *http.Cookie) (*http.Response, []byte) {

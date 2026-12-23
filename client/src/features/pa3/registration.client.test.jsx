@@ -90,3 +90,42 @@ test('keeps password sign-in available with both signup capabilities disabled', 
   fireEvent.click(screen.getByRole('link', { name: 'Về trang đăng nhập' }));
   expect(await screen.findByRole('button', { name: 'Đăng nhập' })).toBeTruthy();
 });
+
+test('selects Executive and submits its invitation with registration', async () => {
+  request.mockImplementation(async (path) =>
+    path === '/api/auth/capabilities'
+      ? { emailSignUp: true, googleSignUp: true, executiveSignUp: true }
+      : {},
+  );
+  window.history.replaceState(null, '', '#/register');
+  render(<App />);
+  fireEvent.change(await screen.findByLabelText('Loại tài khoản'), {
+    target: { value: 'executive' },
+  });
+  const invite = 'example-executive-invite-code-32';
+  fireEvent.change(screen.getByLabelText('Mã mời Ban điều hành'), {
+    target: { value: invite },
+  });
+  fireEvent.change(screen.getByLabelText('Họ và tên'), {
+    target: { value: 'Executive' },
+  });
+  fireEvent.change(screen.getByLabelText('Email'), {
+    target: { value: 'leader@example.test' },
+  });
+  fireEvent.change(screen.getByLabelText('Mật khẩu'), {
+    target: { value: 'fixture password phrase' },
+  });
+  const googleForm = screen
+    .getByRole('button', { name: 'Tiếp tục với Google' })
+    .closest('form');
+  expect(new FormData(googleForm).get('role')).toBe('executive');
+  expect(new FormData(googleForm).get('inviteCode')).toBe(invite);
+  fireEvent.click(screen.getByRole('button', { name: 'Gửi mã xác minh' }));
+  await screen.findByLabelText('Mã xác minh');
+  expect(request).toHaveBeenCalledWith(
+    '/api/auth/register',
+    expect.objectContaining({
+      body: expect.objectContaining({ role: 'executive', inviteCode: invite }),
+    }),
+  );
+});

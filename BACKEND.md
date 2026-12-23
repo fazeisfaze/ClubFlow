@@ -101,6 +101,8 @@ Google needs a Web client with the exact redirect URI `<AUTH_PUBLIC_ORIGIN>/api/
 
 See the [registration contract](docs/api/account-registration.md) and [staging checks](specs/030-applicant-registration/quickstart.md).
 
+Set the optional backend-only `AUTH_EXECUTIVE_INVITES` variable to a JSON object mapping each invited email address to its own random invitation code (32–128 characters). Email signup requires that same address and code plus normal mailbox verification. Google signup requires the code and an eligible Google account whose verified address matches the invitation. Remove an entry to revoke unused invitations for that address. Existing accounts retain their assigned role. An empty or invalid configuration keeps Executive registration disabled.
+
 PostgreSQL 17 schema defined in `server/migrations/001_init.sql`:
 
 - `app_meta(key, value)` — stores deterministic grading clock (`today`).

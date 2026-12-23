@@ -235,7 +235,7 @@ export default function Workspace({ theme, onToggleTheme }) {
     path === 'signin' || (!session && (config || path === 'apply'));
   const title = signingIn
     ? 'Đăng nhập'
-    : registering ? 'Tạo tài khoản ứng viên'
+    : registering ? 'Tạo tài khoản'
     : completingGoogle ? 'Đăng nhập bằng Google'
     : (config?.title ??
       (path === 'apply' ? 'Ứng tuyển' : 'Không tìm thấy trang'));

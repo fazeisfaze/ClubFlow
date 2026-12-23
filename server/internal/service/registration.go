@@ -5,15 +5,18 @@ import (
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/base64"
 	"errors"
 	"fmt"
 	"log"
+	"maps"
 	"math/big"
 	"net"
 	"net/mail"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -32,10 +35,12 @@ var (
 )
 
 type RegistrationInput struct {
-	Name     string `json:"name"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
-	ReturnTo string `json:"returnTo"`
+	Name       string `json:"name"`
+	Email      string `json:"email"`
+	Password   string `json:"password"`
+	ReturnTo   string `json:"returnTo"`
+	Role       string `json:"role"`
+	InviteCode string `json:"inviteCode"`
 }
 
 type RegistrationSession struct {
@@ -58,11 +63,38 @@ type GoogleProvider interface {
 }
 
 type Registration struct {
-	Service      *Service
-	Mailer       RegistrationMailer
-	CodeSecret   string
-	Google       GoogleProvider
-	GoogleSignUp bool
+	Service          *Service
+	Mailer           RegistrationMailer
+	CodeSecret       string
+	Google           GoogleProvider
+	GoogleSignUp     bool
+	ExecutiveInvites map[string]string
+}
+
+func (r *Registration) authorizeRole(role, invite, email string) (string, string, error) {
+	switch role {
+	case "", "applicant":
+		if invite == "" {
+			return "applicant", "", nil
+		}
+	case "executive":
+		if len(invite) >= 32 && len(invite) <= 128 {
+			if email != "" {
+				if expected, ok := r.ExecutiveInvites[email]; ok && subtle.ConstantTimeCompare(digest(invite), digest(expected)) == 1 {
+					return role, email, nil
+				}
+			} else {
+				for address, expected := range r.ExecutiveInvites {
+					if subtle.ConstantTimeCompare(digest(invite), digest(expected)) == 1 {
+						return role, address, nil
+					}
+				}
+			}
+		}
+	default:
+		return "", "", domain.NewValidationError("Choose an available account type.", map[string]string{"role": "Choose Applicant or Executive."})
+	}
+	return "", "", domain.NewValidationError("The Executive invitation is unavailable or invalid.", map[string]string{"inviteCode": "Enter the invitation code for this address."})
 }
 
 func ApplicantReturn(raw string) string {
@@ -191,6 +223,13 @@ func (r *Registration) StartEmail(ctx context.Context, in RegistrationInput, pee
 	if err := r.limit(ctx, "mail-address", in.Email, 3, now); err != nil {
 		return "", err
 	}
+	role, _, err := r.authorizeRole(in.Role, in.InviteCode, in.Email)
+	if err != nil {
+		return "", err
+	}
+	if role == "executive" {
+		in.ReturnTo = ""
+	}
 	password, err := auth.HashPassword(in.Password)
 	if err != nil {
 		return "", err
@@ -200,7 +239,7 @@ func (r *Registration) StartEmail(ctx context.Context, in RegistrationInput, pee
 	if err != nil {
 		return "", err
 	}
-	attempt := postgres.EmailAttempt{Email: in.Email, Name: in.Name, PasswordHash: password, ReturnTo: in.ReturnTo}
+	attempt := postgres.EmailAttempt{Email: in.Email, Name: in.Name, PasswordHash: password, ReturnTo: in.ReturnTo, Role: role}
 	if err := r.Service.Store.PutEmailAttempt(ctx, digest(handle), r.keyed(handle+code), attempt, now); err != nil {
 		return "", err
 	}
@@ -246,7 +285,8 @@ func (r *Registration) VerifyEmail(ctx context.Context, handle, code string) (Re
 	if !validCode.MatchString(code) {
 		return RegistrationSession{}, domain.NewValidationError("Enter an eight-digit code.", map[string]string{"code": "Enter an eight-digit code."})
 	}
-	user, target, err := r.Service.Store.VerifyEmailAttempt(ctx, digest(handle), r.keyed(handle+code), "applicant-"+opaque(), time.Now())
+	addresses := slices.Collect(maps.Keys(r.ExecutiveInvites))
+	user, target, err := r.Service.Store.VerifyEmailAttempt(ctx, digest(handle), r.keyed(handle+code), "account-"+opaque(), addresses, time.Now())
 	return r.finish(user, target, err)
 }
 
@@ -261,7 +301,7 @@ func (r *Registration) finish(user domain.User, target string, err error) (Regis
 	return RegistrationSession{LoginResponse: session, ReturnTo: target}, err
 }
 
-func (r *Registration) StartGoogle(ctx context.Context, target, peer string) (string, string, error) {
+func (r *Registration) StartGoogle(ctx context.Context, target, role, invite, peer string) (string, string, error) {
 	if r.Google == nil {
 		return "", "", ErrRegistrationUnavailable
 	}
@@ -272,8 +312,18 @@ func (r *Registration) StartGoogle(ctx context.Context, target, peer string) (st
 	if err := r.limit(ctx, "google-peer", peer, 20, now); err != nil {
 		return "", "", err
 	}
+	role, executiveEmail, err := r.authorizeRole(role, invite, "")
+	if err != nil {
+		return "", "", err
+	}
+	if role == "executive" {
+		if !r.GoogleSignUp {
+			return "", "", ErrRegistrationUnavailable
+		}
+		target = ""
+	}
 	state, browser := opaque(), opaque()
-	attempt := postgres.GoogleAttempt{Nonce: opaque(), Verifier: opaque(), ReturnTo: ApplicantReturn(target)}
+	attempt := postgres.GoogleAttempt{Nonce: opaque(), Verifier: opaque(), ReturnTo: ApplicantReturn(target), ExecutiveEmail: executiveEmail}
 	if err := r.Service.Store.PutGoogleAttempt(ctx, digest(state), digest(browser), attempt, now.Add(5*time.Minute)); err != nil {
 		return "", "", err
 	}
@@ -300,13 +350,20 @@ func (r *Registration) CompleteGoogle(ctx context.Context, state, browser, code 
 	}
 	var candidate domain.User
 	email, valid := normalizeEmail(account.Email)
+	role := "applicant"
+	if a.ExecutiveEmail != "" {
+		if _, invited := r.ExecutiveInvites[a.ExecutiveEmail]; !invited || !valid || !account.AuthoritativeEmail || email != a.ExecutiveEmail {
+			return "", a.ReturnTo, ErrInvalidAttempt
+		}
+		role = "executive"
+	}
 	if r.GoogleSignUp && account.AuthoritativeEmail && valid {
 		name := strings.TrimSpace(account.Name)
 		if name == "" || utf8.RuneCountInString(name) > 120 || strings.ContainsAny(name, "\x00\r\n") {
 			name = "Applicant"
 		}
-		id := "applicant-" + opaque()
-		candidate = domain.User{ID: id, Handle: id, Name: name, Email: email}
+		id := "account-" + opaque()
+		candidate = domain.User{ID: id, Handle: id, Name: name, Email: email, Role: role}
 	}
 	grant = opaque()
 	ok, err := r.Service.Store.CompleteGoogleIdentity(ctx, "https://accounts.google.com", account.Subject, candidate, digest(grant), a.ReturnTo, time.Now())
