@@ -353,3 +353,29 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
   - Rejected translating `CampaignEditor.jsx` English labels (`Save as Draft`, `Publish Campaign`, `Preview Campaign`, etc.) into Vietnamese because `scripts/check-pa3-a-campaign.mjs` asserts those exact English labels.
   - Rejected rewriting historical `AI-LOG.md` lines (including the `24121705` typo or the 4 PA#2 lines) in place, preserving strict append-only chronology instead.
 - **Verification** — `npm run format:check`, `npm run lint`, `PA3_FULL_REPLAY=1 npm test`, `npm run test:client`, `npm run build`, `npm run test:browser`, `node scripts/check-pa3-a-campaign.mjs`, `node scripts/check-public-campaign.mjs`, `MOCK_MODE={normal,slow,error,empty} node scripts/check-pa3.mjs`, `gofmt`, `go vet -tags integration ./...`, `go test -race ./...`, `go test -race -tags integration ./...`, `go build ./...`, `actionlint@v1.7.11`, and `bash -n .specify/scripts/bash/*.sh` all passed in a fresh clone (recorded in `checks/gates-final.txt`).
+
+## Post-course planning
+
+### 2027-01-12 — Applicant registration design
+
+- **Tool** — Codex with Spec Kit Specify and Plan, with read-only research on existing authentication, Google OpenID Connect and Railway email delivery.
+- **Request** — “Đọc code và dùng speckit xây dựng kế hoạch implement đăng ký tài khoảng, và thêm chức năng đăng ký bằng email google.”
+- **Changed** — Drafted both Applicant signup journeys, PostgreSQL upgrade, API proposal, verification plan and the proposed change to Article II. [Specification](specs/030-applicant-registration/spec.md) · [Implementation plan](specs/030-applicant-registration/plan.md).
+- **Rejected** — Email-only account linking, public elevated roles and adding external services to the offline grading flow. Scope amendment and contract review remain pending, and this change only adds planning documents.
+- **Checked** — Spec Kit resolved the feature directory and all Phase 1 artifacts. Validated Markdown links, headings and requirement IDs. No runtime tests were performed for the proposed behavior. Full working-tree whitespace check reported pre-existing CRLF issues in `client/dist/index.html`.
+
+### 2027-01-12 — Applicant registration branch and execution checkpoint
+
+- **Tool** — Codex with Git, Spec Kit Tasks and the Spec Kit Implement prerequisite checks.
+- **Request** — Create a feature branch and implement the registration plan using Spec Kit.
+- **Changed** — Created `feat/applicant-registration` from Railway commit `e0a9762`; generated the 23-task register and drafted ADR 0002 for scope and contract review. [Tasks](specs/030-applicant-registration/tasks.md) · [Proposed ADR](docs/decisions/ADR-0002-applicant-registration-scope.md).
+- **Checked** — Spec Kit found `tasks.md` and all design artifacts. Task numbering, new document links and whitespace passed. The existing Go unit race suite exited 0.
+- **Checkpoint** — T001–T002 complete. T003 requires peer approval of the scope, shared API and migration. T004 is the reviewed contract commit. Runtime code, schema, dependencies and deployment are pending.
+
+### 2027-01-12 — Implement Applicant registration on the feature branch
+
+- **Tool** — Codex, Spec Kit, Go, disposable PostgreSQL 17.12, npm, Playwright and Git.
+- **Request** — Implement on the separate branch without waiting for teammate approval, commit, push and open a pull request.
+- **Changed** — Committed the registration contract first, recorded a failing unit test before implementation, then added verified email/password signup, Google signup and sign-in, migration and role-aware Apply return. Both public signup methods default off.
+- **Rejected** — Linking accounts by matching email, provisioning elevated roles via signup, reseeding a shared database, and staging unrelated workspace edits.
+- **Checked** — Root PA3 replay 43/43 (44 contract examples), React tests 8/8, build, lint, formatter, browser/Nu and all four PA3 mock modes passed. Go vet, unit/race, build and the PostgreSQL integration suite passed. A targeted PostgreSQL run verified populated upgrade, email verification/resend/expiry, concurrent verification, account access after API recreation, Google account reuse and one-use session exchange. The provider verifier passed signed synthetic claim tests. Live Google and email delivery on Railway remain pending.
