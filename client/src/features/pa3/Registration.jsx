@@ -1,17 +1,36 @@
 import React from 'react';
 import { Button, ButtonLink, Card } from '../../components/Shared.jsx';
 import { request } from '../../lib/api/request.mjs';
-import { ActionMessage, Input, useAction, useResource } from './shared.jsx';
+import {
+  ActionMessage,
+  Input,
+  Select,
+  useAction,
+  useResource,
+} from './shared.jsx';
 
 export function authHref(route, returnTo) {
   return `#/${route}${returnTo ? `?${new URLSearchParams({ returnTo })}` : ''}`;
 }
 
-export function GoogleButton({ returnTo }) {
+export function GoogleButton({
+  returnTo,
+  role = 'applicant',
+  inviteCode = '',
+}) {
+  const executive = role === 'executive';
   return (
     <form action="/api/auth/google/start" method="post">
       <input type="hidden" name="returnTo" value={returnTo} />
-      <Button type="submit" variant="secondary">
+      <input type="hidden" name="role" value={role} />
+      {executive && (
+        <input type="hidden" name="inviteCode" value={inviteCode} />
+      )}
+      <Button
+        type="submit"
+        variant="secondary"
+        disabled={executive && !inviteCode}
+      >
         Tiếp tục với Google
       </Button>
     </form>
@@ -35,9 +54,12 @@ export function SignUpOptions({ returnTo }) {
 export default function Registration({ returnTo, onSignIn }) {
   const capabilities = useResource('/api/auth/capabilities');
   const [verifying, setVerifying] = React.useState(false);
+  const [role, setRole] = React.useState('applicant');
+  const [inviteCode, setInviteCode] = React.useState('');
   const action = useAction();
   const fields = action.error?.fields;
   const signIn = authHref('signin', returnTo);
+  const executive = role === 'executive';
 
   function register(event) {
     event.preventDefault();
@@ -45,8 +67,9 @@ export default function Registration({ returnTo, onSignIn }) {
     action.run(async () => {
       await request('/api/auth/register', {
         method: 'POST',
-        body: { ...body, returnTo },
+        body: { ...body, returnTo, role, ...(executive ? { inviteCode } : {}) },
       });
+      setInviteCode('');
       setVerifying(true);
     });
   }
@@ -80,6 +103,44 @@ export default function Registration({ returnTo, onSignIn }) {
             <Button onClick={capabilities.retry}>Thử lại</Button>
           </div>
         )}
+        {!verifying &&
+          (capabilities.data?.emailSignUp ||
+            capabilities.data?.googleSignUp) && (
+            <>
+              <Select
+                id="register-role"
+                label="Loại tài khoản"
+                value={role}
+                error={fields?.role}
+                disabled={action.busy}
+                onChange={(event) => {
+                  setRole(event.target.value);
+                  setInviteCode('');
+                }}
+              >
+                <option value="applicant">Ứng viên (Applicant)</option>
+                <option
+                  value="executive"
+                  disabled={!capabilities.data.executiveSignUp}
+                >
+                  Ban điều hành (Executive)
+                </option>
+              </Select>
+              {executive && (
+                <Input
+                  id="register-invite"
+                  label="Mã mời Ban điều hành"
+                  type="password"
+                  autoComplete="off"
+                  maxLength={128}
+                  value={inviteCode}
+                  onChange={(event) => setInviteCode(event.target.value)}
+                  disabled={action.busy}
+                  error={fields?.inviteCode}
+                />
+              )}
+            </>
+          )}
         {capabilities.data?.emailSignUp &&
           (verifying ? (
             <form className="space-y-4" onSubmit={verify}>
@@ -151,14 +212,21 @@ export default function Registration({ returnTo, onSignIn }) {
                 error={fields?.password}
                 required
               />
-              <Button type="submit" disabled={action.busy}>
+              <Button
+                type="submit"
+                disabled={action.busy || (executive && !inviteCode)}
+              >
                 Gửi mã xác minh
               </Button>
             </form>
           ))}
         <ActionMessage action={action} />
         {!verifying && capabilities.data?.googleSignUp && (
-          <GoogleButton returnTo={returnTo} />
+          <GoogleButton
+            returnTo={returnTo}
+            role={role}
+            inviteCode={inviteCode}
+          />
         )}
         {capabilities.data &&
           !capabilities.data.emailSignUp &&

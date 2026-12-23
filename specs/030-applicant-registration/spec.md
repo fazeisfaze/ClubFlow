@@ -86,3 +86,7 @@ A signed-out applicant who starts from Apply can register and resume that positi
 - First release supports public Applicant signup only. Account linking, password recovery, university identity verification and elevated-role provisioning are outside this proposal.
 - First-time Google signup accepts Google-hosted verified addresses, including Gmail and verified Google Workspace addresses. The standard email verification flow covers other addresses.
 - A deployment owner must provide a transactional mail service and a Google Web client before enabling the respective public method.
+
+## Follow-up scope · Account type selection
+
+On the post-course feature branch, signup offers Applicant and Executive. An Executive signup requires an administrator-configured invitation tied to the person's verified email. Success creates one Executive account and opens the Executive home. A missing, wrong or mismatched invitation creates no account. Repeat sign-in keeps the account's stored role. The change does not offer Interviewer signup or alter the PA6 baseline. [Updated API contract](../../docs/api/account-registration.md).

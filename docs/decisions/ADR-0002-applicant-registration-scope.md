@@ -22,3 +22,7 @@ Allow public Applicant account creation through mailbox-verified email/password 
 ## Evidence of approval
 
 The requester authorized the post-course implementation, commits, push and pull request in this conversation and explicitly waived prior second-member approval for work on this branch. Peer review remains part of the pull request process. No merge or production rollout was authorized. See the [task register](../../specs/030-applicant-registration/tasks.md) for implementation status.
+
+## Follow-up · Executive invitations
+
+The requester subsequently asked for an Applicant or Executive choice on this feature branch. Public Applicant signup remains available through either registration method. Executive signup requires a server-configured invitation for a specific verified email. Use the [revised account contract](../api/account-registration.md) for the additional role and setup conditions.
