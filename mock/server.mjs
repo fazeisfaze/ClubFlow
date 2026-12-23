@@ -104,6 +104,10 @@ const success = (value, status = 200, type = 'application/json') => ({
   value,
 });
 
+route('GET', '/auth/capabilities', null, () =>
+  success({ emailSignUp: false, googleSignIn: false, googleSignUp: false }),
+);
+
 route('POST', '/auth/login', null, async ({ req }) => {
   const { email, password } = await body(req);
   const fields = {};
@@ -1456,7 +1460,8 @@ createServer(async (req, res) => {
     await delay(mode === 'slow' ? 2000 : 150);
     if (
       mode === 'error' &&
-      !(req.method === 'POST' && path === '/api/auth/login')
+      !(req.method === 'POST' && path === '/api/auth/login') &&
+      !(req.method === 'GET' && path === '/api/auth/capabilities')
     ) {
       fail(500, 'MOCK_ERROR', 'The mock API is temporarily unavailable.');
     }

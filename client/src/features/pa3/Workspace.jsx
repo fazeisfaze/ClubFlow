@@ -25,6 +25,7 @@ import Notifications from './Notifications.jsx';
 import Apply from './Apply.jsx';
 import MyApplications from './MyApplications.jsx';
 import Review from './Review.jsx';
+import Registration, { GoogleCompletion, SignUpOptions } from './Registration.jsx';
 import { roleHomes, useAuth } from './AuthContext.jsx';
 
 const routes = {
@@ -131,7 +132,7 @@ function getConfig(path) {
   return routes[key];
 }
 
-function SignIn({ onSignIn }) {
+function SignIn({ onSignIn, returnTo, googleError }) {
   const action = useAction();
   const fields = action.error?.fields;
   function submit(event) {
@@ -181,6 +182,10 @@ function SignIn({ onSignIn }) {
         </div>
         <ActionMessage action={action} />
       </form>
+      <div className="space-y-3 px-6 pb-6">
+        {googleError && <p role="alert">Chưa đăng nhập được bằng Google. Thử lại hoặc chọn phương thức khác.</p>}
+        <SignUpOptions returnTo={returnTo} />
+      </div>
     </Card>
   );
 }
@@ -221,10 +226,17 @@ export default function Workspace({ theme, onToggleTheme }) {
   const [, key, detail] = path.split('/');
   const config = getConfig(pathname);
   const role = session?.user.role;
+  const registering = path === 'register';
+  const completingGoogle = path === 'auth/google/complete';
+  const query = new URLSearchParams(search);
+  const requestedReturn = query.get('returnTo') ||
+    (config || path === 'apply' ? `/${route}` : '');
   const signingIn =
     path === 'signin' || (!session && (config || path === 'apply'));
   const title = signingIn
     ? 'Đăng nhập'
+    : registering ? 'Tạo tài khoản ứng viên'
+    : completingGoogle ? 'Đăng nhập bằng Google'
     : (config?.title ??
       (path === 'apply' ? 'Ứng tuyển' : 'Không tìm thấy trang'));
   React.useEffect(() => {
@@ -232,14 +244,12 @@ export default function Workspace({ theme, onToggleTheme }) {
   }, [title]);
 
   function signIn(value) {
-    const returnTo =
-      new URLSearchParams(search).get('returnTo') ||
-      (config || path === 'apply' ? `/${route}` : '');
+    const returnTo = value.returnTo || requestedReturn;
     const returnPath = returnTo.split('?')[0];
     const authorized =
       getConfig(returnPath)?.role === value.user.role ||
       (value.user.role === 'applicant' && returnPath === '/apply');
-    setSession(value);
+    setSession({ token: value.token, user: value.user });
     navigate(authorized ? returnTo : roleHomes[value.user.role], {
       replace: true,
     });
@@ -331,7 +341,11 @@ export default function Workspace({ theme, onToggleTheme }) {
           }
         />
         {signingIn ? (
-          <SignIn key={route} onSignIn={signIn} />
+          <SignIn key={route} onSignIn={signIn} returnTo={requestedReturn} googleError={query.has('google')} />
+        ) : registering ? (
+          <Registration key={route} returnTo={requestedReturn} onSignIn={signIn} />
+        ) : completingGoogle ? (
+          <GoogleCompletion onSignIn={signIn} />
         ) : (config && role !== config.role) ||
           (path === 'apply' && role !== 'applicant') ? (
           <p role="alert">Vai trò của bạn không có quyền mở trang này.</p>

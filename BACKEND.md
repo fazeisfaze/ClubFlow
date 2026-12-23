@@ -91,6 +91,16 @@ INTERNAL_NOTE_A01: Strong portfolio and consistent club editorial experience; ve
 
 ## 4. Data model
 
+### Post-course Applicant registration
+
+PostgreSQL stores each Applicant and either its bcrypt password hash or its verified Google identity. API startup runs the versioned migration. Verify a populated upgrade on a database copy and **never run the fixture seed on Railway or a shared database**. The seed resets data.
+
+Set `AUTH_PUBLIC_ORIGIN` to the exact frontend origin with no trailing slash. On Railway use the frontend HTTPS URL and point `DATABASE_URL` to the intended PostgreSQL service. Set `AUTH_EMAIL_CODE_SECRET` to a dedicated random secret of at least 32 bytes. Email signup needs `AUTH_EMAIL_SIGNUP_ENABLED=true`, a Resend API key in `REGISTRATION_MAIL_API_KEY` and an authorized `REGISTRATION_MAIL_FROM` sender.
+
+Google needs a Web client with the exact redirect URI `<AUTH_PUBLIC_ORIGIN>/api/auth/google/callback`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the Go service. Enable returning Google sign-in with `AUTH_GOOGLE_ENABLED=true` and first-time Google signup separately with `AUTH_GOOGLE_SIGNUP_ENABLED=true`. Keep both signup flags off until the migration and staging checks pass. Registration throttles use the API connection peer. Clients sharing a reverse proxy can share its quota.
+
+See the [registration contract](docs/api/account-registration.md) and [staging checks](specs/030-applicant-registration/quickstart.md).
+
 PostgreSQL 17 schema defined in `server/migrations/001_init.sql`:
 
 - `app_meta(key, value)` — stores deterministic grading clock (`today`).

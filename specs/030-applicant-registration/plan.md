@@ -1,7 +1,7 @@
 # Implementation Plan: Applicant Registration with Email and Google
 
 - **Planning checkout**: `feat/railway-deployment` · **Proposed implementation branch**: `feat/applicant-registration`
-- **Date**: 2027-01-12 · **Spec**: [spec.md](spec.md) · **Status**: Design complete, scope and contract review pending
+- **Date**: 2027-01-12 · **Spec**: [spec.md](spec.md) · **Status**: Authorized by requester for the feature branch
 
 ## Summary
 
@@ -22,7 +22,7 @@ Extend the C2 sign-in entry point with verified email/password signup and Google
 
 | Gate | Before research | Phase 1 disposition |
 | --- | --- | --- |
-| Article II scope | Public registration was outside the coursework scope. | **Approval pending.** Draft amendment proposes a post-course branch and keeps university SSO and verification out of scope. Obtain the approvals required by Article XIV before code implementation. [Draft scope decision](#proposed-article-ii-amendment) |
+| Article II scope | Public registration was outside the coursework scope. | The requester approved this post-course feature branch and waived advance peer review. The PA6 release scope is unchanged. [Scope decision](../../docs/decisions/ADR-0002-applicant-registration-scope.md) |
 | Specification and API contract | Existing C2 and Apply are protected compatibility paths. | Spec and draft contract complete. Promote and review the canonical API addition before provider or consumer changes. |
 | Stack and dependencies | Go/Chi and React are fixed. | Keep the existing stack. Review and approve the proposed Go OIDC dependencies and mail adapter choice before addition. |
 | Domain, data and privacy | Role is trusted from the server and application ownership is by user ID. Seed is destructive. | Fix role at Applicant, preserve ownership IDs, require additive migrations, protect credentials and run upgrade and concurrency tests on disposable databases. |
