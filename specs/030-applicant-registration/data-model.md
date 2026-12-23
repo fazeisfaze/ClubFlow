@@ -1,0 +1,21 @@
+# Phase 1 Data Model — Applicant Registration
+
+## Persistent records
+
+| Entity | Fields and constraints | Lifecycle |
+| --- | --- | --- |
+| Existing `users` | Existing ID, internal handle, email, display name, role and optional resource identity. Add a unique index on `lower(email)`, validate trimmed storage and use lowercase for new rows. Preserve seeded handles. Generate new handles in a lowercase, collision-resistant namespace without `@`. `password_hash` becomes nullable. A Google-only row has no password credential. Password signup records `email_verified_at`. Google signup sets it under the verified email policy. | Insert only after successful verification. Role is assigned by the backend. Existing users and foreign keys keep their values and IDs. |
+| `user_identities` | Verified canonical issuer, provider subject, `user_id` FK and created timestamp. Unique `(issuer, subject)` and `(user_id, issuer)`. | Written atomically with a new Google user. Lookup by identity takes precedence over email. A changed provider email leaves the user's stored email and role intact. |
+| `email_registration_attempts` | Opaque browser handle digest, normalized address, display name, bcrypt hash, keyed code digest, expiry, failed-count, resend timing, consumed timestamp and validated return destination. | Pending → consumed, expired or exhausted. The attempt alone never reserves an address in `users`. Resend invalidates the previous code for that attempt. Successful verification claims the code and inserts the user in one transaction. Remove terminal rows on a bounded retention schedule. |
+| `google_auth_attempts` | State digest, browser binding digest, OIDC nonce, protected short-lived PKCE verifier, validated return destination, expiry and consumed marker. | Pending → claimed once before contacting Google, or expired. Callback failure requires a fresh attempt. Keep provider calls outside database transactions. Clear temporary verifier data after claim and cleanup. |
+| `auth_session_grants` | Random opaque grant digest, user FK, sanitized return destination, expiry and consumed marker. | Created with the completed Google callback, expires after 60 seconds and is consumed once by the browser session call. Never store a ClubFlow bearer or Google token here. |
+| `auth_rate_limits` | Scope, keyed identifier digest, time bucket, attempt count and expiry. | Enforce shared limits for new challenges, resends and Google starts, with bounded expiry cleanup. Trust client-IP headers only from the configured proxy chain. |
+
+## Migration and integrity
+
+1. Add an auth migration under [server/migrations](../../server/migrations). Extend the existing embed and execution path to apply ordered, transactional, repeatable schema upgrades with serialized execution. Test fresh installs and upgrades from a synthetic production-shaped copy. Detect case-folded, whitespace or email-versus-handle conflicts during preflight and stop before automatically modifying identities.
+2. Keep legacy and new password login compatible. Use a null-safe scan (or a targeted credential query), reject the password flow for Google-only rows and keep the existing bad-credentials response. Ensure no new email shadows a legacy handle. Keep SQL parameters bound and ignore any role or user ID proposed by the browser.
+3. Gate account creation on the normalized unique key and the Google identity constraint inside transactions. For parallel Google flows, recover the winning account only when the verified issuer and subject match. Email collisions across methods and between two different Google identities never resolve to an existing user. Challenge and grant consumption resist simultaneous requests.
+4. Audit outbound data and logs. Record outcomes and provider availability without passwords, verification codes, tokens, callback queries or raw email/IP identifiers. Store no Google access or refresh tokens.
+
+The existing seed truncates users and campaign records. Use it only against disposable databases. Production rollout applies migrations with feature flags off and performs any required data remediation under the project's normal approval process. Feature flags can disable new signup without dropping data. Keep returning Google accounts usable through a separate operational control or rollback to a compatible version that preserves Google sign-in.

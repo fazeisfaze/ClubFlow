@@ -6,6 +6,8 @@ Base path `/api`. Protected routes require `Authorization: Bearer <token>`. The 
 
 Match literal resource paths such as `/campaigns/published` and `/applications/mine` before matching an ID parameter at the same level.
 
+See the [post-course Applicant registration contract](account-registration.md) for email verification and Google sign-in.
+
 All JSON errors follow `{"error":{"code":"…","message":"…","fields":{},"details":{}}}`. `fields` maps input paths (for example `slots[0].end`) to messages. `details` carries endpoint-specific information. `400 VALIDATION_ERROR` means malformed or invalid input, `401 UNAUTHENTICATED` missing/invalid credentials, `403 FORBIDDEN` disallowed role, `404 NOT_FOUND` absent/hidden resource, `409 STATE_CONFLICT` operation blocked by current state, and `500 MOCK_ERROR` simulated failure. Resource docs list action-specific codes or error details.
 
 `409 DUPLICATE_APPLICATION` identifies an existing application owned by the authenticated Applicant in `details.existingApplicationId`. `413 PAYLOAD_TOO_LARGE` rejects a request body over the documented multipart bound. Use the same envelope. Error details must omit private notes and other actors' data.

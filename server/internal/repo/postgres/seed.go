@@ -37,7 +37,8 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, files *storage.LocalStore, ap
 	// Reset tables cleanly for deterministic repeatable seed state
 	truncateSQL := `
 		TRUNCATE TABLE
-			notifications, results, assessments, schedule_assignments, schedules,
+		auth_rate_limits, google_auth_attempts, email_registration_attempts, auth_session_grants, user_identities,
+		notifications, results, assessments, schedule_assignments, schedules,
 			screening_notes, cv_files, application_slots, applications,
 			setup_interviewer_slots, setup_interviewer_positions, setup_interviewers,
 			setup_rooms, club_slots, interview_setups,
