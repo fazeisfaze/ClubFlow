@@ -386,3 +386,9 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
 - **Changed** — Updated the contract first, added both roles to email and Google signup, and bound Executive invitations to verified email. Migration 003 preserves the requested role across registration steps. Returning Google accounts retain their stored roles.
 - **Rejected** — Public self-assignment of Executive privileges and changes to the PA6 baseline.
 - **Checked** — Recorded a failing invitation unit test before implementation. React tests 9/9, full PA3 replay 43/43, lint, build, two Playwright walkthroughs, Go race unit tests and the PostgreSQL 17 integration race suite passed. New HTTP checks covered Executive signup, refusal of mismatched email and preservation of the Google account role on subsequent sign-in. Railway was not changed.
+
+### 2027-01-12 — Railway dotenv templates
+
+- **Request** — Provide separate frontend and backend Railway dotenv files and update PR #21.
+- **Changed** — Added import templates with private service references, backend-only credential fields and default-off signup flags. Documented the Railway service roots and persistent upload path.
+- **Checked** — Both dotenv templates parsed with the expected ports, reference syntax, default flags and blank credential fields. Verified the scoped Git diff. Railway settings were neither changed nor validated.

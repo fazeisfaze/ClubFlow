@@ -93,6 +93,8 @@ INTERNAL_NOTE_A01: Strong portfolio and consistent club editorial experience; ve
 
 ### Post-course Applicant registration
 
+For Railway, import the [frontend dotenv template](deploy/railway/frontend.env.example) into the frontend service and the [backend dotenv template](deploy/railway/backend.env.example) into the Go service using **Variables → Raw Editor**. The service root directories are `/client` and `/server`. Check the service names in the Railway references, the frontend public domain and the existing database connection before applying changes. Preserve an existing `JWT_SECRET` to keep active sessions valid. To keep CV uploads across deployments, attach a volume to the backend and set `UPLOAD_DIR` inside its mount.
+
 PostgreSQL stores each Applicant and either its bcrypt password hash or its verified Google identity. API startup runs the versioned migration. Verify a populated upgrade on a database copy and **never run the fixture seed on Railway or a shared database**. The seed resets data.
 
 Set `AUTH_PUBLIC_ORIGIN` to the exact frontend origin with no trailing slash. On Railway use the frontend HTTPS URL and point `DATABASE_URL` to the intended PostgreSQL service. Set `AUTH_EMAIL_CODE_SECRET` to a dedicated random secret of at least 32 bytes. Email signup needs `AUTH_EMAIL_SIGNUP_ENABLED=true`, a Resend API key in `REGISTRATION_MAIL_API_KEY` and an authorized `REGISTRATION_MAIL_FROM` sender.
