@@ -24,6 +24,7 @@ Visitors choose a position from a published campaign before signing in.
 
 1. **Given** a published campaign, **When** a visitor opens its public page directly, **Then** show the dates, instructions and each department, position, description, quota and requirements. Apply carries the selected position through sign-in.
 2. **Given** only a draft, **When** a visitor opens the public view, **Then** show no draft data and no usable Apply link. With empty nested positions, retain the campaign and explain that no positions are available.
+3. **Given** a published campaign outside its application window, **When** a visitor or signed-in Applicant opens the public view, **Then** keep the campaign and position details readable and omit the Apply links. Use the API's `acceptingApplications` field to decide whether to offer those links.
 
 ### Edge Cases
 

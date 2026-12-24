@@ -91,6 +91,8 @@ docker stop clubflow-pg-gate
 
 *Note on `npm run test:browser`:* Both local fresh-clone runs (after `npx --no-install playwright install chromium` or with `BROWSER_EXECUTABLE`) and hosted GitHub Actions CI (`React and Tailwind` on `ubuntu-24.04`, e.g. run `#62` / `47793284416`) execute all four Playwright/Nu HTML checks and pass cleanly (recorded verbatim in `checks/gates-final.txt` and `checks/ci-runs.png`).
 
+The public campaign browser check uses the seeded closed campaign for F1-04 and publishes a separate open campaign to check the Apply destination at all three viewports. The seeded campaign has already closed on the mock clock. Publishing an open test campaign through the existing API keeps the link check tied to an accepting campaign and preserves the dates and IDs in the seed.
+
 ---
 
 ## 4. Rules File Timeline (`AGENTS.md`)
