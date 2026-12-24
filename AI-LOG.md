@@ -392,3 +392,17 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
 - **Request** — Provide separate frontend and backend Railway dotenv files and update PR #21.
 - **Changed** — Added import templates with private service references, backend-only credential fields and default-off signup flags. Documented the Railway service roots and persistent upload path.
 - **Checked** — Both dotenv templates parsed with the expected ports, reference syntax, default flags and blank credential fields. Verified the scoped Git diff. Railway settings were neither changed nor validated.
+
+## PA#6 test case design
+
+### 2026-12-24 — Manual acceptance test cases
+
+- **Request** — Use the final project brief and PA6 rubric to design five test cases per required feature and report them without execution.
+- **Changed** — Added [PA6 test case report](PA6_TEST_CASE_REPORT.md) with 55 manual cases for F1-F11, a map to rubric items B1-B5, and separate PDF size boundaries for the UI and Go API.
+- **Verification** — All cases are marked `Not run`. No application, API, database or automated test suite was executed for this report.
+
+### 2026-12-24 — Execute PA6 acceptance cases
+
+- **Request** — Execute the 55 PA6 acceptance cases and commit the results.
+- **Checked** — Ran 52 Go API checks with PostgreSQL 17.12 and 39 focused Playwright/Chrome checks against the PA5 final commit `0f55ee5c`. The browser walkthrough also completed through publication and notifications. [PA6 test case report](PA6_TEST_CASE_REPORT.md)
+- **Result** — 54 passed and one failed. F1-04 retained two public Apply links after closure, while the Apply form and submission API enforced the closed state. Test writes used a disposable local database and synthetic CVs.
