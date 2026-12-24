@@ -32,7 +32,7 @@ function applyPath(campaignId, positionId, applicant) {
     : `#/signin?${new URLSearchParams({ returnTo: apply })}`;
 }
 
-function Position({ campaignId, department, position, applicant, index }) {
+function Position({ campaign, department, position, applicant, index }) {
   const accent = `bento-card-accent-${index % 4}`;
   return (
     <article
@@ -54,26 +54,28 @@ function Position({ campaignId, department, position, applicant, index }) {
         <strong className="font-bold text-slate-900">Yêu cầu:</strong>{' '}
         {position.requirements}
       </div>
-      <div className="mt-auto pt-5">
-        <a
-          className={`${actionClass} w-full no-underline sm:w-auto`}
-          href={applyPath(campaignId, position.id, applicant)}
-        >
-          <span>{applicant ? 'Ứng tuyển' : 'Đăng nhập để ứng tuyển'}</span>
-          <svg
-            aria-hidden="true"
-            className="h-4 w-4 shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+      {campaign.acceptingApplications && (
+        <div className="mt-auto pt-5">
+          <a
+            className={`${actionClass} w-full no-underline sm:w-auto`}
+            href={applyPath(campaign.id, position.id, applicant)}
           >
-            <path d="M5 12h14m-6-6 6 6-6 6" />
-          </svg>
-        </a>
-      </div>
+            <span>{applicant ? 'Ứng tuyển' : 'Đăng nhập để ứng tuyển'}</span>
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      )}
     </article>
   );
 }
@@ -321,7 +323,7 @@ export default function PublicCampaign({ theme, onToggleTheme }) {
                     <Position
                       key={position.id}
                       index={index}
-                      campaignId={campaign.id}
+                      campaign={campaign}
                       department={department}
                       position={position}
                       applicant={session?.user.role === 'applicant'}
