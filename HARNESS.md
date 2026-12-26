@@ -93,6 +93,8 @@ docker stop clubflow-pg-gate
 
 The public campaign browser check uses the seeded closed campaign for F1-04 and publishes a separate open campaign to check the Apply destination at all three viewports. The seeded campaign has already closed on the mock clock. Publishing an open test campaign through the existing API keeps the link check tied to an accepting campaign and preserves the dates and IDs in the seed.
 
+*Note on UI label localization (`feat/dimensional-ui-upgrade`):* After localizing remaining English UI labels in `CampaignEditor.jsx`, `Review.jsx`, `Schedule.jsx`, and `Workspace.jsx` into Vietnamese per user request, the corresponding Playwright label locators in `scripts/browser-check.mjs`, `scripts/check-pa3.mjs`, and `scripts/check-pa3-a-campaign.mjs` were updated to match the Vietnamese labels while keeping every workflow assertion, viewport check, and Nu HTML gate intact.
+
 ---
 
 ## 4. Rules File Timeline (`AGENTS.md`)

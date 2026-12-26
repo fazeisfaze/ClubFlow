@@ -84,37 +84,46 @@ function ApplicationForm({ campaign, position, availability, token }) {
   }
 
   return (
-    <Card title={position.title} subtitle={campaign.name} className="max-w-3xl">
-      <form className="space-y-4 p-5" onSubmit={submit}>
-        <fieldset className="min-w-0 space-y-4" disabled={action.busy}>
+    <Card
+      title={position.title}
+      subtitle={campaign.name}
+      className="mx-auto max-w-3xl"
+    >
+      <form className="space-y-5 p-5 sm:p-6" onSubmit={submit}>
+        <fieldset className="min-w-0 space-y-5" disabled={action.busy}>
           <legend className="sr-only">Hồ sơ ứng tuyển</legend>
-          <Input
-            id="apply-name"
-            label="Họ và tên"
-            name="studentName"
-            autoComplete="name"
-            maxLength={120}
-            error={fields.studentName}
-            required
-          />
-          <Input
-            id="apply-student-id"
-            label="Mã sinh viên"
-            name="studentId"
-            maxLength={40}
-            error={fields.studentId}
-            required
-          />
-          <Input
-            id="apply-email"
-            label="Email liên hệ"
-            name="studentEmail"
-            type="email"
-            autoComplete="email"
-            maxLength={254}
-            error={fields.studentEmail}
-            required
-          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              id="apply-name"
+              label="Họ và tên"
+              name="studentName"
+              autoComplete="name"
+              maxLength={120}
+              error={fields.studentName}
+              required
+            />
+            <Input
+              id="apply-student-id"
+              label="Mã sinh viên"
+              name="studentId"
+              maxLength={40}
+              error={fields.studentId}
+              required
+            />
+            <div className="sm:col-span-2">
+              <Input
+                id="apply-email"
+                label="Email liên hệ"
+                name="studentEmail"
+                type="email"
+                autoComplete="email"
+                maxLength={254}
+                error={fields.studentEmail}
+                required
+              />
+            </div>
+          </div>
+
           <Field
             id="statement"
             label="Lý do ứng tuyển"
@@ -125,56 +134,77 @@ function ApplicationForm({ campaign, position, availability, token }) {
             <textarea
               id="statement"
               name="statement"
-              className={`${inputClass} py-2`}
+              className={`${inputClass} py-2.5`}
               rows={5}
               maxLength={12000}
               required
             />
           </Field>
+
           <fieldset
-            className="min-w-0"
+            className="surface-well min-w-0 rounded-2xl p-4 sm:p-5"
             aria-describedby={slotError ? 'slot-error' : undefined}
           >
-            <legend className="font-bold">
+            <legend className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-teal-800 shadow-xs">
               Giờ có thể phỏng vấn · {formatDate(availability.date)}
             </legend>
-            {availability.slots.map((slot) => (
-              <label key={slot.id} className="flex min-h-11 items-center gap-2">
-                <input
-                  type="checkbox"
-                  name="available-slot"
-                  value={slot.id}
-                  className="size-5"
-                />{' '}
-                {slot.start}–{slot.end}
-              </label>
-            ))}
+            <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
+              {availability.slots.map((slot) => (
+                <label
+                  key={slot.id}
+                  className="choice-tile tabular-mono text-sm font-bold text-slate-800"
+                >
+                  <input
+                    type="checkbox"
+                    name="available-slot"
+                    value={slot.id}
+                    className="size-5 shrink-0"
+                  />
+                  <span>
+                    {slot.start}–{slot.end}
+                  </span>
+                </label>
+              ))}
+            </div>
             {slotError && (
-              <p id="slot-error" role="alert" className="text-red-700">
+              <p
+                id="slot-error"
+                role="alert"
+                className="mt-2.5 text-sm font-semibold text-red-700"
+              >
                 {slotError}
               </p>
             )}
           </fieldset>
-          <Field
-            id="cv"
-            label="CV mẫu"
-            hint="Chỉ dùng tệp PDF mẫu, tối đa 5 MB."
-            error={fields.cv}
-            required
-          >
-            <input
+
+          <div className="surface-well rounded-2xl p-4 sm:p-5">
+            <Field
               id="cv"
-              name="cv"
-              type="file"
-              accept=".pdf,application/pdf"
-              className={`${inputClass} py-2`}
+              label="CV mẫu"
+              hint="Chỉ dùng tệp PDF mẫu, tối đa 5 MB."
+              error={fields.cv}
               required
-            />
-          </Field>
+            >
+              <input
+                id="cv"
+                name="cv"
+                type="file"
+                accept=".pdf,application/pdf"
+                className={`${inputClass} py-2 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-1.5 file:text-sm file:font-bold file:text-teal-800 hover:file:bg-teal-100`}
+                required
+              />
+            </Field>
+          </div>
         </fieldset>
-        <Button type="submit" disabled={action.busy}>
-          {action.busy ? 'Đang gửi…' : 'Gửi hồ sơ'}
-        </Button>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4">
+          <ButtonLink variant="secondary" href="#/public">
+            Xem chiến dịch
+          </ButtonLink>
+          <Button type="submit" disabled={action.busy}>
+            {action.busy ? 'Đang gửi…' : 'Gửi hồ sơ'}
+          </Button>
+        </div>
         <ActionMessage action={action} />
       </form>
     </Card>
@@ -197,7 +227,11 @@ function CampaignAvailability({ token, campaign, position }) {
             token={token}
           />
         ) : (
-          <p>Chiến dịch chưa có khung giờ phỏng vấn. Vui lòng quay lại sau.</p>
+          <div className="university-card max-w-xl p-6 text-slate-600">
+            <p>
+              Chiến dịch chưa có khung giờ phỏng vấn. Vui lòng quay lại sau.
+            </p>
+          </div>
         )
       }
     </Resource>
@@ -228,7 +262,7 @@ export default function Apply({ token }) {
           );
         }
         return (
-          <Card className="bento-card-accent-0 max-w-xl">
+          <Card className="max-w-xl">
             <div className="space-y-4 p-6">
               <p className="font-semibold text-slate-800">
                 {position

@@ -6,7 +6,7 @@ export default function ThemeToggle({ theme, onToggleTheme, className = '' }) {
     <Button
       type="button"
       variant="secondary"
-      className={`theme-toggle ${className}`}
+      className={`theme-toggle px-3.5 ${className}`}
       aria-label={
         theme === 'dark'
           ? 'Chuyển sang giao diện sáng'
@@ -18,7 +18,7 @@ export default function ThemeToggle({ theme, onToggleTheme, className = '' }) {
       {theme === 'dark' ? (
         <svg
           aria-hidden="true"
-          className="h-4 w-4 shrink-0"
+          className="h-4 w-4 shrink-0 text-amber-400"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -32,7 +32,7 @@ export default function ThemeToggle({ theme, onToggleTheme, className = '' }) {
       ) : (
         <svg
           aria-hidden="true"
-          className="h-4 w-4 shrink-0"
+          className="h-4 w-4 shrink-0 text-teal-700"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

@@ -147,7 +147,7 @@ try {
     await button('Lưu thiết lập').click();
     await page.getByText('Đã lưu thiết lập.').waitFor();
     await open('pa3/schedule');
-    await heading('Lịch phỏng vấn PA3').waitFor();
+    await heading('Lịch phỏng vấn').waitFor();
     await page.getByText('Trùng ứng viên: A02', { exact: true }).waitFor();
     await page.setViewportSize({ width: 360, height: 800 });
     const conflict = await page
@@ -172,7 +172,7 @@ try {
     await page
       .getByText('A01 · Trùng ứng viên: A02', { exact: true })
       .waitFor();
-    await capture(null, 'Lịch phỏng vấn PA3', 'schedule-blocked');
+    await capture(null, 'Lịch phỏng vấn', 'schedule-blocked');
     for (const [id, start, room] of [
       ['A02', '09:20', 'room-c101'],
       ['A04', '10:00', 'room-c102'],
@@ -255,7 +255,7 @@ try {
       }
     }
     await capture('pa3/setup', 'Thiết lập phỏng vấn', 'setup');
-    await capture('pa3/schedule', 'Lịch phỏng vấn PA3', 'schedule');
+    await capture('pa3/schedule', 'Lịch phỏng vấn', 'schedule');
     await button('Đăng xuất').click();
     await signIn('int-content', 'pa3/interviews');
     await capture('pa3/interviews', 'Lịch phỏng vấn được giao', 'interviews');

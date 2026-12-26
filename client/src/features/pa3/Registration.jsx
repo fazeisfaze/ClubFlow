@@ -1,5 +1,10 @@
 import React from 'react';
-import { Button, ButtonLink, Card } from '../../components/Shared.jsx';
+import {
+  BrandMark,
+  Button,
+  ButtonLink,
+  Card,
+} from '../../components/Shared.jsx';
 import { request } from '../../lib/api/request.mjs';
 import {
   ActionMessage,
@@ -92,8 +97,22 @@ export default function Registration({ returnTo, onSignIn }) {
   }
 
   return (
-    <Card className="max-w-lg">
-      <div className="space-y-4 p-6">
+    <div className="mx-auto max-w-md pt-2">
+      <Card>
+        <div className="border-b border-slate-200/80 bg-slate-50/55 px-6 py-5">
+          <div className="flex items-center gap-3">
+            <BrandMark className="h-10 w-10 rounded-xl" />
+            <div>
+              <p className="font-display text-base font-extrabold text-slate-900">
+                Đăng ký tài khoản ClubFlow
+              </p>
+              <p className="text-sm text-slate-500">
+                Tạo tài khoản mới để tham gia ứng tuyển
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="space-y-4 p-6">
         {capabilities.loading && (
           <p role="status">Đang kiểm tra phương thức đăng ký…</p>
         )}
@@ -233,11 +252,12 @@ export default function Registration({ returnTo, onSignIn }) {
           !capabilities.data.googleSignUp && (
             <p>Đăng ký tài khoản hiện chưa mở.</p>
           )}
-        <ButtonLink variant="secondary" href={signIn}>
+        <ButtonLink variant="secondary" href={signIn} className="w-full">
           Về trang đăng nhập
         </ButtonLink>
       </div>
-    </Card>
+      </Card>
+    </div>
   );
 }
 
@@ -263,11 +283,17 @@ export function GoogleCompletion({ onSignIn }) {
     };
   }, [onSignIn]);
   return failed ? (
-    <div className="space-y-3">
-      <p role="alert">Phiên xác thực Google đã hết hạn hoặc chưa hoàn tất.</p>
+    <div className="university-card mx-auto max-w-md space-y-4 p-6">
+      <p role="alert" className="font-semibold text-red-700">
+        Phiên xác thực Google đã hết hạn hoặc chưa hoàn tất.
+      </p>
       <ButtonLink href="#/signin">Đăng nhập lại</ButtonLink>
     </div>
   ) : (
-    <p role="status">Đang hoàn tất đăng nhập…</p>
+    <div className="university-card mx-auto max-w-md p-6">
+      <p role="status" className="font-semibold text-slate-600">
+        Đang hoàn tất đăng nhập…
+      </p>
+    </div>
   );
 }
