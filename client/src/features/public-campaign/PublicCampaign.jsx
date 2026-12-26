@@ -262,11 +262,11 @@ export default function PublicCampaign({ theme, onToggleTheme }) {
                   </p>
                 </div>
                 <div className="mt-7 grid gap-3 border-t border-sky-200/20 pt-5 sm:grid-cols-3">
-                  <div className="hero-glass-tile rounded-xl px-4 py-3">
+                  <div className="hero-glass-tile rounded-xl px-3.5 py-3">
                     <p className="text-xs font-semibold uppercase tracking-wider text-sky-200">
                       Nhận hồ sơ
                     </p>
-                    <p className="tabular-mono mt-1 text-xs font-bold whitespace-nowrap text-white sm:text-sm">
+                    <p className="tabular-mono mt-1 text-xs font-bold whitespace-nowrap text-white sm:text-[13px]">
                       <time dateTime={campaign.opensAt}>
                         {displayDate(campaign.opensAt)}
                       </time>{' '}
