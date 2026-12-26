@@ -97,6 +97,10 @@ func (s *Service) Login(ctx context.Context, email, password string) (LoginRespo
 		return LoginResponse{}, domain.NewUnauthorized("Invalid email or password.")
 	}
 
+	return s.sessionFor(user)
+}
+
+func (s *Service) sessionFor(user domain.User) (LoginResponse, error) {
 	token, err := s.Tokens.Sign(auth.Claims{
 		Sub:        user.ID,
 		Role:       user.Role,

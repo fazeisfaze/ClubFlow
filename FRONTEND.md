@@ -78,3 +78,7 @@ separate A02/A04 repair, seeded A01/A02 assessments and individual publication.
 
 - The mock uses demo credentials and in-memory state. It validates the upload indicators and serves a fictional PDF. Production authentication, university-account verification, durable persistence and CV storage are outside this submission.
 - The report identifies the historical evidence gaps and the verification run on this candidate. [Self-assessment](SELF_ASSESSMENT_REPORT.md)
+
+## Post-course Applicant registration
+
+Visitors can open `#/register` from sign-in when the backend enables email or Google signup. Follow Apply first to preserve the campaign and position through signup. Google starts at the same-origin `/api/auth/google/start` and returns through the Go callback before the UI receives its ClubFlow session. The PA3 mock leaves signup disabled. [Backend configuration](BACKEND.md#post-course-applicant-registration) · [Acceptance scenarios](specs/030-applicant-registration/quickstart.md).

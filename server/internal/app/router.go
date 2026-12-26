@@ -2,12 +2,14 @@ package app
 
 import (
 	"context"
+	"log"
 	"net/http"
 	"time"
 
 	"clubflow/server/internal/auth"
 	"clubflow/server/internal/config"
 	"clubflow/server/internal/httpapi"
+	"clubflow/server/internal/registrationprovider"
 	"clubflow/server/internal/repo/postgres"
 	"clubflow/server/internal/service"
 	"clubflow/server/internal/storage"
@@ -38,10 +40,31 @@ func NewFullRouter(pool *pgxpool.Pool, cfg config.Config) (http.Handler, *servic
 	}
 	store := postgres.NewStore(pool)
 	svc := service.New(store, files, tokens, cfg.AppToday)
+	opts := cfg.Registration
+	origin := opts.Origin()
+	registration := &service.Registration{
+		Service: svc, CodeSecret: opts.EmailCodeSecret, GoogleSignUp: opts.GoogleSignUp, ExecutiveInvites: opts.ExecutiveInvites,
+	}
+	if opts.EmailSignUp {
+		if origin != "" && len(opts.EmailCodeSecret) >= 32 && opts.MailAPIKey != "" && opts.MailFrom != "" {
+			registration.Mailer = registrationprovider.Resend{Key: opts.MailAPIKey, From: opts.MailFrom}
+		} else {
+			log.Print("email signup disabled due to incomplete registration configuration")
+		}
+	}
+	if opts.GoogleEnabled {
+		if origin != "" && len(opts.EmailCodeSecret) >= 32 && opts.GoogleClientID != "" && opts.GoogleClientSecret != "" {
+			registration.Google = registrationprovider.NewGoogle(opts.GoogleClientID, opts.GoogleClientSecret, origin+"/api/auth/google/callback")
+		} else {
+			log.Print("Google sign-in disabled due to incomplete registration configuration")
+		}
+	}
 	h := &httpapi.Handler{
-		Svc:    svc,
-		Tokens: tokens,
-		DB:     store,
+		Svc:                svc,
+		Tokens:             tokens,
+		DB:                 store,
+		Registration:       registration,
+		RegistrationOrigin: origin,
 	}
 	r := chi.NewRouter()
 	httpapi.MountRoutes(r, h, cfg.CORSOrigin)

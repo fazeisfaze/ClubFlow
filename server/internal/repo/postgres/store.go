@@ -46,7 +46,7 @@ func (s *Store) SetToday(ctx context.Context, today string) error {
 func (s *Store) FindUserByEmailOrHandle(ctx context.Context, identifier string) (domain.User, bool, error) {
 	var u domain.User
 	err := s.Pool.QueryRow(ctx, `
-		SELECT id, handle, email, password_hash, name, role, resource_id
+		SELECT id, handle, email, COALESCE(password_hash, ''), name, role, resource_id
 		FROM users
 		WHERE LOWER(email) = LOWER($1) OR LOWER(handle) = LOWER($1)
 	`, strings.TrimSpace(identifier)).Scan(

@@ -32,7 +32,7 @@ function applyPath(campaignId, positionId, applicant) {
     : `#/signin?${new URLSearchParams({ returnTo: apply })}`;
 }
 
-function Position({ campaignId, department, position, applicant }) {
+function Position({ campaign, department, position, applicant }) {
   return (
     <article className="university-card university-card-interactive flex min-w-0 flex-col rounded-2xl bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -53,26 +53,28 @@ function Position({ campaignId, department, position, applicant }) {
         <strong className="font-bold text-slate-900">Yêu cầu:</strong>{' '}
         {position.requirements}
       </div>
-      <div className="mt-auto pt-5">
-        <a
-          className={`${actionClass} w-full no-underline sm:w-auto`}
-          href={applyPath(campaignId, position.id, applicant)}
-        >
-          <span>{applicant ? 'Ứng tuyển' : 'Đăng nhập để ứng tuyển'}</span>
-          <svg
-            aria-hidden="true"
-            className="h-4 w-4 shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.25"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+      {campaign.acceptingApplications && (
+        <div className="mt-auto pt-5">
+          <a
+            className={`${actionClass} w-full no-underline sm:w-auto`}
+            href={applyPath(campaign.id, position.id, applicant)}
           >
-            <path d="M5 12h14m-6-6 6 6-6 6" />
-          </svg>
-        </a>
-      </div>
+            <span>{applicant ? 'Ứng tuyển' : 'Đăng nhập để ứng tuyển'}</span>
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      )}
     </article>
   );
 }
@@ -399,7 +401,7 @@ export default function PublicCampaign({ theme, onToggleTheme }) {
                   {positions.map(({ department, position }) => (
                     <Position
                       key={position.id}
-                      campaignId={campaign.id}
+                      campaign={campaign}
                       department={department}
                       position={position}
                       applicant={session?.user.role === 'applicant'}

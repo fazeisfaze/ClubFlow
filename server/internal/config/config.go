@@ -9,12 +9,13 @@ import (
 )
 
 type Config struct {
-	Port        string
-	DatabaseURL string
-	JWTSecret   string
-	UploadDir   string
-	AppToday    string
-	CORSOrigin  string
+	Port         string
+	DatabaseURL  string
+	JWTSecret    string
+	UploadDir    string
+	AppToday     string
+	CORSOrigin   string
+	Registration Registration
 }
 
 func DefaultUploadDir() string {
@@ -57,11 +58,12 @@ func Load() (Config, error) {
 	corsOrigin := strings.TrimSpace(os.Getenv("CORS_ORIGIN"))
 
 	return Config{
-		Port:        port,
-		DatabaseURL: dbURL,
-		JWTSecret:   jwtSecret,
-		UploadDir:   uploadDir,
-		AppToday:    appToday,
-		CORSOrigin:  corsOrigin,
+		Port:         port,
+		DatabaseURL:  dbURL,
+		JWTSecret:    jwtSecret,
+		UploadDir:    uploadDir,
+		AppToday:     appToday,
+		CORSOrigin:   corsOrigin,
+		Registration: loadRegistration(),
 	}, nil
 }

@@ -21,9 +21,11 @@ type ReadinessChecker interface {
 }
 
 type Handler struct {
-	Svc    *service.Service
-	Tokens *auth.TokenManager
-	DB     ReadinessChecker
+	Svc                *service.Service
+	Tokens             *auth.TokenManager
+	DB                 ReadinessChecker
+	Registration       *service.Registration
+	RegistrationOrigin string
 }
 
 func MountRoutes(r chi.Router, h *Handler, corsOrigin string) {
@@ -45,6 +47,7 @@ func MountRoutes(r chi.Router, h *Handler, corsOrigin string) {
 
 	r.Get("/api/ready", h.handleReady)
 	r.Post("/api/auth/login", h.handleLogin)
+	h.mountRegistration(r)
 	r.Get("/api/campaigns/published", h.handleGetPublishedCampaign)
 
 	if h.Svc == nil || h.Tokens == nil {

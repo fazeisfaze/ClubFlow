@@ -1,0 +1,14 @@
+:8080 {
+    encode gzip zstd
+
+    @api path /api /api/*
+
+    handle @api {
+        reverse_proxy {$API_UPSTREAM}
+    }
+
+    handle {
+        root * /srv
+        file_server
+    }
+}

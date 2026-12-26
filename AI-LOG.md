@@ -353,3 +353,68 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
   - Rejected translating `CampaignEditor.jsx` English labels (`Save as Draft`, `Publish Campaign`, `Preview Campaign`, etc.) into Vietnamese because `scripts/check-pa3-a-campaign.mjs` asserts those exact English labels.
   - Rejected rewriting historical `AI-LOG.md` lines (including the `24121705` typo or the 4 PA#2 lines) in place, preserving strict append-only chronology instead.
 - **Verification** — `npm run format:check`, `npm run lint`, `PA3_FULL_REPLAY=1 npm test`, `npm run test:client`, `npm run build`, `npm run test:browser`, `node scripts/check-pa3-a-campaign.mjs`, `node scripts/check-public-campaign.mjs`, `MOCK_MODE={normal,slow,error,empty} node scripts/check-pa3.mjs`, `gofmt`, `go vet -tags integration ./...`, `go test -race ./...`, `go test -race -tags integration ./...`, `go build ./...`, `actionlint@v1.7.11`, and `bash -n .specify/scripts/bash/*.sh` all passed in a fresh clone (recorded in `checks/gates-final.txt`).
+
+## Post-course planning
+
+### 2027-01-12 — Applicant registration design
+
+- **Tool** — Codex with Spec Kit Specify and Plan, with read-only research on existing authentication, Google OpenID Connect and Railway email delivery.
+- **Request** — “Đọc code và dùng speckit xây dựng kế hoạch implement đăng ký tài khoảng, và thêm chức năng đăng ký bằng email google.”
+- **Changed** — Drafted both Applicant signup journeys, PostgreSQL upgrade, API proposal, verification plan and the proposed change to Article II. [Specification](specs/030-applicant-registration/spec.md) · [Implementation plan](specs/030-applicant-registration/plan.md).
+- **Rejected** — Email-only account linking, public elevated roles and adding external services to the offline grading flow. Scope amendment and contract review remain pending, and this change only adds planning documents.
+- **Checked** — Spec Kit resolved the feature directory and all Phase 1 artifacts. Validated Markdown links, headings and requirement IDs. No runtime tests were performed for the proposed behavior. Full working-tree whitespace check reported pre-existing CRLF issues in `client/dist/index.html`.
+
+### 2027-01-12 — Applicant registration branch and execution checkpoint
+
+- **Tool** — Codex with Git, Spec Kit Tasks and the Spec Kit Implement prerequisite checks.
+- **Request** — Create a feature branch and implement the registration plan using Spec Kit.
+- **Changed** — Created `feat/applicant-registration` from Railway commit `e0a9762`; generated the 23-task register and drafted ADR 0002 for scope and contract review. [Tasks](specs/030-applicant-registration/tasks.md) · [Proposed ADR](docs/decisions/ADR-0002-applicant-registration-scope.md).
+- **Checked** — Spec Kit found `tasks.md` and all design artifacts. Task numbering, new document links and whitespace passed. The existing Go unit race suite exited 0.
+- **Checkpoint** — T001–T002 complete. T003 requires peer approval of the scope, shared API and migration. T004 is the reviewed contract commit. Runtime code, schema, dependencies and deployment are pending.
+
+### 2027-01-12 — Implement Applicant registration on the feature branch
+
+- **Tool** — Codex, Spec Kit, Go, disposable PostgreSQL 17.12, npm, Playwright and Git.
+- **Request** — Implement on the separate branch without waiting for teammate approval, commit, push and open a pull request.
+- **Changed** — Committed the registration contract first, recorded a failing unit test before implementation, then added verified email/password signup, Google signup and sign-in, migration and role-aware Apply return. Both public signup methods default off.
+- **Rejected** — Linking accounts by matching email, provisioning elevated roles via signup, reseeding a shared database, and staging unrelated workspace edits.
+- **Checked** — Root PA3 replay 43/43 (44 contract examples), React tests 8/8, build, lint, formatter, browser/Nu and all four PA3 mock modes passed. Go vet, unit/race, build and the PostgreSQL integration suite passed. A targeted PostgreSQL run verified populated upgrade, email verification/resend/expiry, concurrent verification, account access after API recreation, Google account reuse and one-use session exchange. The provider verifier passed signed synthetic claim tests. Live Google and email delivery on Railway remain pending.
+
+### 2027-01-12 — Choose Applicant or Executive during signup
+
+- **Request** — Continue on `feat/applicant-registration` and let users select Applicant or Executive at registration.
+- **Changed** — Updated the contract first, added both roles to email and Google signup, and bound Executive invitations to verified email. Migration 003 preserves the requested role across registration steps. Returning Google accounts retain their stored roles.
+- **Rejected** — Public self-assignment of Executive privileges and changes to the PA6 baseline.
+- **Checked** — Recorded a failing invitation unit test before implementation. React tests 9/9, full PA3 replay 43/43, lint, build, two Playwright walkthroughs, Go race unit tests and the PostgreSQL 17 integration race suite passed. New HTTP checks covered Executive signup, refusal of mismatched email and preservation of the Google account role on subsequent sign-in. Railway was not changed.
+
+### 2027-01-12 — Railway dotenv templates
+
+- **Request** — Provide separate frontend and backend Railway dotenv files and update PR #21.
+- **Changed** — Added import templates with private service references, backend-only credential fields and default-off signup flags. Documented the Railway service roots and persistent upload path.
+- **Checked** — Both dotenv templates parsed with the expected ports, reference syntax, default flags and blank credential fields. Verified the scoped Git diff. Railway settings were neither changed nor validated.
+
+## PA#6 test case design
+
+### 2026-12-24 — Manual acceptance test cases
+
+- **Request** — Use the final project brief and PA6 rubric to design five test cases per required feature and report them without execution.
+- **Changed** — Added [PA6 test case report](PA6_TEST_CASE_REPORT.md) with 55 manual cases for F1-F11, a map to rubric items B1-B5, and separate PDF size boundaries for the UI and Go API.
+- **Verification** — All cases are marked `Not run`. No application, API, database or automated test suite was executed for this report.
+
+### 2026-12-24 — Execute PA6 acceptance cases
+
+- **Request** — Execute the 55 PA6 acceptance cases and commit the results.
+- **Checked** — Ran 52 Go API checks with PostgreSQL 17.12 and 39 focused Playwright/Chrome checks against the PA5 final commit `0f55ee5c`. The browser walkthrough also completed through publication and notifications. [PA6 test case report](PA6_TEST_CASE_REPORT.md)
+- **Result** — 54 passed and one failed. F1-04 retained two public Apply links after closure, while the Apply form and submission API enforced the closed state. Test writes used a disposable local database and synthetic CVs.
+
+### 2026-12-24 — Fix closed public campaign Apply links
+
+- **Request** — Fix F1-04 and add three F1 cases without executing the new cases.
+- **Changed** — M06 now uses the published campaign's `acceptingApplications` field to gate per-position Apply actions. Rebuilt the frontend assets. Kept the original seed and updated the browser harness to use a separate published campaign for its open Apply assertions.
+- **Checked** — The closed-campaign browser assertion first exited 1 with two Apply links. After the fix, F1-04 passed in Chrome with the Go API and PostgreSQL 17.12. The public browser gate, frontend build, lint, format check, full PA3 replay (43 tests) and existing PA3 client tests (9 tests) all exited 0.
+- **Reported** — Added F1-06, F1-07 and F1-08 to the report and Vitest. All three are `Not run`. [PA6 test case report](PA6_TEST_CASE_REPORT.md)
+
+### 2026-12-24 — Run the additional F1 tests
+
+- **Request** — Run the three new F1 cases and commit the results.
+- **Checked** — `npm --prefix client run test:client -- src/features/public-campaign/public-campaign.client.test.jsx` exited 0. F1-06, F1-07 and F1-08 all passed with Vitest and mocked API responses. [PA6 test case report](PA6_TEST_CASE_REPORT.md)
