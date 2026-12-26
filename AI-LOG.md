@@ -392,3 +392,29 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
 - **Request** — Provide separate frontend and backend Railway dotenv files and update PR #21.
 - **Changed** — Added import templates with private service references, backend-only credential fields and default-off signup flags. Documented the Railway service roots and persistent upload path.
 - **Checked** — Both dotenv templates parsed with the expected ports, reference syntax, default flags and blank credential fields. Verified the scoped Git diff. Railway settings were neither changed nor validated.
+
+## PA#6 test case design
+
+### 2026-12-24 — Manual acceptance test cases
+
+- **Request** — Use the final project brief and PA6 rubric to design five test cases per required feature and report them without execution.
+- **Changed** — Added [PA6 test case report](PA6_TEST_CASE_REPORT.md) with 55 manual cases for F1-F11, a map to rubric items B1-B5, and separate PDF size boundaries for the UI and Go API.
+- **Verification** — All cases are marked `Not run`. No application, API, database or automated test suite was executed for this report.
+
+### 2026-12-24 — Execute PA6 acceptance cases
+
+- **Request** — Execute the 55 PA6 acceptance cases and commit the results.
+- **Checked** — Ran 52 Go API checks with PostgreSQL 17.12 and 39 focused Playwright/Chrome checks against the PA5 final commit `0f55ee5c`. The browser walkthrough also completed through publication and notifications. [PA6 test case report](PA6_TEST_CASE_REPORT.md)
+- **Result** — 54 passed and one failed. F1-04 retained two public Apply links after closure, while the Apply form and submission API enforced the closed state. Test writes used a disposable local database and synthetic CVs.
+
+### 2026-12-24 — Fix closed public campaign Apply links
+
+- **Request** — Fix F1-04 and add three F1 cases without executing the new cases.
+- **Changed** — M06 now uses the published campaign's `acceptingApplications` field to gate per-position Apply actions. Rebuilt the frontend assets. Kept the original seed and updated the browser harness to use a separate published campaign for its open Apply assertions.
+- **Checked** — The closed-campaign browser assertion first exited 1 with two Apply links. After the fix, F1-04 passed in Chrome with the Go API and PostgreSQL 17.12. The public browser gate, frontend build, lint, format check, full PA3 replay (43 tests) and existing PA3 client tests (9 tests) all exited 0.
+- **Reported** — Added F1-06, F1-07 and F1-08 to the report and Vitest. All three are `Not run`. [PA6 test case report](PA6_TEST_CASE_REPORT.md)
+
+### 2026-12-24 — Run the additional F1 tests
+
+- **Request** — Run the three new F1 cases and commit the results.
+- **Checked** — `npm --prefix client run test:client -- src/features/public-campaign/public-campaign.client.test.jsx` exited 0. F1-06, F1-07 and F1-08 all passed with Vitest and mocked API responses. [PA6 test case report](PA6_TEST_CASE_REPORT.md)
