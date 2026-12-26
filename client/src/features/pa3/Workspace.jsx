@@ -92,7 +92,8 @@ const navIconPaths = {
   review: 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   schedule:
     'M8 2v4m8-4v4M3 10h18M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z',
-  results: 'M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6m6 0h6m-6 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m0 0h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-2',
+  results:
+    'M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6m6 0h6m-6 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m0 0h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-2',
   interviews:
     'M8 2v4m8-4v4M3 10h18M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z',
   notifications:
@@ -144,44 +145,75 @@ function SignIn({ onSignIn }) {
     );
   }
   return (
-    <Card className="bento-card-accent-0 max-w-lg">
-      <form className="space-y-4 p-6" onSubmit={submit}>
-        <Input
-          id="email"
-          name="email"
-          label="Email"
-          type="email"
-          autoComplete="username"
-          error={fields?.email}
-          required
-        />
-        <Input
-          id="password"
-          name="password"
-          label="Mật khẩu"
-          type="password"
-          autoComplete="current-password"
-          error={fields?.password}
-          required
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <Button
-            type="submit"
-            className="w-full sm:w-auto"
-            disabled={action.busy}
-          >
-            Đăng nhập
-          </Button>
-          <a
-            href="#/public"
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-700 underline hover:text-teal-800"
-          >
-            Xem chiến dịch công khai
-          </a>
+    <div className="mx-auto max-w-md pt-2">
+      <Card>
+        <div className="border-b border-slate-200/80 bg-slate-50/55 px-6 py-5">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="brand-emblem grid h-10 w-10 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold text-white"
+            >
+              C
+            </span>
+            <div>
+              <p className="font-display text-base font-extrabold text-slate-900">
+                Cổng tuyển thành viên ClubFlow
+              </p>
+              <p className="text-sm text-slate-500">
+                Sử dụng tài khoản theo vai trò được cấp
+              </p>
+            </div>
+          </div>
         </div>
-        <ActionMessage action={action} />
-      </form>
-    </Card>
+        <form className="space-y-4 p-6" onSubmit={submit}>
+          <Input
+            id="email"
+            name="email"
+            label="Email"
+            type="email"
+            autoComplete="username"
+            placeholder="name@clubflow.test"
+            error={fields?.email}
+            required
+          />
+          <Input
+            id="password"
+            name="password"
+            label="Mật khẩu"
+            type="password"
+            autoComplete="current-password"
+            error={fields?.password}
+            required
+          />
+          <div className="pt-2">
+            <Button type="submit" className="w-full" disabled={action.busy}>
+              Đăng nhập
+            </Button>
+          </div>
+          <ActionMessage action={action} />
+          <div className="border-t border-slate-200/80 pt-3 text-center">
+            <a
+              href="#/public"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-teal-700 no-underline hover:text-teal-800 hover:underline"
+            >
+              <span>Xem chiến dịch công khai</span>
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </a>
+          </div>
+        </form>
+      </Card>
+    </div>
   );
 }
 
@@ -204,7 +236,9 @@ function CampaignPage({ Page, token, detail, title, campaignId }) {
             campaignId={campaignId}
           />
         ) : (
-          <p>Hiện chưa có chiến dịch được công bố.</p>
+          <div className="university-card p-6 text-slate-600">
+            <p>Hiện chưa có chiến dịch được công bố.</p>
+          </div>
         )
       }
     </Resource>
@@ -252,46 +286,37 @@ export default function Workspace({ theme, onToggleTheme }) {
   const Page = path === 'apply' ? Apply : config?.page;
   return (
     <div className="university-page min-h-dvh text-slate-800">
-      <header className="flat-brand-header sticky top-0 z-20">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+      <header className="glass-header sticky top-0 z-20">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-5">
           <a
             href="#/public"
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-lg px-2 font-display text-lg font-extrabold text-white no-underline hover:bg-white/10"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-xl px-1.5 font-display text-lg font-extrabold tracking-tight text-slate-900 no-underline hover:bg-slate-100/80"
           >
             <span
               aria-hidden="true"
-              className="grid h-8 w-8 place-items-center rounded-md bg-teal-700 font-display text-base font-extrabold text-white"
+              className="brand-emblem grid h-8 w-8 place-items-center rounded-lg font-display text-base font-extrabold text-white"
             >
               C
             </span>
             <span>ClubFlow</span>
           </a>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <ThemeToggle
-              theme={theme}
-              onToggleTheme={onToggleTheme}
-              className="!border-sky-400/40 !bg-sky-950/50 !text-white hover:!bg-sky-900/70"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
             {session && (
               <>
-                <span className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-sky-400/35 bg-sky-950/40 px-3 text-sm font-bold text-sky-50">
+                <span className="surface-well inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-slate-800">
                   <span
                     aria-hidden="true"
-                    className="grid h-6 w-6 place-items-center rounded-full bg-teal-700 text-xs font-extrabold text-white"
+                    className="brand-emblem grid h-6 w-6 place-items-center rounded-full text-xs font-extrabold text-white"
                   >
                     {String(session.user.name || 'U')
                       .trim()
                       .slice(0, 1)
                       .toUpperCase()}
                   </span>
-                  <span>{session.user.name}</span>
+                  <span className="max-w-36 truncate">{session.user.name}</span>
                 </span>
-                <Button
-                  variant="secondary"
-                  type="button"
-                  className="brand-header-action"
-                  onClick={signOut}
-                >
+                <Button variant="secondary" type="button" onClick={signOut}>
                   Đăng xuất
                 </Button>
               </>
@@ -300,10 +325,10 @@ export default function Workspace({ theme, onToggleTheme }) {
         </div>
       </header>
       {session && (
-        <div className="flat-subnav">
+        <div className="glass-subnav">
           <nav
             aria-label="Trang theo vai trò"
-            className="mx-auto flex max-w-6xl flex-wrap gap-2 px-5 py-2.5"
+            className="mx-auto flex max-w-6xl flex-wrap gap-1.5 px-4 py-2 sm:gap-2 sm:px-5"
           >
             {Object.entries(routes)
               .filter(([id, item]) => item.role === role && id !== 'result')
@@ -311,6 +336,7 @@ export default function Workspace({ theme, onToggleTheme }) {
                 <ButtonLink
                   key={id}
                   variant={key === id ? 'primary' : 'secondary'}
+                  className="px-3.5 text-sm"
                   href={`#/pa3/${id}${campaignId && (item.campaign || id === 'campaign') ? `?campaignId=${resourceId(campaignId)}` : ''}`}
                 >
                   <NavIcon id={id} />
@@ -320,21 +346,29 @@ export default function Workspace({ theme, onToggleTheme }) {
           </nav>
         </div>
       )}
-      <main className="mx-auto max-w-6xl px-5 py-7">
-        <PageHeading
-          eyebrow={signingIn ? 'Tài khoản mẫu' : 'ClubFlow · Tuyển thành viên'}
-          title={title}
-          description={
-            signingIn
-              ? 'Đăng nhập để tiếp tục với vai trò được cấp.'
-              : config?.description
-          }
-        />
+      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-5 sm:py-7">
+        <div className={signingIn ? 'mx-auto max-w-md' : undefined}>
+          <PageHeading
+            eyebrow={
+              signingIn ? 'Tài khoản mẫu' : 'ClubFlow · Tuyển thành viên'
+            }
+            title={title}
+            description={
+              signingIn
+                ? 'Đăng nhập để tiếp tục với vai trò được cấp.'
+                : config?.description
+            }
+          />
+        </div>
         {signingIn ? (
           <SignIn key={route} onSignIn={signIn} />
         ) : (config && role !== config.role) ||
           (path === 'apply' && role !== 'applicant') ? (
-          <p role="alert">Vai trò của bạn không có quyền mở trang này.</p>
+          <div className="university-card max-w-xl p-6">
+            <p role="alert" className="font-semibold text-red-700">
+              Vai trò của bạn không có quyền mở trang này.
+            </p>
+          </div>
         ) : config?.campaign ? (
           <CampaignPage
             key={`${key}:${session.token}`}
@@ -352,7 +386,9 @@ export default function Workspace({ theme, onToggleTheme }) {
             campaignId={campaignId}
           />
         ) : (
-          <p>Đường dẫn không tồn tại.</p>
+          <div className="university-card max-w-xl p-6 text-slate-600">
+            <p>Đường dẫn không tồn tại.</p>
+          </div>
         )}
       </main>
     </div>
