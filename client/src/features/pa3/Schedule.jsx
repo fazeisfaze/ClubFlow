@@ -52,7 +52,7 @@ function Editor({ row, setup, onSave, onClose, action }) {
     <dialog
       ref={dialog}
       aria-labelledby="schedule-editor-title"
-      className="m-auto max-h-[90dvh] w-[min(38rem,calc(100%-2rem))] overflow-auto rounded-xl border border-teal-200 bg-white p-0 text-slate-800 backdrop:bg-slate-950/60"
+      className="dialog-surface m-auto max-h-[90dvh] w-[min(38rem,calc(100%-2rem))] overflow-auto p-0 text-slate-800"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -85,7 +85,7 @@ function Editor({ row, setup, onSave, onClose, action }) {
         <Button
           type="button"
           variant="secondary"
-          className="!border-sky-400/40 !bg-sky-950/50 !text-white hover:!bg-sky-900/80"
+          className="!border-sky-300/35 !bg-sky-950/50 !text-white !shadow-none hover:!bg-sky-900/80"
           onClick={onClose}
         >
           <svg
@@ -111,7 +111,7 @@ function Editor({ row, setup, onSave, onClose, action }) {
           onSave(Object.fromEntries(new FormData(event.currentTarget)));
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3">
+        <div className="surface-well flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
           <div className="min-w-0">
             <p className="font-display text-base font-extrabold text-slate-900">
               {row.applicationId} · {row.applicant}
@@ -126,7 +126,7 @@ function Editor({ row, setup, onSave, onClose, action }) {
         </div>
 
         {row.conflicts.length > 0 && (
-          <ul className="space-y-1 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700">
+          <ul className="space-y-1 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700">
             {row.conflicts.map(({ kind, otherApplicationId }) => (
               <li key={`${kind}:${otherApplicationId}`}>
                 {conflictText({ kind, otherApplicationId })}
@@ -186,7 +186,7 @@ function Editor({ row, setup, onSave, onClose, action }) {
 
         <ActionMessage action={action} />
 
-        <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-200 pt-4">
+        <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-200/80 pt-4">
           <Button type="button" variant="secondary" onClick={onClose}>
             Hủy
           </Button>
@@ -217,7 +217,7 @@ function Timetable({
       tabIndex={0}
     >
       <table className="w-full border-collapse text-left max-sm:block">
-        <thead className="border-b border-teal-200 bg-teal-50/80 text-xs font-extrabold uppercase tracking-wider text-teal-900 max-sm:sr-only">
+        <thead className="border-b border-slate-200 bg-slate-50/70 text-xs font-extrabold uppercase tracking-wider text-slate-600 max-sm:sr-only">
           <tr>
             <th scope="col" className="w-3/5 px-4 py-3 sm:px-6">
               {locked ? 'Hồ sơ' : 'Hồ sơ và trạng thái'}
@@ -227,7 +227,7 @@ function Timetable({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200 max-sm:block">
+        <tbody className="divide-y divide-slate-200/80 max-sm:block">
           {rows.map((row) => {
             const isConflict = row.status === 'CONFLICT';
             const statusKey = String(row.status || '').toLowerCase();
@@ -249,10 +249,10 @@ function Timetable({
                   <div className="flex items-start gap-3">
                     <span
                       aria-hidden="true"
-                      className={`tabular-mono mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xs font-extrabold ${
+                      className={`tabular-mono mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl border text-xs font-extrabold ${
                         isConflict
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-teal-50 text-teal-800'
+                          ? 'border-red-200 bg-red-100 text-red-800'
+                          : 'border-teal-200 bg-teal-50 text-teal-800'
                       }`}
                     >
                       {String(row.applicationId || 'HS').slice(0, 4)}
@@ -270,9 +270,9 @@ function Timetable({
                         {row.position}
                       </p>
                       {!locked && (
-                        <div className="mt-2.5">
+                        <div className="mt-2">
                           {row.conflicts.length > 0 ? (
-                            <ul className="space-y-1 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+                            <ul className="space-y-1 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-sm leading-5 font-semibold text-red-700">
                               {row.conflicts.map(
                                 ({ kind, otherApplicationId }) => (
                                   <li key={`${kind}:${otherApplicationId}`}>
@@ -292,7 +292,7 @@ function Timetable({
                       )}
                       {editable && (
                         <Button
-                          className="mt-3 whitespace-nowrap px-3"
+                          className="mt-3 whitespace-nowrap px-3.5"
                           variant="secondary"
                           type="button"
                           onClick={() => onEdit(row.id)}
@@ -318,7 +318,7 @@ function Timetable({
                 <td className="px-4 py-4 max-sm:block max-sm:pt-2 sm:px-6">
                   <div className="flex flex-col items-start gap-2">
                     <span
-                      className={`tabular-mono inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-sm font-extrabold ${
+                      className={`tabular-mono inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1 text-sm font-extrabold ${
                         row.start
                           ? 'border-teal-200 bg-teal-50 text-teal-900'
                           : 'border-slate-200 bg-slate-50 text-slate-500'
@@ -341,7 +341,7 @@ function Timetable({
                     </span>
                     <div className="flex flex-wrap gap-1.5 text-sm">
                       {row.room && (
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700">
                           <svg
                             aria-hidden="true"
                             className="h-3.5 w-3.5 shrink-0 text-teal-700"
@@ -358,7 +358,7 @@ function Timetable({
                         </span>
                       )}
                       {row.interviewer && (
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700">
                           <svg
                             aria-hidden="true"
                             className="h-3.5 w-3.5 shrink-0 text-slate-500"
@@ -472,9 +472,9 @@ function ScheduleBoard({ initial, setup, base, token }) {
       {!locked && !schedule?.stale && conflicting.length > 0 && (
         <section
           aria-label="Xung đột cần sửa"
-          className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950"
+          className="university-notice rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-amber-950"
         >
-          <p className="font-semibold">
+          <p className="text-sm font-bold sm:text-base">
             Sửa các lượt trùng trước khi xác nhận lịch.
           </p>
           <Button
@@ -500,7 +500,7 @@ function ScheduleBoard({ initial, setup, base, token }) {
           subtitle={`${formatDate(setup.setup.date)} · ${setup.setup.durationMinutes} phút mỗi lượt`}
         >
           <form
-            className="grid items-end gap-3 p-5 sm:grid-cols-3"
+            className="grid items-end gap-3.5 p-5 sm:grid-cols-3"
             onSubmit={generate}
           >
             <Input
@@ -532,32 +532,33 @@ function ScheduleBoard({ initial, setup, base, token }) {
         </Card>
       )}
       <ul
-        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+        className="grid grid-cols-2 gap-3.5 sm:grid-cols-4"
         aria-label="Tổng hợp trạng thái"
       >
         {Object.entries(statuses).map(([status, label]) => {
-          const accents = {
-            PROPOSED: ['kpi-accent-sky', 'bg-sky-500'],
-            CONFIRMED: ['kpi-accent-emerald', 'bg-emerald-600'],
-            UNASSIGNED: ['kpi-accent-amber', 'bg-amber-500'],
-            CONFLICT: ['kpi-accent-red', 'bg-red-600'],
+          const dotColors = {
+            PROPOSED: 'bg-sky-500',
+            CONFIRMED: 'bg-emerald-600',
+            UNASSIGNED: 'bg-amber-500',
+            CONFLICT: 'bg-red-600',
           };
-          const [accent, barColor] = accents[status] ?? [
-            'kpi-accent-primary',
-            'bg-teal-700',
-          ];
+          const barColor = dotColors[status] ?? 'bg-teal-700';
           const count = rows.filter((item) => item.status === status).length;
           const pct = rows.length ? Math.round((count / rows.length) * 100) : 0;
           return (
             <li
               key={status}
-              className={`university-card ${accent} flex flex-col justify-between rounded-xl bg-white p-4`}
+              className="university-card flex flex-col justify-between rounded-2xl bg-white p-4"
             >
               <div>
-                <span className="block text-xs font-bold uppercase tracking-wide text-slate-500">
-                  {label}
+                <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 shrink-0 rounded-full ${barColor}`}
+                  />
+                  <span>{label}</span>
                 </span>
-                <span className="tabular-mono mt-1.5 block text-2xl font-extrabold text-slate-900">
+                <span className="tabular-mono mt-2 block text-2xl font-extrabold tracking-tight text-slate-900">
                   {count}
                 </span>
               </div>
@@ -602,30 +603,32 @@ function ScheduleBoard({ initial, setup, base, token }) {
         />
       )}
       {schedule && (
-        <div className="flex flex-wrap gap-2">
-          {!locked && (
-            <>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={!editable}
-                onClick={() => change(`${path}/save`, 'Đã lưu bản nháp.')}
-              >
-                Lưu bản nháp
-              </Button>
-              <Button
-                type="button"
-                disabled={!editable}
-                onClick={() =>
-                  change(`${path}/confirm`, undefined, {
-                    revision: schedule.revision,
-                  })
-                }
-              >
-                Xác nhận lịch
-              </Button>
-            </>
-          )}
+        <div className="university-card flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-white p-4 sm:px-5">
+          <div className="flex flex-wrap gap-2.5">
+            {!locked && (
+              <>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={!editable}
+                  onClick={() => change(`${path}/save`, 'Đã lưu bản nháp.')}
+                >
+                  Lưu bản nháp
+                </Button>
+                <Button
+                  type="button"
+                  disabled={!editable}
+                  onClick={() =>
+                    change(`${path}/confirm`, undefined, {
+                      revision: schedule.revision,
+                    })
+                  }
+                >
+                  Xác nhận lịch
+                </Button>
+              </>
+            )}
+          </div>
           <Button
             type="button"
             variant="secondary"
@@ -648,10 +651,10 @@ function ScheduleBoard({ initial, setup, base, token }) {
       ) : (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-white p-4 text-red-700"
+          className="university-card rounded-2xl border-red-200 bg-red-50/80 p-4 text-red-700"
         >
           <p className="font-bold">Chưa thể xác nhận lịch.</p>
-          <ul className="list-disc space-y-1 pl-5">
+          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm font-medium">
             {blockers.map(({ applicationId, reason }, index) => (
               <li key={index}>
                 {applicationId && `${applicationId} · `}
@@ -672,8 +675,10 @@ export default function Schedule({ base, token, campaign }) {
     <Resource resource={setup}>
       {(data) =>
         !data.setup ? (
-          <div className="space-y-3">
-            <p>Lưu thiết lập phỏng vấn trước khi tạo lịch.</p>
+          <div className="university-card max-w-xl space-y-4 p-6">
+            <p className="font-semibold text-slate-800">
+              Lưu thiết lập phỏng vấn trước khi tạo lịch.
+            </p>
             <ButtonLink
               href={`#/pa3/setup?campaignId=${resourceId(campaign.id)}`}
             >

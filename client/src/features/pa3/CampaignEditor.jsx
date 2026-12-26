@@ -133,9 +133,8 @@ function Editor({ initial, token }) {
                 {stateLabel}
               </span>
             }
-            className="bento-card-accent-0"
           >
-            <div className="grid gap-4 p-5 sm:grid-cols-2">
+            <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
               {Object.entries(fields).map(([key, label]) => (
                 <Input
                   key={key}
@@ -173,27 +172,26 @@ function Editor({ initial, token }) {
                 </Button>
               )
             }
-            className="bento-card-accent-1"
           >
-            <section aria-label="Departments" className="space-y-4 p-5">
+            <section aria-label="Departments" className="space-y-4 p-5 sm:p-6">
               {errors.departments && (
                 <p role="alert" className="font-semibold text-red-700">
                   {errors.departments}
                 </p>
               )}
               {record.departments.length === 0 && (
-                <p className="text-sm text-slate-600">
+                <div className="surface-well rounded-xl px-4 py-5 text-sm text-slate-600">
                   Chưa có ban nào. Bấm “Add department” để thêm ban tuyển dụng.
-                </p>
+                </div>
               )}
               {record.departments.map((department, index) => {
                 const path = `departments[${index}]`;
                 return (
                   <fieldset
                     key={department.id ?? index}
-                    className={`university-card bento-card-accent-${index % 4} space-y-4 rounded-xl bg-white p-4 sm:p-5`}
+                    className="university-card space-y-4 rounded-2xl bg-white p-4 sm:p-5"
                   >
-                    <legend className="px-2 font-display text-sm font-extrabold uppercase tracking-wide text-teal-800">
+                    <legend className="rounded-full border border-teal-200 bg-teal-50 px-3 py-0.5 font-display text-xs font-extrabold uppercase tracking-wider text-teal-800">
                       Department {index + 1}
                     </legend>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -237,9 +235,9 @@ function Editor({ initial, token }) {
                       {department.positions.map((position, nested) => (
                         <fieldset
                           key={position.id ?? nested}
-                          className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                          className="surface-well space-y-3 rounded-xl p-4"
                         >
-                          <legend className="px-2 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                          <legend className="rounded-md bg-white px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 shadow-xs">
                             Position {nested + 1}
                           </legend>
                           {Object.entries(positionFields).map(
@@ -320,7 +318,7 @@ function Editor({ initial, token }) {
           </Card>
         </fieldset>
 
-        <div className="university-card flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
+        <div className="university-card flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-4 sm:px-5">
           <div className="flex flex-wrap gap-2.5">
             {!readOnly && (
               <Button type="submit" variant="secondary" disabled={action.busy}>
@@ -388,49 +386,65 @@ function Editor({ initial, token }) {
 
         <ActionMessage action={action} />
         {state?.notice && !action.busy && !action.message && !action.error && (
-          <p role="status" className="font-semibold text-teal-800">
-            {state.notice}
-          </p>
+          <div
+            role="status"
+            className="flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2.5 text-sm font-semibold text-teal-800"
+          >
+            <span>{state.notice}</span>
+          </div>
         )}
       </form>
 
       {preview && (
         <section
           aria-label="Campaign preview"
-          className="university-card bento-card-accent-2 space-y-3 rounded-xl bg-white p-5"
+          className="university-card space-y-4 rounded-2xl bg-white p-5 sm:p-6"
         >
-          <h2 className="font-display text-xl font-extrabold text-slate-900">
-            {record.name || 'Untitled campaign'}
-          </h2>
-          <p className="font-semibold text-teal-700">{record.club}</p>
-          <p>{record.description}</p>
-          <p className="tabular-mono text-sm font-semibold text-slate-600">
-            {record.opensAt ?? ''} – {record.closesAt ?? ''}
-          </p>
-          <p>{record.instructions}</p>
-          {record.departments.map((department, index) => (
-            <div
-              key={department.id ?? index}
-              className="rounded-lg border border-slate-200 bg-slate-50 p-3.5"
-            >
-              <h3 className="font-bold text-slate-900">{department.name}</h3>
-              <ul className="mt-2 space-y-2">
-                {department.positions.map((position, nested) => (
-                  <li key={position.id ?? nested}>
-                    <span className="font-semibold">
-                      {position.title} · {position.quota ?? '—'}
-                    </span>
-                    <p className="text-sm text-slate-700">
-                      {position.description}
-                    </p>
-                    <p className="text-sm text-slate-600">
-                      {position.requirements}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-4">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-teal-700">
+                {record.club || 'Club preview'}
+              </p>
+              <h2 className="mt-1 font-display text-xl font-extrabold tracking-tight text-slate-900">
+                {record.name || 'Untitled campaign'}
+              </h2>
             </div>
-          ))}
+            <span className="tabular-mono rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-600">
+              {record.opensAt ?? ''} – {record.closesAt ?? ''}
+            </span>
+          </div>
+          <p className="text-slate-700">{record.description}</p>
+          <p className="text-sm text-slate-600">{record.instructions}</p>
+          <div className="grid gap-3 md:grid-cols-2">
+            {record.departments.map((department, index) => (
+              <div
+                key={department.id ?? index}
+                className="surface-well rounded-xl p-4"
+              >
+                <h3 className="font-display font-extrabold text-slate-900">
+                  {department.name}
+                </h3>
+                <ul className="mt-2.5 space-y-2.5">
+                  {department.positions.map((position, nested) => (
+                    <li
+                      key={position.id ?? nested}
+                      className="rounded-lg border border-slate-200/80 bg-white p-3"
+                    >
+                      <span className="font-bold text-slate-900">
+                        {position.title} · {position.quota ?? '—'}
+                      </span>
+                      <p className="mt-1 text-sm text-slate-700">
+                        {position.description}
+                      </p>
+                      <p className="mt-0.5 text-sm text-slate-500">
+                        {position.requirements}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </section>
       )}
     </div>
@@ -450,8 +464,8 @@ export default function CampaignEditor({ token, campaignId }) {
     return (
       <div className="space-y-5">
         {published.data?.campaign && (
-          <div className="university-card bento-card-accent-2 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white px-5 py-4">
-            <div>
+          <div className="university-card flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4">
+            <div className="min-w-0">
               <p className="text-xs font-extrabold uppercase tracking-wider text-teal-700">
                 Chiến dịch đang công bố
               </p>

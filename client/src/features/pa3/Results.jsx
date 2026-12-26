@@ -38,12 +38,20 @@ function ResultRow({ row, base, token }) {
   }
 
   return (
-    <article className="university-card bento-card-accent-0 flex flex-col justify-between rounded-xl bg-white p-5">
+    <article className="university-card university-card-interactive flex flex-col justify-between rounded-2xl bg-white p-5">
       <div>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="break-words font-display text-base font-extrabold text-slate-900">
-            {id} · {row.applicant} — {row.position}
-          </h3>
+        <div className="flex flex-wrap items-start justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="tabular-mono grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-teal-200 bg-teal-50 text-xs font-extrabold text-teal-800"
+            >
+              {String(id || 'HS').slice(0, 4)}
+            </span>
+            <h3 className="min-w-0 break-words font-display text-base font-extrabold text-slate-900">
+              {id} · {row.applicant} — {row.position}
+            </h3>
+          </div>
           {result?.publishedAt ? (
             <span
               className={`status-pill ${result.decision === 'PASS' ? 'status-confirmed' : 'status-rejected'}`}
@@ -57,22 +65,36 @@ function ResultRow({ row, base, token }) {
           )}
         </div>
         {!row.assessment ? (
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="surface-well mt-4 rounded-xl px-4 py-3 text-sm text-slate-600">
             Đang chờ đánh giá phỏng vấn.
           </p>
         ) : (
-          <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-700">
+          <div className="surface-well mt-4 rounded-xl px-4 py-3 text-sm leading-6 text-slate-700">
             <p className="break-words">
-              <strong className="text-slate-900">Đánh giá:</strong>{' '}
+              <strong className="font-bold text-slate-900">Đánh giá:</strong>{' '}
               {row.assessment.feedback}
             </p>
           </div>
         )}
       </div>
       {row.assessment && (
-        <div className="mt-4 border-t border-slate-100 pt-4">
+        <div className="mt-4 border-t border-slate-200/80 pt-4">
           {result?.publishedAt ? (
-            <p className="text-sm font-bold text-teal-800">Đã công bố {id}.</p>
+            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-bold text-emerald-800">
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.25"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <p>Đã công bố {id}.</p>
+            </div>
           ) : (
             <form
               className="space-y-3"
@@ -137,13 +159,15 @@ export default function Results({ base, token }) {
       title="Hồ sơ đã phỏng vấn"
       subtitle="Lưu quyết định và công bố riêng cho từng hồ sơ."
     >
-      <div className="p-5">
+      <div className="p-5 sm:p-6">
         <Resource resource={resource}>
           {({ applications }) =>
             applications.length === 0 ? (
-              <p>Chưa có hồ sơ trong lịch đã xác nhận.</p>
+              <p className="surface-well rounded-xl px-4 py-5 text-slate-600">
+                Chưa có hồ sơ trong lịch đã xác nhận.
+              </p>
             ) : (
-              <div className="grid items-start gap-3 md:grid-cols-2">
+              <div className="grid items-start gap-4 md:grid-cols-2">
                 {applications.map((row) => (
                   <ResultRow
                     key={row.applicationId}

@@ -53,21 +53,21 @@ function ApplicationDetail({ application, token, refresh, locked }) {
   }
 
   return (
-    <div className="space-y-4 p-4 sm:p-5">
-      <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4">
+    <div className="space-y-4 p-5 sm:p-6">
+      <div className="surface-well rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3.5">
             <span
               aria-hidden="true"
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-teal-700 font-display text-base font-extrabold text-white"
+              className="brand-emblem grid h-12 w-12 shrink-0 place-items-center rounded-xl font-display text-base font-extrabold text-white"
             >
               {initialsFor(application.studentName)}
             </span>
             <div className="min-w-0">
-              <p className="font-display text-xl font-extrabold text-slate-900">
+              <p className="font-display text-xl font-extrabold tracking-tight text-slate-900">
                 {application.studentName}
               </p>
-              <p className="mt-0.5 text-sm font-semibold text-teal-800">
+              <p className="mt-0.5 text-sm font-semibold text-teal-700">
                 {application.position}
               </p>
             </div>
@@ -79,17 +79,17 @@ function ApplicationDetail({ application, token, refresh, locked }) {
           </span>
         </div>
 
-        <dl className="mt-4 grid gap-3 border-t border-teal-200/80 pt-4 sm:grid-cols-2">
-          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
-            <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+        <dl className="mt-4 grid gap-2.5 border-t border-slate-200/80 pt-4 sm:grid-cols-2">
+          <div className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+            <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Ứng viên
             </dt>
             <dd className="mt-0.5 font-semibold text-slate-900">
               {application.studentName}
             </dd>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
-            <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+          <div className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+            <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Mã sinh viên
             </dt>
             <dd
@@ -98,16 +98,16 @@ function ApplicationDetail({ application, token, refresh, locked }) {
               {application.studentId || 'Chưa cung cấp'}
             </dd>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
-            <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+          <div className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+            <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Email liên hệ
             </dt>
             <dd className="mt-0.5 break-all font-medium text-slate-800">
               {application.studentEmail || 'Chưa cung cấp'}
             </dd>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5">
-            <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
+          <div className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5">
+            <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Vị trí
             </dt>
             <dd className="mt-0.5 font-semibold text-slate-900">
@@ -117,8 +117,8 @@ function ApplicationDetail({ application, token, refresh, locked }) {
         </dl>
       </div>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-        <div className="flex items-center gap-2 text-teal-800">
+      <section className="surface-well rounded-2xl p-4 sm:p-5">
+        <div className="flex items-center gap-2 text-teal-700">
           <svg
             aria-hidden="true"
             className="h-4 w-4 shrink-0"
@@ -136,16 +136,16 @@ function ApplicationDetail({ application, token, refresh, locked }) {
             Lý do ứng tuyển
           </h3>
         </div>
-        <p className="mt-2.5 whitespace-pre-wrap text-base leading-6 text-slate-800">
+        <p className="mt-2.5 whitespace-pre-wrap text-sm leading-6 text-slate-800 sm:text-base">
           {application.statement}
         </p>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-white px-4 py-3.5">
+      <div className="university-card flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3.5">
         <div className="flex items-center gap-3">
           <span
             aria-hidden="true"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-teal-50 text-teal-700"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700"
           >
             <svg
               className="h-5 w-5"
@@ -202,7 +202,7 @@ function ApplicationDetail({ application, token, refresh, locked }) {
       </div>
 
       <form
-        className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"
+        className="university-card space-y-3 rounded-2xl bg-white p-4 sm:p-5"
         onSubmit={(event) => {
           event.preventDefault();
           update('screening-note', 'PUT', { note }, 'Đã lưu ghi chú.');
@@ -216,7 +216,7 @@ function ApplicationDetail({ application, token, refresh, locked }) {
         >
           <textarea
             id="screening-note"
-            className={`${inputClass} py-2`}
+            className={`${inputClass} py-2.5`}
             rows={3}
             maxLength={2000}
             value={note}
@@ -233,20 +233,20 @@ function ApplicationDetail({ application, token, refresh, locked }) {
         )}
       </form>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="surface-well rounded-2xl p-4 sm:p-5">
         {locked ? (
           <p role="status" className="font-semibold text-slate-700">
             Lịch đã xác nhận. Hồ sơ chỉ đọc.
           </p>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-slate-600">
+            <p className="text-sm font-bold text-slate-700">
               Quyết định vòng hồ sơ
             </p>
             <div className="flex flex-wrap gap-2.5">
               <Button
                 type="button"
-                className="!border-transparent !bg-emerald-700 !text-white hover:!bg-emerald-800"
+                className="!border-transparent !bg-emerald-700 !bg-none !text-white hover:!bg-emerald-800"
                 disabled={action.busy || status === 'SHORTLISTED'}
                 onClick={() =>
                   update(
@@ -319,7 +319,7 @@ function ReviewDetail({ id, token, close, refresh, locked }) {
     <dialog
       ref={dialog}
       aria-labelledby="review-detail-title"
-      className="m-auto max-h-[90dvh] w-[min(44rem,calc(100%-2rem))] overflow-auto rounded-xl border border-teal-200 bg-white p-0 text-slate-800 backdrop:bg-slate-950/60"
+      className="dialog-surface m-auto max-h-[90dvh] w-[min(44rem,calc(100%-2rem))] overflow-auto p-0 text-slate-800"
       onCancel={(event) => {
         event.preventDefault();
         close();
@@ -352,7 +352,7 @@ function ReviewDetail({ id, token, close, refresh, locked }) {
           type="button"
           onClick={close}
           variant="secondary"
-          className="!border-sky-400/40 !bg-sky-950/50 !text-white hover:!bg-sky-900/80"
+          className="!border-sky-300/35 !bg-sky-950/50 !text-white !shadow-none hover:!bg-sky-900/80"
         >
           <svg
             aria-hidden="true"
@@ -458,7 +458,7 @@ export default function Review({ campaign, base, token }) {
           </Button>
         }
       >
-        <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3.5 p-5 sm:grid-cols-2 lg:grid-cols-4">
           <Input
             id="review-query"
             label="Tìm hồ sơ"
@@ -512,49 +512,49 @@ export default function Review({ campaign, base, token }) {
         {({ applications, summary, pagination }) => {
           const total = Math.max(summary.total || 0, 1);
           const kpis = [
-            ['Hồ sơ', summary.total, 'kpi-accent-primary', 'bg-teal-700', 100],
+            ['Hồ sơ', summary.total, 'bg-teal-700', 100],
             [
               'Ứng viên',
               summary.uniqueApplicants,
-              'kpi-accent-sky',
               'bg-sky-500',
               Math.round(((summary.uniqueApplicants || 0) / total) * 100),
             ],
             [
               'Chờ duyệt',
               summary.submitted,
-              'kpi-accent-amber',
               'bg-amber-500',
               Math.round(((summary.submitted || 0) / total) * 100),
             ],
             [
               'Qua vòng hồ sơ',
               summary.shortlisted,
-              'kpi-accent-emerald',
               'bg-emerald-600',
               Math.round(((summary.shortlisted || 0) / total) * 100),
             ],
             [
               'Không qua vòng hồ sơ',
               summary.rejected,
-              'kpi-accent-red',
               'bg-red-600',
               Math.round(((summary.rejected || 0) / total) * 100),
             ],
           ];
           return (
             <>
-              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {kpis.map(([label, count, accent, barColor, pct], index) => (
+              <dl className="grid grid-cols-2 gap-3.5 sm:grid-cols-5">
+                {kpis.map(([label, count, dotColor, pct], index) => (
                   <div
                     key={label}
-                    className={`university-card ${accent} ${index === kpis.length - 1 ? 'col-span-2 sm:col-span-1' : ''} flex flex-col justify-between rounded-xl bg-white p-4`}
+                    className={`university-card ${index === kpis.length - 1 ? 'col-span-2 sm:col-span-1' : ''} flex flex-col justify-between rounded-2xl bg-white p-4`}
                   >
-                    <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                      {label}
+                    <dt className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 shrink-0 rounded-full ${dotColor}`}
+                      />
+                      <span>{label}</span>
                     </dt>
-                    <dd className="mt-1.5">
-                      <span className="tabular-mono block text-2xl font-extrabold text-slate-900">
+                    <dd className="mt-2">
+                      <span className="tabular-mono block text-2xl font-extrabold tracking-tight text-slate-900">
                         {count}
                       </span>
                       <span
@@ -562,7 +562,7 @@ export default function Review({ campaign, base, token }) {
                         className="mt-3 block h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
                       >
                         <span
-                          className={`block h-full rounded-full ${barColor}`}
+                          className={`block h-full rounded-full ${dotColor}`}
                           style={{
                             width: `${summary.total ? Math.min(pct, 100) : 0}%`,
                           }}
@@ -583,17 +583,15 @@ export default function Review({ campaign, base, token }) {
               </div>
 
               {applications.length ? (
-                <ul className="grid gap-3.5 md:grid-cols-2">
-                  {applications.map((application, index) => (
+                <ul className="grid gap-4 md:grid-cols-2">
+                  {applications.map((application) => (
                     <li key={application.id} className="min-w-0">
-                      <article
-                        className={`university-card bento-card-accent-${index % 4} flex h-full min-w-0 flex-col justify-between rounded-xl bg-white p-4 sm:p-5`}
-                      >
+                      <article className="university-card university-card-interactive flex h-full min-w-0 flex-col justify-between rounded-2xl bg-white p-5">
                         <div className="flex flex-wrap items-start justify-between gap-2.5">
                           <div className="flex min-w-0 items-center gap-3">
                             <span
                               aria-hidden="true"
-                              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-teal-50 font-display text-sm font-extrabold text-teal-800"
+                              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-teal-200 bg-teal-50 font-display text-sm font-extrabold text-teal-800"
                             >
                               {initialsFor(application.applicant)}
                             </span>
@@ -612,7 +610,7 @@ export default function Review({ campaign, base, token }) {
                             {statusLabels[application.screeningStatus]}
                           </span>
                         </div>
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/70 pt-3.5">
                           <p className="tabular-mono flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                             <svg
                               aria-hidden="true"
@@ -656,7 +654,20 @@ export default function Review({ campaign, base, token }) {
                   ))}
                 </ul>
               ) : (
-                <div className="university-card p-6 text-slate-600">
+                <div className="university-card flex items-center gap-3 p-6 text-slate-600">
+                  <svg
+                    aria-hidden="true"
+                    className="h-5 w-5 shrink-0 text-slate-400"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
                   <p>
                     {summary.total
                       ? 'Không có hồ sơ phù hợp.'
@@ -665,7 +676,7 @@ export default function Review({ campaign, base, token }) {
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+              <div className="university-card flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white px-5 py-3">
                 <span className="tabular-mono text-sm font-bold text-slate-600">
                   Trang {pagination.page}
                 </span>
