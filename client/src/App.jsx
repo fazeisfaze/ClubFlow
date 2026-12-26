@@ -28,7 +28,7 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor)
-      themeColor.content = theme === 'dark' ? '#101a28' : '#142b47';
+      themeColor.content = theme === 'dark' ? '#090e17' : '#0c2d48';
     saveThemePreference(theme);
   }, [theme]);
 
