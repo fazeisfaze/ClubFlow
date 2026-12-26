@@ -43,7 +43,7 @@ const routes = {
     campaign: true,
   },
   schedule: {
-    title: 'Lịch phỏng vấn PA3',
+    title: 'Lịch phỏng vấn',
     label: 'Xếp lịch',
     role: 'executive',
     page: Schedule,

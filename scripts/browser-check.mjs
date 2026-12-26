@@ -13,7 +13,7 @@ const htmlFiles = [];
 const screens = [
   ['campaign', 'campaign', 'Chiến dịch tuyển thành viên'],
   ['applications', 'review', 'Duyệt hồ sơ'],
-  ['schedule', 'schedule', 'Lịch phỏng vấn PA3'],
+  ['schedule', 'schedule', 'Lịch phỏng vấn'],
 ];
 
 await mkdir(output, { recursive: true });
@@ -106,7 +106,7 @@ try {
       await page.getByRole('link', { name: 'Duyệt hồ sơ' }).click();
       await page.getByText('6 hồ sơ phù hợp').waitFor();
       await page.goBack();
-      await page.getByRole('heading', { name: 'Lịch phỏng vấn PA3' }).waitFor();
+      await page.getByRole('heading', { name: 'Lịch phỏng vấn' }).waitFor();
       const theme = page.getByRole('button', {
         name: 'Chuyển sang giao diện tối',
       });

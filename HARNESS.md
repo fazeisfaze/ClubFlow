@@ -91,6 +91,8 @@ docker stop clubflow-pg-gate
 
 *Note on `npm run test:browser`:* Both local fresh-clone runs (after `npx --no-install playwright install chromium` or with `BROWSER_EXECUTABLE`) and hosted GitHub Actions CI (`React and Tailwind` on `ubuntu-24.04`, e.g. run `#62` / `47793284416`) execute all four Playwright/Nu HTML checks and pass cleanly (recorded verbatim in `checks/gates-final.txt` and `checks/ci-runs.png`).
 
+*Note on UI label localization (`feat/dimensional-ui-upgrade`):* After localizing remaining English UI labels in `CampaignEditor.jsx`, `Review.jsx`, `Schedule.jsx`, and `Workspace.jsx` into Vietnamese per user request, the corresponding Playwright label locators in `scripts/browser-check.mjs`, `scripts/check-pa3.mjs`, and `scripts/check-pa3-a-campaign.mjs` were updated to match the Vietnamese labels while keeping every workflow assertion, viewport check, and Nu HTML gate intact.
+
 ---
 
 ## 4. Rules File Timeline (`AGENTS.md`)

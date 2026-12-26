@@ -496,7 +496,7 @@ function ScheduleBoard({ initial, setup, base, token }) {
         )}
       {!locked && (
         <Card
-          title="Tạo lịch từ hồ sơ Shortlisted"
+          title="Tạo lịch từ hồ sơ qua vòng lọc"
           subtitle={`${formatDate(setup.setup.date)} · ${setup.setup.durationMinutes} phút mỗi lượt`}
         >
           <form

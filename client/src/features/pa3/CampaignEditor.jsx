@@ -11,12 +11,12 @@ import {
 } from './shared.jsx';
 
 const fields = {
-  name: 'Campaign name',
-  club: 'Club',
-  description: 'Description',
-  instructions: 'Instructions',
-  opensAt: 'Opening date',
-  closesAt: 'Closing date',
+  name: 'Tên chiến dịch',
+  club: 'Câu lạc bộ',
+  description: 'Mô tả',
+  instructions: 'Hướng dẫn ứng tuyển',
+  opensAt: 'Ngày mở nhận hồ sơ',
+  closesAt: 'Ngày đóng nhận hồ sơ',
 };
 const empty = {
   name: '',
@@ -28,10 +28,10 @@ const empty = {
   departments: [],
 };
 const positionFields = {
-  title: 'Position title',
-  description: 'Description',
-  requirements: 'Requirements',
-  quota: 'Quota',
+  title: 'Tên vị trí',
+  description: 'Mô tả',
+  requirements: 'Yêu cầu',
+  quota: 'Chỉ tiêu',
 };
 
 function Editor({ initial, token }) {
@@ -92,17 +92,17 @@ function Editor({ initial, token }) {
         { token, method: 'POST' },
       );
       setRecord(campaign);
-      selectCampaign(campaign, 'Campaign published.');
-    }, 'Campaign published.');
+      selectCampaign(campaign, 'Đã công bố chiến dịch.');
+    }, 'Đã công bố chiến dịch.');
   }
   const campaignQuery = record.id
     ? `?campaignId=${encodeURIComponent(record.id)}`
     : '';
   const stateLabel = record.locked
-    ? 'Locked'
+    ? 'Đã khóa'
     : record.state === 'Published'
-      ? 'Published'
-      : 'Draft';
+      ? 'Đã công bố'
+      : 'Bản nháp';
   const statePillClass =
     record.state === 'Published' ? 'status-confirmed' : 'status-submitted';
 
@@ -113,16 +113,16 @@ function Editor({ initial, token }) {
         onSubmit={(event) => {
           event.preventDefault();
           action.run(
-            async () => selectCampaign(await save(), 'Draft saved.'),
-            'Draft saved.',
+            async () => selectCampaign(await save(), 'Đã lưu bản nháp.'),
+            'Đã lưu bản nháp.',
           );
         }}
       >
         <fieldset disabled={readOnly || action.busy} className="space-y-5">
-          <legend className="sr-only">Campaign details</legend>
+          <legend className="sr-only">Thông tin chiến dịch</legend>
 
           <Card
-            title="Campaign details"
+            title="Thông tin chiến dịch"
             subtitle={
               readOnly
                 ? 'Chiến dịch đã công bố hoặc đã chốt — chỉ xem.'
@@ -150,7 +150,7 @@ function Editor({ initial, token }) {
           </Card>
 
           <Card
-            title="Departments"
+            title="Các ban tuyển dụng"
             subtitle={
               readOnly
                 ? 'Danh sách các ban và vị trí tuyển dụng thuộc chiến dịch.'
@@ -168,12 +168,15 @@ function Editor({ initial, token }) {
                     ])
                   }
                 >
-                  Add department
+                  Thêm ban
                 </Button>
               )
             }
           >
-            <section aria-label="Departments" className="space-y-4 p-5 sm:p-6">
+            <section
+              aria-label="Các ban tuyển dụng"
+              className="space-y-4 p-5 sm:p-6"
+            >
               {errors.departments && (
                 <p role="alert" className="font-semibold text-red-700">
                   {errors.departments}
@@ -181,7 +184,7 @@ function Editor({ initial, token }) {
               )}
               {record.departments.length === 0 && (
                 <div className="surface-well rounded-xl px-4 py-5 text-sm text-slate-600">
-                  Chưa có ban nào. Bấm “Add department” để thêm ban tuyển dụng.
+                  Chưa có ban nào. Bấm “Thêm ban” để thêm ban tuyển dụng.
                 </div>
               )}
               {record.departments.map((department, index) => {
@@ -192,13 +195,13 @@ function Editor({ initial, token }) {
                     className="university-card space-y-4 rounded-2xl bg-white p-4 sm:p-5"
                   >
                     <legend className="rounded-full border border-teal-200 bg-teal-50 px-3 py-0.5 font-display text-xs font-extrabold uppercase tracking-wider text-teal-800">
-                      Department {index + 1}
+                      Ban {index + 1}
                     </legend>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                       <div className="w-full min-w-0 sm:flex-1">
                         <Input
                           id={`${path}.name`}
-                          label="Department name"
+                          label="Tên ban"
                           value={department.name}
                           error={errors[`${path}.name`]}
                           onChange={(event) =>
@@ -220,7 +223,7 @@ function Editor({ initial, token }) {
                             )
                           }
                         >
-                          Remove department {index + 1}
+                          Xóa ban {index + 1}
                         </Button>
                       )}
                     </div>
@@ -238,7 +241,7 @@ function Editor({ initial, token }) {
                           className="surface-well space-y-3 rounded-xl p-4"
                         >
                           <legend className="rounded-md bg-white px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wider text-slate-600 shadow-xs">
-                            Position {nested + 1}
+                            Vị trí {nested + 1}
                           </legend>
                           {Object.entries(positionFields).map(
                             ([key, label]) => {
@@ -284,7 +287,7 @@ function Editor({ initial, token }) {
                                 )
                               }
                             >
-                              Remove position {nested + 1}
+                              Xóa vị trí {nested + 1}
                             </Button>
                           )}
                         </fieldset>
@@ -307,7 +310,7 @@ function Editor({ initial, token }) {
                             ])
                           }
                         >
-                          Add position
+                          Thêm vị trí
                         </Button>
                       </div>
                     )}
@@ -322,7 +325,7 @@ function Editor({ initial, token }) {
           <div className="flex flex-wrap gap-2.5">
             {!readOnly && (
               <Button type="submit" variant="secondary" disabled={action.busy}>
-                Save as Draft
+                Lưu bản nháp
               </Button>
             )}
             <Button
@@ -330,7 +333,7 @@ function Editor({ initial, token }) {
               variant="secondary"
               onClick={() => setPreview((current) => !current)}
             >
-              {preview ? 'Hide preview' : 'Preview Campaign'}
+              {preview ? 'Ẩn xem trước' : 'Xem trước chiến dịch'}
             </Button>
             {!readOnly && (
               <Button
@@ -339,7 +342,7 @@ function Editor({ initial, token }) {
                 onClick={publish}
                 disabled={action.busy}
               >
-                Publish Campaign
+                Công bố chiến dịch
               </Button>
             )}
             {record.state === 'Published' && !record.locked && !closed && (
@@ -354,31 +357,31 @@ function Editor({ initial, token }) {
                       method: 'POST',
                     });
                     setClosed(true);
-                  }, 'Applications closed.')
+                  }, 'Đã đóng nhận hồ sơ.')
                 }
               >
-                Close applications
+                Đóng nhận hồ sơ
               </Button>
             )}
           </div>
           <nav
-            aria-label="Campaign next steps"
+            aria-label="Bước tiếp theo của chiến dịch"
             className="flex flex-wrap gap-2"
           >
             <ButtonLink variant="secondary" href="#/public">
-              Public campaign
+              Trang công khai
             </ButtonLink>
             {record.state === 'Published' && (
               <ButtonLink
                 variant="secondary"
                 href={`#/pa3/setup${campaignQuery}`}
               >
-                Interview setup
+                Thiết lập phỏng vấn
               </ButtonLink>
             )}
             {record.id && (
               <ButtonLink variant="secondary" href="#/pa3/campaign">
-                New draft
+                Tạo bản nháp mới
               </ButtonLink>
             )}
           </nav>
@@ -397,16 +400,16 @@ function Editor({ initial, token }) {
 
       {preview && (
         <section
-          aria-label="Campaign preview"
+          aria-label="Xem trước chiến dịch"
           className="university-card space-y-4 rounded-2xl bg-white p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 pb-4">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-wider text-teal-700">
-                {record.club || 'Club preview'}
+                {record.club || 'Xem trước câu lạc bộ'}
               </p>
               <h2 className="mt-1 font-display text-xl font-extrabold tracking-tight text-slate-900">
-                {record.name || 'Untitled campaign'}
+                {record.name || 'Chiến dịch chưa đặt tên'}
               </h2>
             </div>
             <span className="tabular-mono rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-600">

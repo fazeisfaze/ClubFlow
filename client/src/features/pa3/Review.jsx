@@ -269,7 +269,7 @@ function ApplicationDetail({ application, token, refresh, locked }) {
                 >
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                <span>Shortlist</span>
+                <span>Chọn phỏng vấn</span>
               </Button>
               <Button
                 type="button"
@@ -296,7 +296,7 @@ function ApplicationDetail({ application, token, refresh, locked }) {
                 >
                   <path d="M18 6 6 18M6 6l12 12" />
                 </svg>
-                <span>Reject</span>
+                <span>Từ chối</span>
               </Button>
             </div>
           </div>

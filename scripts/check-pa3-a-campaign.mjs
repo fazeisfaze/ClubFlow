@@ -99,49 +99,49 @@ try {
       await page.getByLabel('Email').fill('exec@clubflow.test');
       await page.locator('#password').fill('exec-demo');
       await page.locator('form button[type=submit]').click();
-      await page.getByLabel('Campaign name').fill('Winter Campaign');
-      await page.getByRole('button', { name: 'Save as Draft' }).click();
-      await page.getByText('Draft saved.').waitFor();
+      await page.getByLabel('Tên chiến dịch').fill('Winter Campaign');
+      await page.getByRole('button', { name: 'Lưu bản nháp' }).click();
+      await page.getByText('Đã lưu bản nháp.').waitFor();
       await page.reload();
-      await page.getByRole('button', { name: 'Preview Campaign' }).click();
+      await page.getByRole('button', { name: 'Xem trước chiến dịch' }).click();
       await page.getByRole('heading', { name: 'Winter Campaign' }).waitFor();
-      await page.getByRole('button', { name: 'Publish Campaign' }).click();
+      await page.getByRole('button', { name: 'Công bố chiến dịch' }).click();
       await page.getByText('Enter an opening date.').waitFor();
       assert.equal(
-        await page.getByLabel('Campaign name').inputValue(),
+        await page.getByLabel('Tên chiến dịch').inputValue(),
         'Winter Campaign',
       );
-      await page.getByLabel('Club', { exact: true }).fill('ClubFlow');
+      await page.getByLabel('Câu lạc bộ', { exact: true }).fill('ClubFlow');
       await page
-        .getByLabel('Description', { exact: true })
+        .getByLabel('Mô tả', { exact: true })
         .fill('Winter recruitment');
-      await page.getByLabel('Instructions').fill('Apply online');
-      await page.getByLabel('Opening date').fill('2026-11-08');
-      await page.getByLabel('Closing date').fill('2026-11-09');
-      await page.getByRole('button', { name: 'Add department' }).click();
-      await page.getByLabel('Department name').fill('Editorial');
-      await page.getByRole('button', { name: 'Add position' }).click();
-      await page.getByLabel('Position title').fill('Editor');
+      await page.getByLabel('Hướng dẫn ứng tuyển').fill('Apply online');
+      await page.getByLabel('Ngày mở nhận hồ sơ').fill('2026-11-08');
+      await page.getByLabel('Ngày đóng nhận hồ sơ').fill('2026-11-09');
+      await page.getByRole('button', { name: 'Thêm ban' }).click();
+      await page.getByLabel('Tên ban').fill('Editorial');
+      await page.getByRole('button', { name: 'Thêm vị trí' }).click();
+      await page.getByLabel('Tên vị trí').fill('Editor');
       await page
-        .getByRole('group', { name: 'Position 1' })
-        .getByLabel('Description')
+        .getByRole('group', { name: 'Vị trí 1' })
+        .getByLabel('Mô tả')
         .fill('Edit articles');
-      await page.getByLabel('Requirements').fill('Writing skills');
-      await page.getByLabel('Quota').fill('2');
-      await page.getByRole('button', { name: 'Add position' }).click();
-      const designer = page.getByRole('group', { name: 'Position 2' });
-      await designer.getByLabel('Position title').fill('Designer');
-      await designer.getByLabel('Description').fill('Design club posters');
-      await designer.getByLabel('Requirements').fill('Design skills');
-      await designer.getByLabel('Quota').fill('1');
-      await page.getByRole('button', { name: 'Publish Campaign' }).click();
-      await page.getByText('Campaign published.').waitFor();
+      await page.getByLabel('Yêu cầu').fill('Writing skills');
+      await page.getByLabel('Chỉ tiêu').fill('2');
+      await page.getByRole('button', { name: 'Thêm vị trí' }).click();
+      const designer = page.getByRole('group', { name: 'Vị trí 2' });
+      await designer.getByLabel('Tên vị trí').fill('Designer');
+      await designer.getByLabel('Mô tả').fill('Design club posters');
+      await designer.getByLabel('Yêu cầu').fill('Design skills');
+      await designer.getByLabel('Chỉ tiêu').fill('1');
+      await page.getByRole('button', { name: 'Công bố chiến dịch' }).click();
+      await page.getByText('Đã công bố chiến dịch.').waitFor();
       const editorUrl = page.url();
       const setupUrl = await page
-        .getByRole('link', { name: 'Interview setup' })
+        .getByRole('link', { name: 'Thiết lập phỏng vấn' })
         .getAttribute('href');
       assert.match(setupUrl, /campaignId=/);
-      await page.getByRole('link', { name: 'Interview setup' }).click();
+      await page.getByRole('link', { name: 'Thiết lập phỏng vấn' }).click();
       await page.getByLabel('Ngày phỏng vấn').fill('2026-11-10');
       await page.getByRole('button', { name: 'Thêm khung giờ' }).click();
       await page.getByLabel('Bắt đầu 1').fill('09:00');
@@ -154,7 +154,7 @@ try {
       await page.getByText('Đã lưu thiết lập.').waitFor();
       await capture(page, 'setup');
       await page.goto(editorUrl);
-      await page.getByRole('link', { name: 'Public campaign' }).click();
+      await page.getByRole('link', { name: 'Trang công khai' }).click();
       await page
         .getByRole('heading', { level: 1, name: 'Winter Campaign' })
         .waitFor();
@@ -250,8 +250,8 @@ try {
         .getByLabel('CV mẫu')
         .setInputFiles('mock/data/sample-cv.pdf');
       await page.goto(editorUrl);
-      await page.getByRole('button', { name: 'Close applications' }).click();
-      await page.getByText('Applications closed.').waitFor();
+      await page.getByRole('button', { name: 'Đóng nhận hồ sơ' }).click();
+      await page.getByText('Đã đóng nhận hồ sơ.').waitFor();
       await lateApplicant.getByRole('button', { name: 'Gửi hồ sơ' }).click();
       await lateApplicant
         .getByText('This campaign is no longer accepting applications.')
@@ -279,7 +279,7 @@ try {
       await page.getByLabel('Vị trí').selectOption({ label: 'Designer' });
       await page.getByText('1 hồ sơ phù hợp').waitFor();
       await page.getByRole('button', { name: 'Xem hồ sơ An Nguyễn' }).click();
-      await page.getByRole('button', { name: 'Reject', exact: true }).click();
+      await page.getByRole('button', { name: 'Từ chối', exact: true }).click();
       await page.getByText('Đã loại hồ sơ.').waitFor();
       await page.getByRole('button', { name: 'Đóng', exact: true }).click();
       await page.getByLabel('Vị trí').selectOption({ label: 'Editor' });
@@ -291,7 +291,7 @@ try {
       await page.getByRole('button', { name: 'Lưu ghi chú' }).click();
       await page.getByText('Đã lưu ghi chú.').waitFor();
       await capture(page, 'review-detail');
-      await page.getByRole('button', { name: 'Shortlist' }).click();
+      await page.getByRole('button', { name: 'Chọn phỏng vấn' }).click();
       await page.getByText('Đã đưa vào danh sách phỏng vấn.').waitFor();
       await page.getByRole('button', { name: 'Đóng', exact: true }).click();
       await page.getByLabel('Trạng thái').selectOption('SHORTLISTED');
@@ -393,7 +393,7 @@ try {
       }
       await applicant.close();
       await page.goto(editorUrl);
-      await page.getByLabel('Campaign name').waitFor();
+      await page.getByLabel('Tên chiến dịch').waitFor();
       await capture(page, 'campaign-editor');
       execFileSync(
         'java',
