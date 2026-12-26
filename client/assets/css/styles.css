@@ -413,6 +413,8 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 [data-theme="dark"] [class~="text-teal-800"],
 [data-theme="dark"] [class~="text-teal-900"],
 [data-theme="dark"] [class~="text-teal-950"] { color: #7dd3fc; }
+[data-theme="dark"] [class~="hover:text-teal-800"]:hover { color: #bae6fd; }
+[data-theme="dark"] [class~="file:text-teal-800"]::file-selector-button { color: #7dd3fc; }
 [data-theme="dark"] [class~="text-emerald-700"],
 [data-theme="dark"] [class~="text-emerald-800"],
 [data-theme="dark"] [class~="text-emerald-900"] { color: #6ee7b7; }
@@ -473,7 +475,7 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
   box-shadow: 0 1px 2px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 16%);
 }
 [data-theme="dark"] .btn-primary-depth:not(:disabled):hover {
-  background: linear-gradient(180deg, #0d82cc 0%, #0a66a3 100%);
+  background: linear-gradient(180deg, #095c93 0%, #07446e 100%);
 }
 [data-theme="dark"] .btn-secondary-depth {
   background-color: #172133;

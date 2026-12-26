@@ -286,7 +286,7 @@ export default function Workspace({ theme, onToggleTheme }) {
   const Page = path === 'apply' ? Apply : config?.page;
   return (
     <div className="university-page min-h-dvh text-slate-800">
-      <header className="glass-header sticky top-0 z-20">
+      <header className="glass-header sm:sticky sm:top-0 z-20">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-5">
           <a
             href="#/public"
