@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
+  BrandMark,
   Button,
   ButtonLink,
   Card,
@@ -150,12 +151,7 @@ function SignIn({ onSignIn, returnTo, googleError }) {
       <Card>
         <div className="border-b border-slate-200/80 bg-slate-50/55 px-6 py-5">
           <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="brand-emblem grid h-10 w-10 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold text-white"
-            >
-              C
-            </span>
+            <BrandMark className="h-10 w-10 rounded-xl" />
             <div>
               <p className="font-display text-base font-extrabold text-slate-900">
                 Cổng tuyển thành viên ClubFlow
@@ -310,12 +306,7 @@ export default function Workspace({ theme, onToggleTheme }) {
             href="#/public"
             className="inline-flex min-h-11 items-center gap-2.5 rounded-xl px-1.5 font-display text-lg font-extrabold tracking-tight text-slate-900 no-underline hover:bg-slate-100/80"
           >
-            <span
-              aria-hidden="true"
-              className="brand-emblem grid h-8 w-8 place-items-center rounded-lg font-display text-base font-extrabold text-white"
-            >
-              C
-            </span>
+            <BrandMark className="h-8 w-8 rounded-lg" />
             <span>ClubFlow</span>
           </a>
           <div className="flex flex-wrap items-center gap-2">

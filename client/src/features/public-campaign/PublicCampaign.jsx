@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { request } from '../../lib/api/request.mjs';
+import { BrandMark } from '../../components/Shared.jsx';
 import ThemeToggle from '../../components/ThemeToggle.jsx';
 import { roleHomes, useAuth } from '../pa3/AuthContext.jsx';
 
@@ -118,12 +119,7 @@ export default function PublicCampaign({ theme, onToggleTheme }) {
       <header className="glass-header sm:sticky sm:top-0 z-20">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3">
           <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="brand-emblem grid h-9 w-9 place-items-center rounded-xl font-display text-lg font-extrabold text-white"
-            >
-              C
-            </span>
+            <BrandMark className="h-9 w-9 rounded-xl" />
             <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">
               ClubFlow
             </span>

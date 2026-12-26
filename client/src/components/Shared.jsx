@@ -6,6 +6,35 @@ export const routes = [
   { key: 'schedule', label: 'Xếp lịch phỏng vấn', number: '03', href: '#/schedule' },
 ];
 
+export function BrandMark({ className = 'h-9 w-9 rounded-xl' }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`brand-emblem grid shrink-0 place-items-center text-white ${className}`}
+    >
+      <svg
+        className="h-[72%] w-[72%]"
+        viewBox="0 0 32 32"
+        fill="none"
+      >
+        <path
+          d="M21.2 10.4A7.8 7.8 0 1 0 21.2 21.6"
+          stroke="currentColor"
+          strokeWidth="3.4"
+          strokeLinecap="round"
+        />
+        <path
+          d="M14.4 16H20.6"
+          stroke="#7dd3fc"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+        <circle cx="23.6" cy="16" r="2.5" fill="#7dd3fc" />
+      </svg>
+    </span>
+  );
+}
+
 export function Status({ value }) {
   const key = String(value).toLowerCase().replaceAll(' ', '-');
   return <span className={`status-pill status-${key}`}>{value}</span>;

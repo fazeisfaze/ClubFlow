@@ -1,5 +1,10 @@
 import React from 'react';
-import { Button, ButtonLink, Card } from '../../components/Shared.jsx';
+import {
+  BrandMark,
+  Button,
+  ButtonLink,
+  Card,
+} from '../../components/Shared.jsx';
 import { request } from '../../lib/api/request.mjs';
 import {
   ActionMessage,
@@ -96,12 +101,7 @@ export default function Registration({ returnTo, onSignIn }) {
       <Card>
         <div className="border-b border-slate-200/80 bg-slate-50/55 px-6 py-5">
           <div className="flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className="brand-emblem grid h-10 w-10 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold text-white"
-            >
-              C
-            </span>
+            <BrandMark className="h-10 w-10 rounded-xl" />
             <div>
               <p className="font-display text-base font-extrabold text-slate-900">
                 Đăng ký tài khoản ClubFlow
