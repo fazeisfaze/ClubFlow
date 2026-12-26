@@ -418,3 +418,16 @@ The standalone replay checkpoint ed19bba failed at the missing Executive list. C
 
 - **Request** — Run the three new F1 cases and commit the results.
 - **Checked** — `npm --prefix client run test:client -- src/features/public-campaign/public-campaign.client.test.jsx` exited 0. F1-06, F1-07 and F1-08 all passed with Vitest and mocked API responses. [PA6 test case report](PA6_TEST_CASE_REPORT.md)
+
+### 2026-12-26 — Prepare the PA6 presentation
+
+- **Request** — Create three English slides on the implemented scope and approvals, local architecture, and remaining gaps.
+- **Changed** — Created the editable PowerPoint and rubric-named PDF for submitted commit `0f55ee5`. Used the PA6 acceptance report for real-API evidence and identified the closed-campaign Apply fix as a later retest. Added workflow context to the PowerPoint speaker notes.
+- **Checked** — The Open XML validator reported no errors and found three slides with notes. Chromium rendered all three pages without text overflow. The extracted PDF text matched every visible PowerPoint text element.
+
+### 2026-12-26 — Rehearse the PA6 scoring-form demo
+
+- **Request** — Prepare a live demo script covering all eleven features in the 60-point form.
+- **Changed** — Wrote [the PA6 runbook](PA6_DEMO_SCRIPT.md) and [the F7 fixture helper](scripts/prepare-pa6-review-fixture.mjs). The helper uses the public HTTP contract and seeded demo identities to create a separate pagination campaign. The two main-flow applications are created live.
+- **Checked** — An isolated checkout of `0f55ee5` completed the Chrome walkthrough against Go and PostgreSQL 17.12. The F7 fixture displayed page 2 and exported all 21 filtered rows. Live IDs A28 and A29 survived reload, the schedule refused both unassigned and overlap cases, and the two assessments, Pass/Fail outcomes and two notices persisted. A separate browser pass verified all three role homes, sign-out, protected-route return, HTTP 403 and the baseline closed-campaign link defect.
+- **Gate results** — Format, lint, fixture syntax and the full PA3 replay exited 0. The replay passed 43/43 tests, including 44 contract examples. The seven-minute cue sheet has not been timed with human presenters.
